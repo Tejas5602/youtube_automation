@@ -27,7 +27,20 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tts_engine import FFMPEG, probe_duration, narrate
 
 # ---------------------------------------------------------------------------
-# Role -> voice preferences (pehla jo mile, wahi use hoga)
+# SINGLE VOICE MODE (default) — ek hi aadmi ki awaaz, poori kahani.
+#
+# Pehle har quote par voice badalti thi aur narration 20-40 tukdon mein tootta
+# tha; har tukda alag edge-tts call hai, isliye beech mein seam + pause sunai
+# deta tha ("atak atak"). Ab poori kahani ek hi voice mein, bade chunks mein.
+# ---------------------------------------------------------------------------
+
+SINGLE_MODE = os.getenv("VOICE_MODE", "single").lower() not in ("multi", "drama", "cast")
+NARRATOR_VOICE = os.getenv("HINDI_VOICE", "hi-IN-MadhurNeural")
+NARRATOR_RATE = os.getenv("TTS_RATE", "+0%")
+NARRATOR_PITCH = os.getenv("TTS_PITCH", "+0Hz")
+
+# ---------------------------------------------------------------------------
+# Role -> voice preferences (sirf multi mode ke liye)
 # ---------------------------------------------------------------------------
 
 ROLE_VOICES = {
@@ -108,6 +121,11 @@ def cast_story(story, narrator_gender="male"):
     Returns dict role -> {"voice":..., "rate":..., "pitch":...}
     """
     lead = story.get("slots", {})
+
+    if SINGLE_MODE:
+        one = {"voice": NARRATOR_VOICE, "rate": NARRATOR_RATE, "pitch": NARRATOR_PITCH}
+        return {role: dict(one) for role in list(ROLE_VOICES) + ["narrator"]}
+
     cast = {}
 
     for role, spec in ROLE_VOICES.items():
@@ -129,6 +147,21 @@ QUOTE_RE = re.compile(r"(['\"])(.+?)\1", re.S)
 ELDER_HINTS = ["बूढ़े", "बाबा", "दादा", "ठाकुर साहब", "पंडित जी", "मास्टर जी", "हजारी"]
 
 
+def clean_for_speech(text: str) -> str:
+    """
+    Text ko bolne ke liye saaf karo.
+    Quotes hatao (ek hi voice hai, quote marks bolne ki zaroorat nahi),
+    spacing normal karo, danda wale sentence rakho.
+    """
+    t = text.replace("“", '"').replace("”", '"').replace("‘", "'").replace("’", "'")
+    t = re.sub(r'["\'`]', "", t)
+    t = re.sub(r"[ \t]+", " ", t)
+    t = re.sub(r" *\n *", "\n", t)
+    t = re.sub(r"\n{3,}", "\n\n", t)
+    t = re.sub(r"([।!?])\1+", r"\1", t)
+    return t.strip()
+
+
 def split_segments(text):
     """Text ko [(chunk, is_quote), ...] mein todo."""
     out, pos = [], 0
@@ -147,6 +180,9 @@ def drama_script(story, max_character_lines=14):
     Kahani se audio-drama segment list banao:
     [(role, text), ...] — narration aur character lines alag alag.
     """
+    if SINGLE_MODE:
+        return [("narrator", clean_for_speech(story["plain"]))]
+
     image = story.get("slots", {})
     hero_is_female = image.get("hero_f") and story["plain"].count(image.get("hero_f", "§")) > \
         story["plain"].count(image.get("hero", "§"))
@@ -195,6 +231,28 @@ def drama_script(story, max_character_lines=14):
 # Narration
 # ---------------------------------------------------------------------------
 
+def _loudnorm(path: str) -> str:
+    """
+    Awaaz ko YouTube ke level par lao (single pass loudnorm).
+    Bina iske narration kabhi dheemi kabhi tez lagti hai — amatuer sunai deta hai.
+    """
+    tmp = path.replace(".mp3", "_norm.mp3")
+    try:
+        r = subprocess.run([FFMPEG, "-y", "-i", path,
+                            "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
+                            "-c:a", "libmp3lame", "-b:a", "160k",
+                            "-ar", "44100", tmp],
+                           capture_output=True, text=True, timeout=900)
+        if os.path.exists(tmp) and os.path.getsize(tmp) > 5000:
+            os.replace(tmp, path)
+            print("   🔊 loudness normalized (-16 LUFS)")
+        else:
+            print(f"   ⚠️  loudnorm skip: {r.stderr[-160:]}")
+    except Exception as e:
+        print(f"   ⚠️  loudnorm fail: {str(e)[:100]}")
+    return path
+
+
 def narrate_drama(story, out_path, cast):
     """
     Multi-voice narration. Returns {"path","duration","words","engine","cast_used"}
@@ -241,6 +299,8 @@ def narrate_drama(story, out_path, cast):
         subprocess.run([FFMPEG, "-y", "-f", "concat", "-safe", "0", "-i", lst,
                         out_path], capture_output=True)
 
+    out_path = _loudnorm(out_path)
+
     duration = probe_duration(out_path)
     print(f"  ✅ Drama audio: {duration/60:.1f} min | voices: "
           + ", ".join(f"{r}={v}" for r, v in used.items()))
@@ -250,6 +310,30 @@ def narrate_drama(story, out_path, cast):
 
 if __name__ == "__main__":
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+    if "--sample" in sys.argv:
+        import argparse
+        ap = argparse.ArgumentParser()
+        ap.add_argument("--sample", required=True, help="output mp3")
+        ap.add_argument("--rate", default="+0%")
+        ap.add_argument("--voice", default="hi-IN-MadhurNeural")
+        ap.add_argument("--chars", type=int, default=900)
+        ap.add_argument("--text", default="")
+        a = ap.parse_args()
+        if a.text and os.path.exists(a.text):
+            txt = open(a.text, encoding="utf-8").read()
+        else:
+            from story_engine import make_story
+            txt = make_story(100, "long")["plain"]
+        body = clean_for_speech(txt)[: a.chars]
+        cut = body.rfind("।")
+        body = body[: cut + 1] if cut > 200 else body
+        os.makedirs(os.path.dirname(os.path.abspath(a.sample)), exist_ok=True)
+        res = narrate(body, a.sample, voice=a.voice, rate=a.rate)
+        _loudnorm(a.sample)
+        print(f"\n🎧 {a.sample} | {res['duration']:.1f}s | voice={a.voice} rate={a.rate}")
+        sys.exit(0)
+
     from story_engine import make_story
 
     st = make_story(3, "short")
