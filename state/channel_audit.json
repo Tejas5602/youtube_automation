@@ -56,5 +56,16 @@
       "duration": "PT2M24S",
       "uploaded": "2026-12-29T12:17:20Z"
     }
-  ]
+  ],
+  "deleted": [
+    "DLTpiChDfbw",
+    "vj7Y6vxPbIc",
+    "vIG1eXXmrsU",
+    "tfa636ldFK8",
+    "sfSAtM5yoTA",
+    "8VO5gN81mX4",
+    "BuAVS-ist-M"
+  ],
+  "failed": [],
+  "kept": []
 }
