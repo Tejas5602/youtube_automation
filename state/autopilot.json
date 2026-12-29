@@ -1,24 +1,6 @@
 {
-  "long_seed": 101,
+  "long_seed": 100,
   "short_seed": 5000,
-  "log": [
-    {
-      "date": "2026-12-29",
-      "kind": "long",
-      "seed": 100,
-      "title": "खंडहर बंगला का आख़िरी दरवाज़ा",
-      "video_id": "1PljZWp_w9U",
-      "duration": 700,
-      "scheduled_for": "2026-12-30T20:00:00+05:30"
-    }
-  ],
-  "fingerprints": [
-    {
-      "seed": 100,
-      "kind": "long",
-      "hash": "34206b0cf19e5a07f818d142",
-      "simhash": 9189223598065801829,
-      "title": "खंडहर बंगला का आख़िरी दरवाज़ा"
-    }
-  ]
+  "log": [],
+  "fingerprints": []
 }
