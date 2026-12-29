@@ -47,26 +47,42 @@ def _font(size, bold=True):
 # AI image (Pollinations — free, no key)
 # ---------------------------------------------------------------------------
 
-def _pollinations(prompt: str, out_path: str, w: int, h: int, seed: int) -> bool:
-    models = ["flux", "turbo"]
-    for model in models:
-        for attempt in range(2):
-            url = ("https://image.pollinations.ai/prompt/"
-                   + urllib.parse.quote(prompt[:900])
-                   + f"?width={w}&height={h}&seed={seed}&nologo=true&model={model}")
+def _pollinations(prompt: str, out_path: str, w: int, h: int, seed: int,
+                  attempts: int = 3) -> bool:
+    """
+    Pollinations free CDN se AI image.
+    Free tier ~1 request / 5 second deta hai, isliye backoff zaroori hai.
+    """
+    endpoints = [
+        ("https://image.pollinations.ai/prompt/", "flux"),
+        ("https://image.pollinations.ai/prompt/", "turbo"),
+    ]
+    q = urllib.parse.quote(prompt[:900])
+
+    for attempt in range(attempts):
+        for base, model in endpoints:
+            url = (f"{base}{q}?width={w}&height={h}&seed={seed}"
+                   f"&nologo=true&model={model}&enhance=true")
             try:
-                req = urllib.request.Request(url, headers={"User-Agent": "kahani-bot/1.0"})
-                with urllib.request.urlopen(req, timeout=90) as r:
+                req = urllib.request.Request(url, headers={
+                    "User-Agent": "kahani-bot/1.0 (+https://github.com/Tejas5602/youtube_automation)",
+                    "Accept": "image/*",
+                })
+                with urllib.request.urlopen(req, timeout=120) as r:
                     data = r.read()
-                if len(data) > 12000:
+                if len(data) > 15000:
                     with open(out_path, "wb") as f:
                         f.write(data)
-                    # valid image check
                     im = Image.open(out_path)
                     im.verify()
                     return True
+                print(f"    ⚠️  {model}: chhota response ({len(data)} B)")
             except Exception as e:
-                print(f"    ⚠️  image {model} try {attempt+1} fail: {str(e)[:90]}")
+                print(f"    ⚠️  {model} try {attempt+1}: {str(e)[:70]}")
+
+        # backoff — free tier ko saans lene do
+        time.sleep(min(12, 4 * (attempt + 1)))
+
     return False
 
 
@@ -213,31 +229,46 @@ def scene_image(prompt: str, out_path: str, w: int, h: int, seed: int,
 
 def make_scene_set(visuals, out_dir: str, w: int, h: int, seed: int,
                    use_ai: bool = True):
-    """Saare scenes ke liye images. Returns list of paths."""
+    """
+    Saare scenes ke images banao.
+    AI image na bane to procedural — video kabhi nahi rukti.
+    Returns (paths, stats)
+    """
     os.makedirs(out_dir, exist_ok=True)
     paths = []
     total = len(visuals)
     ai_count, proc_count = 0, 0
-    ai_failed = False
+    streak_fail = 0
+    ai_off = not use_ai
 
     for i, prompt in enumerate(visuals):
         p = os.path.join(out_dir, f"scene_{i:03d}.jpg")
         if os.path.exists(p) and os.path.getsize(p) > 10000:
             paths.append(p)
             continue
+
         print(f"  🖼️  Scene {i+1}/{total} ...")
-        # ek baar AI fail hua to baaki ke liye procedural use karo (time bachao)
-        ok = scene_image(prompt, p, w, h, seed + i * 977,
-                         use_ai=use_ai and not ai_failed)
-        if ok == "ai":
-            time.sleep(1.5)   # free CDN ko saans lene do — warna rate limit
-        paths.append(p)
+        ok = "procedural"
+        if not ai_off:
+            # har request ke beech gap (free tier rate limit)
+            if i:
+                time.sleep(2.0)
+            ok = scene_image(prompt, p, w, h, seed + i * 977, use_ai=True)
+
         if ok == "ai":
             ai_count += 1
+            streak_fail = 0
         else:
             proc_count += 1
-            if i < 2:
-                ai_failed = True
+            streak_fail += 1
+            if not os.path.exists(p):
+                scene_image(prompt, p, w, h, seed + i * 977, use_ai=False)
+            if streak_fail >= 8 and not ai_off:
+                ai_off = True
+                print("   ⚠️  AI image service lagatar fail — baaki procedural se banayenge")
+
+        paths.append(p)
+
     print(f"   images: {ai_count} AI, {proc_count} procedural")
     return paths, {"ai_images": ai_count, "procedural_images": proc_count}
 
