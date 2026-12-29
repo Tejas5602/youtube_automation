@@ -24,7 +24,7 @@ Ramayan, Mahabharat, Shiv-Parvati katha — devtaon ki kahaniya jo dil ko chhu j
 
 ## Subscribe Karo
 
-YouTube: [YOUR-CHANNEL-LINK-HERE]
+YouTube: https://www.youtube.com/@kahanikapitara-bytejas
 Website: sites.google.com/kahani-ka-pitara
 
 Kahani kaisi lagi? Comment mein batao. Agli kahani kal raat 8 baje!

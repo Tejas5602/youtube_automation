@@ -39,4 +39,4 @@ These Terms are governed by the laws of India. Any disputes shall be subject to 
 ## 11. Contact
 For questions about these Terms, contact us at:
 Email: [YOUR-EMAIL-HERE]
-YouTube: [YOUR-CHANNEL-LINK-HERE]
+YouTube: https://www.youtube.com/@kahanikapitara-bytejas

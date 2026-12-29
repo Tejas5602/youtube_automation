@@ -41,10 +41,12 @@ youtube_automation/
 ├── .github/workflows/       # GitHub Actions (cloud se auto-publish)
 │   ├── weekly_publish.yml   # Har Monday 9 AM IST — 4 videos banao + publish
 │   └── check_credentials.yml# Secrets sahi hain ya nahi, verify
+├── branding/                # Avatar, banner, watermark (YouTube sizes)
 ├── scripts/                 # 5 ready Hindi kahani scripts
 ├── output/                  # Generated video packages
 ├── google-sites/            # Website ka ready text (privacy/terms/about)
-├── CREDENTIALS_SETUP.md     # ⭐ Credentials kahan daalein (GitHub Secrets / local)
+├── CHANNEL_SETUP_REVIEW.md  # ⭐ Channel audit + fix list
+├── CREDENTIALS_SETUP.md     # Credentials kahan daalein (GitHub Secrets / local)
 ├── AUTOMATION_STEPS.md      # Setup + full automation guide
 ├── YOUTUBE_POLICY_MONETIZATION.md # Policy, YPP, safe rules
 ├── WEEKLY_PLAN.md           # Kitne Shorts, kitne long, schedule
@@ -94,19 +96,38 @@ python3 automation/shorts_maker.py --video output/x/video.mp4 \
   --audio output/x/audio.mp3 --output output/x/shorts/
 ```
 
+## 📺 Channel (ban gaya ✅)
+
+| | |
+|---|---|
+| Name | Kahani ka Pitara |
+| Handle | `@kahanikapitara-bytejas` |
+| URL | https://www.youtube.com/@kahanikapitara-bytejas |
+| Status | 0 subs, 0 videos |
+
+**Audit + fix list:** [CHANNEL_SETUP_REVIEW.md](CHANNEL_SETUP_REVIEW.md) — description, handle, branding, upload defaults
+
+**Brand assets (ready to upload):**
+| File | Size | Kahan |
+|---|---|---|
+| `branding/avatar.png` | 800×800 | Profile picture |
+| `branding/banner.jpg` | 2048×1152 | Channel banner |
+| `branding/watermark.png` | 150×150 | Video watermark |
+
+Banane ke liye: `python3 automation/brand_assets.py`
+
 ## 🎯 Niche: Darawni Moral Kahaniya
 
 **Kyun:** Horror (#1 growth 2026) + Moral (4.26M subs proven) = best combo
 **Format:** Faceless, Hindi TTS voice, slideshow visuals, 5-8 min long + Shorts
 **Schedule:** Long video raat 8 baje (Mon/Wed/Fri/Sun) + Shorts roz 12 PM & 7 PM
 
-## 📺 Channel Names (Top 3)
+## 📺 Channel Names
 
-1. **Kahani Ka Pitara** ⭐ (recommended)
-2. **Raat Ki Kahani**
-3. **Dar Kahaniya**
+✅ **Decide ho gaya: Kahani Ka Pitara** (channel ban gaya)
 
-Full list: `CHANNEL_PLAN.md` mein 25 names
+Backup names (agar handle change karna ho): Raat Ki Kahani, Dar Kahaniya, Zindagi Ke Kisse
+Poori list: `CHANNEL_PLAN.md` mein 25 names
 
 ## 🛠️ Skills (11 installed)
 

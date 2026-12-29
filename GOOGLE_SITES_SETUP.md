@@ -100,6 +100,7 @@ Publish button → Custom URL: kahani-ka-pitara (sites.google.com/kahani-ka-pita
 ### Step 7: YouTube channel mein link lagao
 1. YouTube Studio → Customization → Basic info
 2. Links section → Website: `https://sites.google.com/kahani-ka-pitara`
+   YouTube channel (already live): https://www.youtube.com/@kahanikapitara-bytejas
 3. About section mein bhi link daalo
 
 ### Step 8: AdSense (optional — baad mein)
