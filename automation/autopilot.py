@@ -80,6 +80,23 @@ def load_state():
         return {"long_seed": 100, "short_seed": 5000, "log": []}
 
 
+def _write_last_run(entry):
+    """Har run ka chhota summary — GitHub mein dekhne ke liye (state/last_run.json)."""
+    path = os.path.join(os.path.dirname(STATE_PATH), "last_run.json")
+    data = {"runs": []}
+    if os.path.exists(path):
+        try:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+        except Exception:
+            data = {"runs": []}
+    data.setdefault("runs", []).append(entry)
+    data["runs"] = data["runs"][-20:]
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+
+
 def save_state(state):
     os.makedirs(os.path.dirname(STATE_PATH), exist_ok=True)
     with open(STATE_PATH, "w", encoding="utf-8") as f:
@@ -269,9 +286,10 @@ def run_job(job, state, dry_run=False):
     # 2. images
     print("\n🖼️  Scene images...")
     t0 = time.time()
-    images = make_scene_set(story["visuals"], os.path.join(out_dir, "scenes"),
-                            spec["w"], spec["h"], seed)
-    print(f"   {len(images)} images in {time.time()-t0:.0f}s")
+    images, img_stats = make_scene_set(story["visuals"], os.path.join(out_dir, "scenes"),
+                                       spec["w"], spec["h"], seed)
+    print(f"   {len(images)} images in {time.time()-t0:.0f}s "
+          f"({img_stats['ai_images']} AI, {img_stats['procedural_images']} procedural)")
 
     # 3. captions + scene timing
     caps = build_captions(words, max_words=6 if kind == "long" else 4,
@@ -300,10 +318,16 @@ def run_job(job, state, dry_run=False):
     tags = story["tags"]
 
     meta = {
-        "kind": kind, "seed": seed, "title": title, "duration": duration,
+        "kind": kind, "seed": seed, "title": title, "duration": round(duration),
         "rate": rate, "words": story["word_count"], "video_id": "",
         "scheduled_for": slot.isoformat(), "tags": tags,
+        "tts_engine": audio.get("engine", "?"),
+        "images": img_stats,
+        "in_band": (LONG_BAND if kind == "long" else SHORT_BAND)[0] <= duration
+                   <= (LONG_BAND if kind == "long" else SHORT_BAND)[1],
+        "finished_at": datetime.now(IST).isoformat(timespec="seconds"),
     }
+    _write_last_run(meta)
 
     if dry_run:
         print("\n🧪 Dry run — upload nahi hua")

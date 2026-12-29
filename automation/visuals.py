@@ -205,8 +205,9 @@ def scene_image(prompt: str, out_path: str, w: int, h: int, seed: int,
     if use_ai:
         full = f"{prompt}, {STYLE_SUFFIX}"
         if _pollinations(full, out_path, w, h, seed):
-            return out_path
-    return procedural(out_path, w, h, seed)
+            return "ai"
+    procedural(out_path, w, h, seed)
+    return "procedural"
 
 
 def make_scene_set(visuals, out_dir: str, w: int, h: int, seed: int,
@@ -215,19 +216,27 @@ def make_scene_set(visuals, out_dir: str, w: int, h: int, seed: int,
     os.makedirs(out_dir, exist_ok=True)
     paths = []
     total = len(visuals)
-    ai_ok = 0
+    ai_count, proc_count = 0, 0
+    ai_failed = False
+
     for i, prompt in enumerate(visuals):
         p = os.path.join(out_dir, f"scene_{i:03d}.jpg")
         if os.path.exists(p) and os.path.getsize(p) > 10000:
             paths.append(p)
             continue
         print(f"  🖼️  Scene {i+1}/{total} ...")
-        scene_image(prompt, p, w, h, seed + i * 977, use_ai=use_ai and ai_ok < 3 or ai_ok > 0)
+        # ek baar AI fail hua to baaki ke liye procedural use karo (time bachao)
+        ok = scene_image(prompt, p, w, h, seed + i * 977,
+                         use_ai=use_ai and not ai_failed)
         paths.append(p)
-        # pehli 3 images se pata chal jata hai AI chal raha hai ya nahi
-        if i < 3:
-            ai_ok += 1 if os.path.getsize(p) > 30000 else 0
-    return paths
+        if ok == "ai":
+            ai_count += 1
+        else:
+            proc_count += 1
+            if i < 2:
+                ai_failed = True
+    print(f"   images: {ai_count} AI, {proc_count} procedural")
+    return paths, {"ai_images": ai_count, "procedural_images": proc_count}
 
 
 if __name__ == "__main__":
