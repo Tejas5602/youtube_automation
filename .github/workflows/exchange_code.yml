@@ -26,8 +26,12 @@ jobs:
           CODE: ${{ inputs.code }}
         run: python automation/exchange_code.py
       - name: Upload token artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: token-artifact
-          path: token_out.json
+          path: |
+            token_out.json
+            diag.txt
           retention-days: 1
+          if-no-files-found: warn
