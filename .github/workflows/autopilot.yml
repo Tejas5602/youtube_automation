@@ -77,7 +77,8 @@ jobs:
           python automation/autopilot.py $ARGS
 
       - name: 💾 State save karo
-        if: success() && inputs.dry_run != true
+        # dry-run mein bhi record rakho — tabhi pata chalta hai kya hua
+        if: success()
         run: |
           if git diff --quiet state/ 2>/dev/null; then
             echo "Koi change nahi"
