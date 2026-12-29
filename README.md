@@ -38,10 +38,14 @@ youtube_automation/
 │   ├── video_maker.py       # Slideshow video + audio
 │   ├── seo_package.py       # Title + description + tags
 │   └── config.py            # Channel settings
+├── .github/workflows/       # GitHub Actions (cloud se auto-publish)
+│   ├── weekly_publish.yml   # Har Monday 9 AM IST — 4 videos banao + publish
+│   └── check_credentials.yml# Secrets sahi hain ya nahi, verify
 ├── scripts/                 # 5 ready Hindi kahani scripts
 ├── output/                  # Generated video packages
 ├── google-sites/            # Website ka ready text (privacy/terms/about)
-├── AUTOMATION_STEPS.md      # ⭐ Setup + full automation guide (ye padho pehle)
+├── CREDENTIALS_SETUP.md     # ⭐ Credentials kahan daalein (GitHub Secrets / local)
+├── AUTOMATION_STEPS.md      # Setup + full automation guide
 ├── YOUTUBE_POLICY_MONETIZATION.md # Policy, YPP, safe rules
 ├── WEEKLY_PLAN.md           # Kitne Shorts, kitne long, schedule
 ├── GOOGLE_SITES_SETUP.md    # Website setup step-by-step
@@ -51,6 +55,25 @@ youtube_automation/
 ├── UPLOAD_CHECKLIST.md      # Har upload ke liye checklist
 └── requirements.txt
 ```
+
+## 🔑 Credentials kahan add karein? (ye padho pehle)
+
+> **GitHub par credentials ki FILE kabhi mat daalo** — channel hijack ho sakta hai.
+> **GitHub Secrets** use karo, ya local `credentials/` folder (gitignored).
+
+**Sabse aasan — ek command:**
+```bash
+python3 automation/setup_wizard.py    # packages + login + secrets, sab guided
+python3 automation/setup_check.py     # kya ready hai, kya missing
+```
+
+**Ya cloud se (PC on na ho tab bhi chalega):**
+1. https://github.com/Tejas5602/youtube_automation/settings/secrets/actions
+2. Secret `YOUTUBE_CLIENT_SECRETS_JSON` = client_secrets.json ka poora text
+3. Secret `YOUTUBE_TOKEN_JSON` = token.json ka poora text
+4. https://github.com/Tejas5602/youtube_automation/actions → Run workflow
+
+Poora step-by-step: **[CREDENTIALS_SETUP.md](CREDENTIALS_SETUP.md)**
 
 ## 🤖 Full Automation (publish tak — tumhe kuch nahi karna)
 

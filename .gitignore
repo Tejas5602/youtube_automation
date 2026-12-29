@@ -14,8 +14,14 @@ output/*/_*.txt
 .env
 
 # YouTube API credentials (NEVER commit!)
+# Credentials folder — OAuth files
+credentials/
+credentials/*.json
 automation/client_secrets.json
 automation/token.json
+*client_secrets*.json
+*token*.json
+!.env.example
 
 # OS
 .DS_Store
