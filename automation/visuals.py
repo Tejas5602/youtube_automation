@@ -11,6 +11,7 @@ import hashlib
 import math
 import os
 import random
+import time
 import urllib.parse
 import urllib.request
 
@@ -228,6 +229,8 @@ def make_scene_set(visuals, out_dir: str, w: int, h: int, seed: int,
         # ek baar AI fail hua to baaki ke liye procedural use karo (time bachao)
         ok = scene_image(prompt, p, w, h, seed + i * 977,
                          use_ai=use_ai and not ai_failed)
+        if ok == "ai":
+            time.sleep(1.5)   # free CDN ko saans lene do — warna rate limit
         paths.append(p)
         if ok == "ai":
             ai_count += 1
