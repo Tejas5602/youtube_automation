@@ -368,6 +368,50 @@
       },
       "in_band": true,
       "finished_at": "2026-12-29T22:46:23+05:30"
+    },
+    {
+      "kind": "long",
+      "seed": 100,
+      "title": "खंडहर बंगला का आख़िरी दरवाज़ा",
+      "duration": 700,
+      "rate": "narrator_m:-8%, narrator_f:-6%, boy:+4%",
+      "words": 1466,
+      "video_id": "",
+      "scheduled_for": "",
+      "tags": [
+        "#hindikahani",
+        "#horrorstories",
+        "#kahani",
+        "#hindikahaniya",
+        "#bhootkikahani",
+        "#darr",
+        "#hindistories",
+        "#kahaniyainhindi",
+        "hindi kahani",
+        "darawani kahani",
+        "hindi horror story",
+        "kahani ka pitara",
+        "hindi stories",
+        "bhoot ki kahani",
+        "खंडहरबंगला",
+        "बरसाना"
+      ],
+      "publish_now": true,
+      "tts_engine": "edge-tts",
+      "voices": {
+        "narrator": "hi-IN-MadhurNeural",
+        "boy": "hi-IN-MadhurNeural",
+        "girl": "hi-IN-SwaraNeural",
+        "elder_m": "hi-IN-MadhurNeural"
+      },
+      "voice_segments": "multi",
+      "images": {
+        "ai_images": 19,
+        "procedural_images": 0,
+        "engine": "local"
+      },
+      "in_band": true,
+      "finished_at": "2026-12-29T23:09:55+05:30"
     }
   ]
 }
