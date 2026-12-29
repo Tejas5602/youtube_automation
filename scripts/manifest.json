@@ -1,0 +1,12 @@
+[
+  {"file": "001_gareeb_nagin_ma.txt", "title": "Gareeb Nagin Ma Ki Kahani", "category": "moral"},
+  {"file": "002_purani_haveli_ka_raaz.txt", "title": "Purani Haveli Ka Raaz", "category": "horror"},
+  {"file": "003_chudail_aur_do_dost.txt", "title": "Chudail Aur Do Dost", "category": "horror"},
+  {"file": "004_panchtantra_lalchi_kutta.txt", "title": "Panchtantra: Lalchi Kutta", "category": "panchtantra"},
+  {"file": "005_shiv_parvati_vivah.txt", "title": "Shiv-Parvati Vivah Katha", "category": "mythology"},
+  {"file": "006_khooni_chappal.txt", "title": "Khooni Chappal", "category": "horror"},
+  {"file": "007_aakhri_manzil_bus.txt", "title": "Aakhri Manzil Ki Bus", "category": "horror"},
+  {"file": "008_sone_ki_chidiya.txt", "title": "Sone Ki Chidiya", "category": "moral"},
+  {"file": "009_chhoti_behen_ki_rooh.txt", "title": "Chhoti Behen Ki Rooh", "category": "horror"},
+  {"file": "010_saanp_ki_mehmaani.txt", "title": "Saanp Ki Mehmaani", "category": "moral"}
+]
