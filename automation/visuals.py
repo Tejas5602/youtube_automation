@@ -22,8 +22,8 @@ FONT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__
                         "assets", "fonts")
 
 STYLE_SUFFIX = ("cinematic film still, Indian horror story, night, deep shadows, "
-                "thick fog, moody teal and amber lighting, 35mm film grain, "
-                "atmospheric, highly detailed")
+                "thick fog, moody teal and amber lighting, photorealistic, "
+                "sharp focus, fine detail, 35mm")
 
 PALETTES = [
     ((10, 12, 26), (34, 30, 60), (255, 236, 190)),   # raat / neela
