@@ -9,6 +9,11 @@ output/*/audio.mp3
 output/*/video.mp4
 output/*/_*.mp3
 output/*/_*.txt
+output/*/scenes/
+output/*/video.mp4
+output/*/thumbnail.jpg
+output/*/meta.json
+autopilot_work/
 
 # Env
 .env

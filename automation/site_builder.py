@@ -15,7 +15,10 @@ DOCS = ROOT / "docs"
 
 CHANNEL_NAME = "Kahani Ka Pitara"
 CHANNEL_URL = "https://www.youtube.com/@kahanikapitara-bytejas"
-SITE_URL = "https://tejas5602.github.io/youtube_automation"
+# Zero-click hosting: jsDelivr GitHub par se seedha serve karta hai.
+# Koi setting, koi click, koi Pages enable nahi karna padta.
+SITE_URL = "https://cdn.jsdelivr.net/gh/Tejas5602/youtube_automation@main/docs"
+SITE_URL_PAGES = "https://tejas5602.github.io/youtube_automation"
 EMAIL = "kahanikapitara@gmail.com"
 UPDATED = "29 December 2026"
 
@@ -317,7 +320,7 @@ def main():
     (DOCS / ".nojekyll").write_text("")
     print("  ✅ docs/.nojekyll")
     print(f"\n📁 Site ready: {DOCS}")
-    print(f"   URL (Pages enable karne ke baad): {SITE_URL}/")
+    print(f"   URL (live, zero setup): {SITE_URL}/index.html")
 
 
 if __name__ == "__main__":
