@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Output (large files — sirf sample rakho)
+output/*/audio.mp3
+output/*/video.mp4
+output/*/_*.mp3
+output/*/_*.txt
+
+# Env
+.env
+
+# YouTube API credentials (NEVER commit!)
+automation/client_secrets.json
+automation/token.json
+
+# OS
+.DS_Store
