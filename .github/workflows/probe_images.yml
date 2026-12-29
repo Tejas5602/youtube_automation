@@ -1,0 +1,54 @@
+name: 🔬 Image Source Probe
+
+# Manual diagnostic — kaun sa free image endpoint asli mein chalta hai.
+# Koi video nahi banati, sirf report deti hai: state/image_probe.json
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 🔬 Probe
+        run: python automation/probe_image_sources.py
+
+      - name: 💾 Report commit
+        if: always()
+        run: |
+          git config user.name "Kahani Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add state/image_probe.json || true
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "🔬 image source probe $(date -u +%Y-%m-%d)"
+            git push
+          fi
+
+      - name: 📊 Summary
+        if: always()
+        run: |
+          echo "## 🔬 Image Source Probe" >> $GITHUB_STEP_SUMMARY
+          python - <<'PY' >> $GITHUB_STEP_SUMMARY || true
+          import json
+          d = json.load(open("state/image_probe.json"))
+          print("models:", d.get("models", {}).get("bytes"))
+          for c in d.get("candidates", []):
+              print(f"- {c['name']}: **{c['ok']}**")
+          cc = d.get("concurrency", {})
+          print(f"- parallel {cc.get('parallel')}: **{cc.get('ok')} ok** in {cc.get('seconds')}s")
+          print(f"- openverse: {d.get('openverse',{}).get('status')}")
+          print(f"- wikimedia: {d.get('wikimedia',{}).get('status')}")
+          PY
