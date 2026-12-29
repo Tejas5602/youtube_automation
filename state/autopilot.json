@@ -1,6 +1,24 @@
 {
-  "long_seed": 100,
+  "long_seed": 102,
   "short_seed": 5000,
-  "log": [],
-  "fingerprints": []
+  "log": [
+    {
+      "date": "2026-12-30",
+      "kind": "long",
+      "seed": 101,
+      "title": "बंद कोठी — सच या श्राप?",
+      "video_id": "NW62dhlBhUM",
+      "duration": 824,
+      "scheduled_for": "2026-12-30T20:00:00+05:30"
+    }
+  ],
+  "fingerprints": [
+    {
+      "seed": 101,
+      "kind": "long",
+      "hash": "296cb8a474823a4938e5cc91",
+      "simhash": 9052985380282391405,
+      "title": "बंद कोठी — सच या श्राप?"
+    }
+  ]
 }

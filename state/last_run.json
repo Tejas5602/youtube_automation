@@ -412,6 +412,47 @@
       },
       "in_band": true,
       "finished_at": "2026-12-29T23:09:55+05:30"
+    },
+    {
+      "kind": "long",
+      "seed": 101,
+      "title": "बंद कोठी — सच या श्राप?",
+      "duration": 824,
+      "rate": "narrator_m:+0%, narrator_f:+0%, boy:+0%",
+      "words": 1896,
+      "video_id": "",
+      "scheduled_for": "",
+      "tags": [
+        "#hindikahani",
+        "#horrorstories",
+        "#kahani",
+        "#hindikahaniya",
+        "#bhootkikahani",
+        "#darr",
+        "#hindistories",
+        "#kahaniyainhindi",
+        "hindi kahani",
+        "darawani kahani",
+        "hindi horror story",
+        "kahani ka pitara",
+        "hindi stories",
+        "bhoot ki kahani",
+        "बंदकोठी",
+        "फुलवारी"
+      ],
+      "publish_now": true,
+      "tts_engine": "edge-tts",
+      "voices": {
+        "narrator": "hi-IN-MadhurNeural"
+      },
+      "voice_segments": "multi",
+      "images": {
+        "ai_images": 24,
+        "procedural_images": 0,
+        "engine": "local"
+      },
+      "in_band": true,
+      "finished_at": "2026-12-30T01:10:41+05:30"
     }
   ]
 }
