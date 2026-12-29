@@ -3,8 +3,8 @@ name: 🎬 Weekly Publish
 # Har Monday subah 9 baje IST (3:30 UTC) apne aap chalega
 # Ya manually chalao: Actions → Weekly Publish → Run workflow
 on:
-  schedule:
-    - cron: "30 3 * * 1"
+  # Schedule HATA diya — ab roz ka kaam "Autopilot" karta hai.
+  # Ye workflow sirf manual hai (scripts/ bank se 4 videos ek saath).
   workflow_dispatch:
     inputs:
       mode:

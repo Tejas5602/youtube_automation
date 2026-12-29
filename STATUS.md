@@ -4,6 +4,34 @@
 
 ---
 
+## 🤖 AUTOPILOT v3 — "mujhe kuch nahi karna"
+
+Ek hi workflow sab kuch karta hai: **`🤖 Autopilot`**. Roz subah 8 baje IST chalta hai.
+
+| Kab | Kya banta hai | Length |
+|---|---|---|
+| **Roz** | 1 SHORT (vertical 9:16, captions ke saath) | 1:30 – 2:30 min |
+| **Somvaar + Guruvaar** | 1 LONG video (16:9, chapters ke saath) | 10 – 14 min |
+
+Har video ke liye pipeline khud:
+
+1. **Kahani likhta hai** — `story_engine.py`, 19 beats × kai variants × 100+ slots.
+   Koi ChatGPT/API key nahi chahiye. Seed badalta hai → nayi kahani, kabhi repeat nahi.
+2. **AI images banata hai** — `visuals.py`, Pollinations (free, no key).
+   Down ho to PIL se moody night art — video phir bhi banti hai.
+3. **Hindi voiceover** — `tts_engine.py`, edge-tts (free). Word-level timings bhi milte hain.
+4. **Video render** — `cinematic.py`: Ken Burns motion, scene ke beech fade,
+   burned Devanagari captions, brand tag, thumbnail.
+5. **Upload + schedule** — YouTube API, raat 8 baje IST ke liye.
+
+Duration apne aap fix hoti hai: TTS ki speed naap ke rate adjust hota hai jab tak
+video 10-14 min (long) ya 1:30-2:30 (short) band mein na aa jaye.
+
+**State:** `state/autopilot.json` — kaun sa seed use hua, kaun si video gayi.
+Workflow khud commit karta hai. Isliye dobara wahi kahani kabhi nahi jaati.
+
+---
+
 ## 🟢 Jo ho gaya (automatic)
 
 | Kaam | Kaise | Status |
@@ -31,30 +59,26 @@
 
 ---
 
-## 🌐 Website (Privacy + Terms) — permanent
+## 🌐 Website (Privacy + Terms) — ZERO click, abhi live
 
-**Live URL:** https://tejas5602.github.io/youtube_automation/
+GitHub Pages enable karna **zaroori nahi**. jsDelivr seedha GitHub repo se serve karta hai —
+koi setting nahi, koi button nahi, free aur permanent.
 
-| Page | URL |
+| Page | URL (YouTube description mein daalo) |
 |---|---|
-| Home | `/` |
-| Privacy Policy | `/privacy.html` |
-| Terms of Service | `/terms.html` |
+| Home | https://cdn.jsdelivr.net/gh/Tejas5602/youtube_automation@main/docs/index.html |
+| Privacy Policy | https://cdn.jsdelivr.net/gh/Tejas5602/youtube_automation@main/docs/privacy.html |
+| Terms of Service | https://cdn.jsdelivr.net/gh/Tejas5602/youtube_automation@main/docs/terms.html |
 
-- GitHub Pages par host — **free, permanent, kabhi band nahi**
-- `automation/site_builder.py` se generate hota hai
-- 🌐 **Website Update** workflow mahine mein ek baar khud update karta hai
-
-> ⚠️ **Ek baar tumhe enable karna hoga** (20 second):
-> https://github.com/Tejas5602/youtube_automation/settings/pages
-> → Source: **Deploy from a branch** → Branch: **main** → Folder: **/docs** → **Save**
+- `automation/site_builder.py` se generate hoti hai; `site.yml` mahine mein ek baar refresh karta hai
+- Har nayi video ki description mein privacy + terms link **khud** chala jata hai
+- (Optional) GitHub Pages bhi chala sakte ho: repo Settings → Pages → `main` / `/docs`
 
 ## ⏰ Automatic schedule (kuch nahi karna)
 
 | Kab | Kya hota hai |
 |---|---|
-| **Roz 9:00 AM IST** | 🌙 Daily Publish → 1 nayi kahani banao → aaj raat 8 PM schedule |
-| **Har Monday 9:00 AM IST** | 🎬 Weekly Publish → 4 videos ek saath |
+| **Roz 8:00 AM IST** | 🤖 Autopilot → 1 Short (+ Mon/Thu ko 1 LONG) → raat 8 PM schedule |
 | **Har mahine 1 tareekh** | 💓 Keep Alive → heartbeat commit (GitHub 60-din rule se bachne ke liye) |
 | **Har mahine 1 tareekh** | 🌐 Website Update → privacy/terms refresh |
 | **Mon / Wed / Fri / Sun 8:00 PM** | Video khud publish ho jati hai |
@@ -119,8 +143,14 @@ gh workflow run weekly_publish.yml --ref main -f mode=dry-run
 # Videos check
 gh workflow run verify_uploads.yml --ref main
 
-# Roz wali publish (test)
-gh workflow run daily_publish.yml --ref main -f dry_run=true
+# Autopilot test (upload nahi)
+gh workflow run autopilot.yml --ref main -f dry_run=true
+
+# Zabardasti long video banao (aaj Monday nahi hai to bhi)
+gh workflow run autopilot.yml --ref main -f force=long
+
+# Kitni videos ban chuki
+python3 automation/autopilot.py --status
 
 # Kitne scripts bache
 python3 automation/publish_next.py --status
