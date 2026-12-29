@@ -60,11 +60,14 @@ def chunk_text(text: str, limit: int = MAX_CHUNK):
     return chunks or [text[:limit]]
 
 
-async def _edge_chunk(text, out_path, voice, rate):
+async def _edge_chunk(text, out_path, voice, rate, pitch="+0Hz"):
     """ek chunk -> mp3 + word timings (seconds)"""
     import edge_tts
 
-    communicate = edge_tts.Communicate(text, voice, rate=rate)
+    try:
+        communicate = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch)
+    except TypeError:
+        communicate = edge_tts.Communicate(text, voice, rate=rate)
     words = []
     with open(out_path, "wb") as f:
         async for chunk in communicate.stream():
@@ -114,7 +117,7 @@ def _silent(duration_sec, out_path):
 
 
 def narrate(text: str, out_path: str, voice: str = DEFAULT_VOICE,
-            rate: str = RATE) -> dict:
+            rate: str = RATE, pitch: str = "+0Hz") -> dict:
     """
     Text -> mp3 + timings.
     Returns {"path":..., "duration":..., "words":[(word,start,end)], "engine":...}
@@ -124,7 +127,7 @@ def narrate(text: str, out_path: str, voice: str = DEFAULT_VOICE,
     chunks = chunk_text(text)
     tmpdir = tempfile.mkdtemp(prefix="tts_")
 
-    print(f"  🎙️  TTS: {len(text)} chars, {len(chunks)} chunk(s), voice={voice}, rate={rate}")
+    print(f"  🎙️  TTS: {len(text)} chars, voice={voice}, rate={rate}, pitch={pitch}")
 
     parts, all_words, offset = [], [], 0.0
     engine = "edge-tts"
@@ -132,7 +135,7 @@ def narrate(text: str, out_path: str, voice: str = DEFAULT_VOICE,
     try:
         for i, chunk in enumerate(chunks):
             part = os.path.join(tmpdir, f"part{i:03d}.mp3")
-            ok, words = asyncio.run(_edge_chunk(chunk, part, voice, rate))
+            ok, words = asyncio.run(_edge_chunk(chunk, part, voice, rate, pitch))
             if not ok:
                 raise RuntimeError("edge-tts chunk fail")
             d = probe_duration(part)
@@ -147,7 +150,7 @@ def narrate(text: str, out_path: str, voice: str = DEFAULT_VOICE,
         if not _gtts_fallback(text, out_path):
             print("  ⚠️  gTTS bhi fail — silent audio")
             engine = "silent"
-            _silent(max(60, len(text) / 13.0), out_path)
+            _silent(max(3, len(text) / 13.0), out_path)
         duration = probe_duration(out_path)
         all_words = _approx_words(text, duration)
 

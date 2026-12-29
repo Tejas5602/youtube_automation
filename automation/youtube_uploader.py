@@ -245,3 +245,37 @@ if __name__ == "__main__":
     tags = [t.strip() for t in args.tags.split(",") if t.strip()]
     upload_video(args.video, args.title, args.description, tags,
                  args.privacy, args.schedule, made_for_kids=args.kids)
+
+
+def list_recent_titles(max_results: int = 60) -> list:
+    """
+    Channel par already jo titles hain (duplicate rokne ke liye).
+    Fail ho to khaali list — publish kabhi is wajah se ruke nahi.
+    """
+    try:
+        service = get_youtube_service()
+        if not service:
+            return []
+        ch = service.channels().list(part="contentDetails", mine=True).execute()
+        items = ch.get("items", [])
+        if not items:
+            return []
+        uploads = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
+        titles, token = [], None
+        while len(titles) < max_results:
+            resp = service.playlistItems().list(
+                part="snippet", playlistId=uploads,
+                maxResults=min(50, max_results - len(titles)), pageToken=token
+            ).execute()
+            for it in resp.get("items", []):
+                t = it["snippet"].get("title", "")
+                if t:
+                    titles.append(t)
+            token = resp.get("nextPageToken")
+            if not token:
+                break
+        print(f"🔎 YouTube par {len(titles)} titles mile (duplicate check ke liye)")
+        return titles
+    except Exception as e:
+        print(f"⚠️  titles nahi mile: {str(e)[:100]}")
+        return []

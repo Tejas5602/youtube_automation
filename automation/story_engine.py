@@ -228,9 +228,21 @@ def _tags(title, sticky, kind):
     return out[:18]
 
 
-def make_story(seed: int, kind: str = "long") -> dict:
-    """Ek nayi kahani banao."""
-    sticky, paragraphs = _build(kind, seed)
+def make_story(seed: int, kind: str = "long", min_words=None, max_words=None) -> dict:
+    """
+    Ek nayi kahani banao.
+    min_words/max_words se lambai control kar sakte hain (10+ min video ke liye).
+    """
+    global LONG_MIN_WORDS, LONG_MAX_WORDS
+    old_min, old_max = LONG_MIN_WORDS, LONG_MAX_WORDS
+    if min_words:
+        LONG_MIN_WORDS = int(min_words)
+    if max_words:
+        LONG_MAX_WORDS = int(max_words)
+    try:
+        sticky, paragraphs = _build(kind, seed)
+    finally:
+        LONG_MIN_WORDS, LONG_MAX_WORDS = old_min, old_max
     rng = random.Random(seed ^ 0x5EED)
 
     title = _title(kind, sticky, rng)
