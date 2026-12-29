@@ -120,6 +120,17 @@ python3 automation/shorts_maker.py --video output/x/video.mp4 \
   --audio output/x/audio.mp3 --output output/x/shorts/
 ```
 
+## 🟢 Status: LIVE aur AUTOMATIC
+
+**Poora status:** [STATUS.md](STATUS.md)
+
+- ✅ Token working (14/14 checks pass)
+- ✅ Description + keywords + country set (API se)
+- ✅ Banner + watermark set (API se)
+- ✅ 4 videos scheduled — Mon/Wed/Fri/Sun 8 PM IST
+- ⏰ Har Monday 9 AM IST: 4 nayi videos khud banengi + schedule hongi
+- 🟡 Tumhare liye 3 kaam: avatar upload, handle change, My Community OFF
+
 ## 📺 Channel (ban gaya ✅)
 
 | | |
