@@ -351,6 +351,30 @@ def run_job(job, state, dry_run=False, youtube_titles=None):
         print("❌ Video build fail")
         return None
 
+    # 4b. preview — video ki asli images repo mein (user dekh sake)
+    try:
+        from PIL import Image as _Img
+        prev_dir = os.path.join(ROOT, "state", "preview")
+        os.makedirs(prev_dir, exist_ok=True)
+        picks = [0, len(images) // 3, (2 * len(images)) // 3]
+        for n, idx in enumerate(picks):
+            src = images[idx] if idx < len(images) else ""
+            if not src or not os.path.exists(src):
+                continue
+            im = _Img.open(src).convert("RGB")
+            im.thumbnail((720, 720))
+            im.save(os.path.join(prev_dir, f"{kind}_{seed}_{n}.jpg"), quality=84)
+        # purani previews saaf karo (max 12 file)
+        files = sorted((os.path.join(prev_dir, f) for f in os.listdir(prev_dir)),
+                       key=os.path.getmtime)
+        for old in files[:-12]:
+            try:
+                os.remove(old)
+            except Exception:
+                pass
+    except Exception as e:
+        print(f"   ⚠️  preview skip: {str(e)[:80]}")
+
     # 5. thumbnail
     thumb = make_thumbnail(images[0], story["thumb_lines"],
                            os.path.join(out_dir, "thumbnail.jpg"),
