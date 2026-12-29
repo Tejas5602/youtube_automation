@@ -15,7 +15,8 @@ FPS = 30
 
 # Channel defaults (edit after channel name final)
 CHANNEL_NAME = os.getenv("CHANNEL_NAME", "Kahani Ka Pitara")
-CHANNEL_HANDLE = os.getenv("CHANNEL_HANDLE", "@KahaniKaPitara")
+CHANNEL_HANDLE = os.getenv("CHANNEL_HANDLE", "@kahanikapitara-bytejas")
+CHANNEL_URL = os.getenv("CHANNEL_URL", "https://www.youtube.com/@kahanikapitara-bytejas")
 UPLOAD_TIME = "20:00"  # 8 PM IST
 
 # Categories
