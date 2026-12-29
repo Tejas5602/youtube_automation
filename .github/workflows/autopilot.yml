@@ -62,7 +62,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface
-          key: hf-sd-turbo-v1
+          key: hf-sdxl-turbo-v1
 
       - name: 🔤 Fonts check
         run: |
@@ -79,7 +79,10 @@ jobs:
       - name: 🤖 Aaj ka kaam
         env:
           IMAGE_ENGINE: local
+          LOCAL_IMAGE_MODEL: stabilityai/sdxl-turbo
           LOCAL_IMAGE_STEPS: "4"
+          LOCAL_IMAGE_WIDTH: "832"
+          LOCAL_IMAGE_HEIGHT: "480"
           HF_HOME: /home/runner/.cache/huggingface
           YOUTUBE_CLIENT_SECRETS_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRETS_JSON }}
           YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}

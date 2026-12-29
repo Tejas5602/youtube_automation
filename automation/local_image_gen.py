@@ -5,8 +5,10 @@ Local AI image generation — GitHub Actions ke CPU par hi image banati hai.
 Kyun: Pollinations ka free tier khatam ho gaya (HTTP 402 Payment Required).
 Ab koi API key, koi signup, koi click nahi — model khud runner par chalta hai.
 
-Model : stabilityai/sd-turbo (ya SDXL-Turbo / tiny-sd)
-Speed : 4 steps, 512x512 — CPU par ~20-40 second per image
+Model : stabilityai/sdxl-turbo  (probe se chuna — SD-Turbo grainy tha)
+Speed : 4 steps, 832x480 — CPU par ~99 second per image
+        (SD-Turbo 512px: 34 s par dana-dar/grainy; SDXL 4-step saaf, cinematic)
+        (SDXL 2-step: 58 s — theek par halka; dreamshaper 20-step: 337 s — bahut slow)
 Cost  : public repo par Actions minutes unlimited
 
 Usage:
@@ -21,9 +23,11 @@ import time
 
 from PIL import Image
 
-MODEL = os.getenv("LOCAL_IMAGE_MODEL", "stabilityai/sd-turbo")
+MODEL = os.getenv("LOCAL_IMAGE_MODEL", "stabilityai/sdxl-turbo")
 STEPS = int(os.getenv("LOCAL_IMAGE_STEPS", "4"))
-BASE = int(os.getenv("LOCAL_IMAGE_SIZE", "512"))
+BASE_W = int(os.getenv("LOCAL_IMAGE_WIDTH", "832"))
+BASE_H = int(os.getenv("LOCAL_IMAGE_HEIGHT", "480"))
+BASE = BASE_W  # purane callers ke liye
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -87,8 +91,8 @@ def generate_one(prompt, out_path, w, h, seed, steps=STEPS):
         prompt=prompt,
         num_inference_steps=steps,
         guidance_scale=0.0,          # turbo models: 0 chahiye
-        width=BASE,
-        height=BASE,
+        width=BASE_W,
+        height=BASE_H,
         generator=gen,
     )
     img = result.images[0]
@@ -156,7 +160,7 @@ def probe():
 
     total = round(time.time() - t0, 1)
     report = {
-        "model": MODEL, "steps": STEPS, "base_size": BASE,
+        "model": MODEL, "steps": STEPS, "base_size": f"{BASE_W}x{BASE_H}",
         "samples": res, "total_seconds": total,
         "per_image_seconds": round(sum(r["seconds"] for r in res) / max(1, len(res)), 1),
     }
