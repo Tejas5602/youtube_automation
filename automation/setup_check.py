@@ -96,6 +96,17 @@ scripts_dir = os.path.join(ROOT, "scripts")
 scripts = [f for f in os.listdir(scripts_dir) if f.endswith(".txt")] if os.path.isdir(scripts_dir) else []
 check(f"Ready scripts ({len(scripts)} mile)", len(scripts) > 0)
 
+# Branding
+branding_dir = os.path.join(ROOT, "branding")
+brand_files = ["avatar.png", "banner.jpg", "watermark.png"]
+have_brand = [f for f in brand_files if os.path.exists(os.path.join(branding_dir, f))]
+check(f"Brand assets ({len(have_brand)}/{len(brand_files)})", len(have_brand) == len(brand_files),
+      "python3 automation/brand_assets.py")
+
+# Channel profile files
+ch_dir = os.path.join(ROOT, "channel")
+check("Channel description file", os.path.exists(os.path.join(ch_dir, "description.txt")))
+
 output_dir = os.path.join(ROOT, "output")
 packages = []
 if os.path.isdir(output_dir):
@@ -108,7 +119,8 @@ check(f"Bane hue video packages ({len(packages)} mile)", len(packages) > 0)
 # --- 4. Docs ---
 print()
 print("📄 DOCUMENTS")
-for doc in ["CREDENTIALS_SETUP.md", "AUTOMATION_STEPS.md", "WEEKLY_PLAN.md",
+for doc in ["CHANNEL_SETUP_REVIEW.md", "CHANNEL_AUTOMATION_CAPABILITIES.md",
+            "CREDENTIALS_SETUP.md", "AUTOMATION_STEPS.md", "WEEKLY_PLAN.md",
             "YOUTUBE_POLICY_MONETIZATION.md", "GOOGLE_SITES_SETUP.md"]:
     check(doc, os.path.exists(os.path.join(ROOT, doc)))
 
