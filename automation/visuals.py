@@ -21,9 +21,9 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 FONT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                         "assets", "fonts")
 
-STYLE_SUFFIX = ("cinematic still, Indian village horror story, night, deep shadows, "
-                "volumetric fog, moody teal and amber lighting, film grain, "
-                "dramatic, highly detailed, no text")
+STYLE_SUFFIX = ("cinematic film still, Indian horror story, night, deep shadows, "
+                "thick fog, moody teal and amber lighting, 35mm film grain, "
+                "atmospheric, highly detailed")
 
 PALETTES = [
     ((10, 12, 26), (34, 30, 60), (255, 236, 190)),   # raat / neela
@@ -404,50 +404,97 @@ def scene_image(prompt: str, out_path: str, w: int, h: int, seed: int,
     return "procedural"
 
 
+def _try_local():
+    """Local SD-Turbo available hai kya (diffusers + torch installed)."""
+    try:
+        from local_image_gen import available
+        return bool(available())
+    except Exception:
+        return False
+
+
 def make_scene_set(visuals, out_dir: str, w: int, h: int, seed: int,
                    use_ai: bool = True):
     """
-    Saare scenes ke images banao.
-    AI image na bane to procedural — video kabhi nahi rukti.
+    Saare scenes ke images banao. Image engine priority:
+
+      1. LOCAL  — SD-Turbo runner ke CPU par (no key, no billing)  <- default
+      2. CDN    — Pollinations, agar POLLINATIONS_TOKEN secret mila ho
+      3. ART    — designed scene art (AI ke bina bhi kahani jaisa lage)
+
     Returns (paths, stats)
     """
+    import os as _os
+
     os.makedirs(out_dir, exist_ok=True)
+    prefer = (_os.getenv("IMAGE_ENGINE") or "auto").lower()
+
+    local_ok = use_ai and prefer in ("auto", "local") and _try_local()
+    cdn_ok = use_ai and prefer in ("auto", "cdn", "pollinations") and bool(
+        _os.getenv("POLLINATIONS_TOKEN", "").strip())
+
+    if local_ok:
+        print("   🧠 engine: local SD-Turbo (CPU)")
+    elif cdn_ok:
+        print("   ☁️  engine: Pollinations (token mila)")
+    else:
+        print("   🎨 engine: designed scene art")
+        if use_ai and prefer in ("auto", "local") and not _try_local():
+            print("      (local AI ke liye: pip install torch diffusers transformers accelerate)")
+
     paths = []
     total = len(visuals)
     ai_count, proc_count = 0, 0
-    streak_fail = 0
-    ai_off = not use_ai
+    local_fails, streak_fail = 0, 0
 
     for i, prompt in enumerate(visuals):
         p = os.path.join(out_dir, f"scene_{i:03d}.jpg")
         if os.path.exists(p) and os.path.getsize(p) > 10000:
             paths.append(p)
+            ai_count += 1
             continue
 
         print(f"  🖼️  Scene {i+1}/{total} ...")
-        ok = "procedural"
-        if not ai_off:
-            # har request ke beech gap (free tier rate limit)
+
+        ok = "art"
+
+        # --- 1. local model
+        if local_ok:
+            try:
+                from local_image_gen import generate_one
+                generate_one(f"{prompt}, {STYLE_SUFFIX}", p, w, h, seed + i * 977)
+                ok = "local"
+                local_fails = 0
+            except Exception as e:
+                local_fails += 1
+                print(f"      ⚠️  local fail: {str(e)[:90]}")
+                if local_fails >= 3:
+                    local_ok = False
+                    print("      ⚠️  local engine band — fallback par ja rahe hain")
+
+        # --- 2. CDN (agar token hai)
+        if ok == "art" and cdn_ok:
             if i:
                 time.sleep(2.0)
-            ok = scene_image(prompt, p, w, h, seed + i * 977, use_ai=True)
+            ok = "cdn" if scene_image(prompt, p, w, h, seed + i * 977, use_ai=True) == "ai" else "art"
 
-        if ok == "ai":
-            ai_count += 1
-            streak_fail = 0
-        else:
+        # --- 3. designed art
+        if ok == "art":
+            if not (os.path.exists(p) and os.path.getsize(p) > 10000):
+                scene_image(prompt, p, w, h, seed + i * 977, use_ai=False)
             proc_count += 1
             streak_fail += 1
-            if not os.path.exists(p):
-                scene_image(prompt, p, w, h, seed + i * 977, use_ai=False)
-            if streak_fail >= 8 and not ai_off:
-                ai_off = True
-                print("   ⚠️  AI image service lagatar fail — baaki procedural se banayenge")
+        else:
+            ai_count += 1
+            streak_fail = 0
 
         paths.append(p)
 
-    print(f"   images: {ai_count} AI, {proc_count} procedural")
-    return paths, {"ai_images": ai_count, "procedural_images": proc_count}
+    stats = {"ai_images": ai_count, "procedural_images": proc_count,
+             "engine": "local" if ai_count and local_ok else
+                       ("cdn" if ai_count and cdn_ok else "art")}
+    print(f"   images: {ai_count} AI, {proc_count} designed art  [{stats['engine']}]")
+    return paths, stats
 
 
 if __name__ == "__main__":
