@@ -20,6 +20,10 @@ on:
         type: choice
         options: ["none", "long", "short", "both"]
         default: "none"
+      publish_now:
+        description: "Turant public karo (8 PM schedule ke bajaye)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -82,10 +86,12 @@ jobs:
           TZ: Asia/Kolkata
           DRY: ${{ inputs.dry_run }}
           FORCE: ${{ inputs.force }}
+          NOW: ${{ inputs.publish_now }}
         run: |
           set -e
           ARGS=""
           if [ "$DRY" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          if [ "$NOW" = "true" ]; then ARGS="$ARGS --publish-now"; fi
           if [ -n "$FORCE" ] && [ "$FORCE" != "none" ]; then ARGS="$ARGS --force $FORCE"; fi
           echo "chalaya: python automation/autopilot.py $ARGS"
           python automation/autopilot.py $ARGS
