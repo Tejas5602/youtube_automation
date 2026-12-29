@@ -1,0 +1,102 @@
+name: 🔬 Quality Probe (voice + images)
+
+# Do cheezein naapta hai:
+#   1. 🎙️ nayi single-voice narration (2 speed) -> demo/voice_*.mp3
+#   2. 🖼️ 3 image models ka speed + quality -> state/samples/quality_*.jpg
+# Dono commit ho jaate hain taaki sun/dekh sakein.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  voice:
+    name: 🎙️ Voice samples
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 📦 Packages
+        run: |
+          python -m pip install --upgrade pip -q
+          pip install -q edge-tts imageio-ffmpeg
+
+      - name: 🎧 Sample A — natural speed (0%)
+        env:
+          VOICE_MODE: single
+        run: python automation/voice_cast.py --sample demo/voice_a_natural.mp3 --rate "+0%" --chars 900
+
+      - name: 🎧 Sample B — thoda dheema (-6%)
+        run: python automation/voice_cast.py --sample demo/voice_b_slow.mp3 --rate "-6%" --chars 900
+
+      - name: 💾 Commit
+        if: always()
+        run: |
+          git config user.name "Kahani Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add demo/ state/ || true
+          git diff --cached --quiet && exit 0
+          git commit -m "🎙️ voice samples (single voice, natural)"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash -q && git push -q && break || sleep 8
+          done
+
+      - name: 📊 Summary
+        if: always()
+        run: |
+          ls -l demo/*.mp3 >> $GITHUB_STEP_SUMMARY || true
+
+  images:
+    name: 🖼️ Image models
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 🧠 Torch (CPU)
+        run: |
+          python -m pip install --upgrade pip -q
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q diffusers transformers accelerate safetensors pillow
+
+      - name: 💾 Model cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-quality-probe-v1
+
+      - name: 🔬 Probe
+        run: python automation/image_quality_probe.py
+
+      - name: 💾 Commit
+        if: always()
+        run: |
+          git config user.name "Kahani Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add state/ || true
+          git diff --cached --quiet && exit 0
+          git commit -m "🖼️ image quality probe"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash -q && git push -q && break || sleep 8
+          done
+
+      - name: 📊 Summary
+        if: always()
+        run: |
+          {
+            echo "## 🖼️ Image models"
+            echo '```json'
+            cat state/image_quality_probe.json 2>/dev/null || echo "{}"
+            echo '```'
+          } >> $GITHUB_STEP_SUMMARY

@@ -25,8 +25,8 @@ except Exception:  # pragma: no cover
     FFMPEG = "ffmpeg"
 
 DEFAULT_VOICE = os.getenv("HINDI_VOICE", "hi-IN-MadhurNeural")
-RATE = os.getenv("TTS_RATE", "-8%")
-MAX_CHUNK = 1600
+RATE = os.getenv("TTS_RATE", "+0%")
+MAX_CHUNK = 1200
 
 
 def probe_duration(path: str) -> float:
