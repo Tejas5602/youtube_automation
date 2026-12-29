@@ -32,7 +32,9 @@ from datetime import datetime, timedelta, timezone
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from story_engine import make_story
-from tts_engine import narrate, probe_duration
+from tts_engine import probe_duration
+from voice_cast import cast_story, narrate_drama
+from dedupe import unique_story, remember as remember_story
 from visuals import make_scene_set
 from cinematic import (build_captions, build_video, make_thumbnail,
                        scene_spans_from_words, CHANNEL_TAG)
@@ -47,14 +49,15 @@ CHANNEL_URL = "https://www.youtube.com/@kahanikapitara-bytejas"
 SITE_PRIVACY = "https://cdn.jsdelivr.net/gh/Tejas5602/youtube_automation@main/docs/privacy.html"
 SITE_TERMS = "https://cdn.jsdelivr.net/gh/Tejas5602/youtube_automation@main/docs/terms.html"
 
-LONG_DAYS = {0, 3}          # Monday, Thursday
+DAILY_LONG = True           # roz ek long video (user ki demand)
 LONG_SLOT = (20, 0)         # 8:00 PM IST
 SHORT_SLOT = (19, 0)        # 7:00 PM IST
 
-LONG_BAND = (600, 870)      # 10 - 14.5 minute
+LONG_BAND = (620, 2400)     # minimum 10 minute, upar ki koi limit nahi
 SHORT_BAND = (88, 152)      # 1:30 - 2:30 minute
 
 BASE_RATE = "-8%"
+NARRATOR_GENDER = os.getenv("NARRATOR_GENDER", "male")   # male | female
 
 SPECS = {
     "long": {"w": 1920, "h": 1080, "font": 58, "margin_v": 110, "per_line": 34},
@@ -132,18 +135,22 @@ def slot_for(kind, now):
 
 
 def plan(now, state, force=None):
-    """Aaj kya karna hai."""
+    """Aaj kya karna hai: roz ek LONG (10+ min) aur roz ek SHORT."""
     jobs = []
     today = now.strftime("%Y-%m-%d")
 
-    if force in ("short", "both") or force is None:
-        if not already_done(state, today, "short"):
-            jobs.append({"kind": "short", "slot": slot_for("short", now)})
+    if force == "long":
+        kinds = ["long"]
+    elif force == "short":
+        kinds = ["short"]
+    elif force == "both":
+        kinds = ["long", "short"]
+    else:
+        kinds = (["long", "short"] if DAILY_LONG else ["short"])
 
-    want_long = force in ("long", "both") or (force is None and now.weekday() in LONG_DAYS)
-    if want_long and not already_done(state, today, "long"):
-        jobs.append({"kind": "long", "slot": slot_for("long", now)})
-
+    for kind in kinds:
+        if not already_done(state, today, kind):
+            jobs.append({"kind": kind, "slot": slot_for(kind, now)})
     return jobs
 
 
@@ -151,33 +158,58 @@ def plan(now, state, force=None):
 # narration ko duration band mein laao
 # ---------------------------------------------------------------------------
 
-def fit_narration(kind, story, out_dir):
-    """TTS karo aur duration 10-14 min (ya 1:30-2:30) mein laao."""
+def _parse_pct(rate):
+    if not rate:
+        return 0
+    try:
+        return int(str(rate).replace("%", "").replace("+", ""))
+    except ValueError:
+        return 0
+
+
+def _scale_rates(cast, factor):
+    """Poori cast ki speed ko ek saath adjust karo (duration band ke liye)."""
+    out = {}
+    for role, spec in cast.items():
+        v = dict(spec)
+        pct = _parse_pct(v.get("rate", "-8%"))
+        pct = max(-35, min(20, int(pct * factor)))
+        v["rate"] = f"{pct:+d}%"
+        out[role] = v
+    return out
+
+
+def fit_drama(kind, story, out_dir, cast):
+    """
+    Multi-voice narration banao aur duration ko band mein laao.
+    Pehle speed adjust, phir kahani lambi.
+    """
     lo, hi = LONG_BAND if kind == "long" else SHORT_BAND
     audio_path = os.path.join(out_dir, "audio.mp3")
-    rate = BASE_RATE
     result = None
 
-    for attempt in range(3):
-        res = narrate(story["plain"], audio_path, rate=rate)
-        d = res["duration"]
-        result = res
-        print(f"  ⏱️  Attempt {attempt+1}: {d:.0f}s (target {lo}-{hi}s) @ {rate}")
+    for attempt in range(4):
+        result = narrate_drama(story, audio_path, cast)
+        d = result["duration"]
+        print(f"  ⏱️  Attempt {attempt+1}: {d/60:.1f} min "
+              f"(target {lo/60:.1f}-{hi/60:.1f} min)")
         if lo <= d <= hi:
-            return result, rate
-        if attempt == 2:
+            return story, result, cast
+        if attempt == 3:
             break
         if d < lo:
-            factor = lo / max(d, 1)
-            pct = min(35, int((factor - 1) * 100) + 3)
-            rate = f"-{pct}%"
+            if attempt == 0:
+                cast = _scale_rates(cast, 1.14)          # dheere bolo
+            else:
+                need = int(story["word_count"] * (lo / max(d, 1)))
+                story = make_story(story["seed"], kind,
+                                   min_words=max(story["word_count"] + 400, need))
+                print(f"  📖 Kahani lambi ki: {story['word_count']} words")
         else:
-            factor = hi / max(d, 1)
-            pct = min(20, int((1 - factor) * 100) + 3)
-            rate = f"+{pct}%"
+            cast = _scale_rates(cast, 0.90)              # tez bolo
 
-    print(f"  ⚠️  Band se bahar: {result['duration']:.0f}s — phir bhi aage badh rahe hain")
-    return result, rate
+    print(f"  ⚠️  Band se bahar: {result['duration']/60:.1f} min — phir bhi aage badh rahe hain")
+    return story, result, cast
 
 
 # ---------------------------------------------------------------------------
@@ -255,7 +287,7 @@ def build_title(story, kind):
 # ek job chalao
 # ---------------------------------------------------------------------------
 
-def run_job(job, state, dry_run=False):
+def run_job(job, state, dry_run=False, youtube_titles=None):
     kind = job["kind"]
     spec = SPECS[kind]
     slot = job["slot"]
@@ -266,7 +298,15 @@ def run_job(job, state, dry_run=False):
     print(f"   slot: {slot.isoformat()}")
     print("=" * 64)
 
-    story = make_story(seed, kind)
+    # duplicate kabhi nahi
+    story, seed = unique_story(make_story, kind, state, seed, youtube_titles)
+    if story is None:
+        print("❌ 40 seed try kiye, sab duplicate lag rahe hain — aaj ruk rahe hain")
+        return None
+
+    key = "long_seed" if kind == "long" else "short_seed"
+    state[key] = seed + 1
+
     print(f"📖 Title: {story['title']}")
     print(f"   {story['word_count']} words (~{story['est_minutes']} min estimate)")
 
@@ -276,12 +316,15 @@ def run_job(job, state, dry_run=False):
     with open(os.path.join(out_dir, "script.txt"), "w", encoding="utf-8") as f:
         f.write(story["title"] + "\n\n" + story["plain"])
 
-    # 1. narration
-    print("\n🎙️  Narration...")
-    audio, rate = fit_narration(kind, story, out_dir)
+    # 1. narration (multi-voice)
+    print("\n🎙️  Narration (multi-voice)...")
+    cast = cast_story(story, NARRATOR_GENDER)
+    story, audio, cast = fit_drama(kind, story, out_dir, cast)
     duration = audio["duration"]
     words = audio["words"]
-    print(f"   final: {duration:.0f}s ({duration/60:.1f} min), rate {rate}")
+    rate = ", ".join(f"{r}:{c['rate']}" for r, c in list(cast.items())[:3])
+    print(f"   final: {duration:.0f}s ({duration/60:.2f} min)")
+    print(f"   voices: {audio.get('cast_used')}")
 
     # 2. images
     print("\n🖼️  Scene images...")
@@ -322,6 +365,8 @@ def run_job(job, state, dry_run=False):
         "rate": rate, "words": story["word_count"], "video_id": "",
         "scheduled_for": slot.isoformat(), "tags": tags,
         "tts_engine": audio.get("engine", "?"),
+        "voices": audio.get("cast_used", {}),
+        "voice_segments": len(audio.get("cast_used", {})) and "multi" or "single",
         "images": img_stats,
         "in_band": (LONG_BAND if kind == "long" else SHORT_BAND)[0] <= duration
                    <= (LONG_BAND if kind == "long" else SHORT_BAND)[1],
@@ -354,6 +399,8 @@ def run_job(job, state, dry_run=False):
     meta["video_id"] = video_id
     with open(os.path.join(out_dir, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=2, ensure_ascii=False)
+
+    remember_story(state, story)
 
     state.setdefault("log", []).append({
         "date": datetime.now(IST).strftime("%Y-%m-%d"),
@@ -410,10 +457,19 @@ def main():
     for j in jobs:
         print(f"   • {j['kind']:5s} → {j['slot'].isoformat()}")
 
+    youtube_titles = []
+    if not args.dry_run:
+        try:
+            from youtube_uploader import list_recent_titles
+            youtube_titles = list_recent_titles()
+        except Exception as e:
+            print(f"⚠️  YouTube titles skip: {str(e)[:80]}")
+
     failed = 0
     for job in jobs:
         try:
-            meta = run_job(job, state, dry_run=args.dry_run)
+            meta = run_job(job, state, dry_run=args.dry_run,
+                           youtube_titles=youtube_titles)
             if meta is None:
                 failed += 1
         except Exception as e:

@@ -4,14 +4,49 @@
 
 ---
 
+## 🎭 Voices (4 roles) — audio drama
+
+Har kahani mein ek nahi, **kai awaazein** hoti hain:
+
+| Role | Voice | Kab |
+|---|---|---|
+| Narrator (aadmi/aurat) | `hi-IN-MadhurNeural` / `hi-IN-SwaraNeural` | poori kahani |
+| Boy (ladka) | `hi-IN-RehaanNeural` → `AaravNeural` | "..." wali ladke ki lines |
+| Girl (ladki) | `hi-IN-AnanyaNeural` → `AashiNeural` | "..." wali ladki ki lines |
+| Elder (buzurg) | Madhur/Swara + pitch neeche | jab boodhe ka dialogue ho |
+
+- Kahani ke **quotes** apne aap character ki awaaz mein bante hain, baaki narrator
+- Voice list runtime par check hoti hai — jo voice available na ho, uska fallback
+- Demo files: `demo/01_narrator_man.mp3`, `02_boy.mp3`, `03_girl.mp3`, `04_woman.mp3`
+  aur sab mila kar `demo/voice_demo_hindi.mp3`
+
+> Studio (paid) voices GitHub Actions se nahi chalti. Wahan ye free Azure neural
+> voices use hoti hain — same family jo phone/TV ke narrator mein hoti hai.
+> Ek se zyada awaaz hone se "AI narration" wala feel kaafi kam ho jata hai.
+
+## 🔒 Duplicate kabhi nahi
+
+`automation/dedupe.py` — teen layer:
+
+1. **Seed ledger** (`state/autopilot.json`) — wahi seed dobara nahi
+2. **SimHash** 64-bit — Hamming distance ≤ 6 matlab "almost same" → skip
+3. **YouTube titles** — channel par jo titles hain unse 72%+ match → skip
+
+Match mile to agla seed try hota hai (max 40). Kuch na mile to din skip —
+galat/duplicate video publish nahi hoti.
+
 ## 🤖 AUTOPILOT v3 — "mujhe kuch nahi karna"
 
 Ek hi workflow sab kuch karta hai: **`🤖 Autopilot`**. Roz subah 8 baje IST chalta hai.
 
 | Kab | Kya banta hai | Length |
 |---|---|---|
-| **Roz** | 1 SHORT (vertical 9:16, captions ke saath) | 1:30 – 2:30 min |
-| **Somvaar + Guruvaar** | 1 LONG video (16:9, chapters ke saath) | 10 – 14 min |
+| **Roz** | 1 LONG video (16:9, chapters, multi-voice) | **minimum 10 min** — upar ki koi limit nahi |
+| **Roz** | 1 SHORT (vertical 9:16, captions) | 1:30 – 2:30 min |
+
+Long video ki length band `(620, 2400)` seconds hai: 10:20 se 40 minute tak.
+Agar narration 10 min se chhoti bani to code khud (a) speed dheemi karta hai,
+(b) kahani lambi karta hai, aur phir dobara check karta hai.
 
 Har video ke liye pipeline khud:
 
@@ -78,7 +113,7 @@ koi setting nahi, koi button nahi, free aur permanent.
 
 | Kab | Kya hota hai |
 |---|---|
-| **Roz 8:00 AM IST** | 🤖 Autopilot → 1 Short (+ Mon/Thu ko 1 LONG) → raat 8 PM schedule |
+| **Roz 8:00 AM IST** | 🤖 Autopilot → 1 LONG (10+ min) + 1 Short → raat 8 PM schedule |
 | **Har mahine 1 tareekh** | 💓 Keep Alive → heartbeat commit (GitHub 60-din rule se bachne ke liye) |
 | **Har mahine 1 tareekh** | 🌐 Website Update → privacy/terms refresh |
 | **Mon / Wed / Fri / Sun 8:00 PM** | Video khud publish ho jati hai |
