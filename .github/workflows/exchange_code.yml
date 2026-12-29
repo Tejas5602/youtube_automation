@@ -1,0 +1,33 @@
+name: 🔄 Exchange Code
+
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: "Authorization code (ya poora redirect URL)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  exchange:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q google-auth-oauthlib google-api-python-client
+      - name: Exchange code for token
+        env:
+          YOUTUBE_CLIENT_SECRETS_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRETS_JSON }}
+          CODE: ${{ inputs.code }}
+        run: python automation/exchange_code.py
+      - name: Upload token artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: token-artifact
+          path: token_out.json
+          retention-days: 1
