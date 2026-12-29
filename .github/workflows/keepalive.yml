@@ -1,0 +1,49 @@
+name: 💓 Keep Alive
+
+# GitHub 60 din inactivity ke baad scheduled workflows band kar deta hai.
+# Ye workflow har mahine ek commit karta hai taaki sab chalta rahe.
+# Saath hi check karta hai ki daily publish chal raha hai ya nahi.
+on:
+  schedule:
+    - cron: "0 4 1 * *"   # har mahine ki 1 tareekh, 9:30 AM IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  actions: read
+
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 💓 Heartbeat commit
+        run: |
+          mkdir -p .github
+          date -u "+%Y-%m-%d %H:%M UTC" > .github/heartbeat.txt
+          cat .github/heartbeat.txt
+          git config user.name "Kahani Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add .github/heartbeat.txt
+          git diff --cached --quiet || git commit -m "💓 Keep-alive $(date -u +%Y-%m)"
+          git push || echo "push skip"
+
+      - name: 🔍 Daily publish chal raha hai?
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          LAST=$(gh run list --workflow=daily_publish.yml --limit 1 --json createdAt --jq '.[0].createdAt // "none"')
+          echo "Last daily run: $LAST"
+          if [ "$LAST" = "none" ]; then
+            echo "Koi daily run nahi mila"
+            exit 0
+          fi
+          DAYS=$(( ( $(date +%s) - $(date -d "$LAST" +%s) ) / 86400 ))
+          echo "Days since last run: $DAYS"
+          if [ "$DAYS" -gt 3 ]; then
+            gh issue create \
+              --title "⚠️ Daily publish 3 din se nahi chala" \
+              --body "Last run: $LAST ($DAYS din pehle). GitHub 60 din inactivity ke baad schedules band kar deta hai. Check: https://github.com/${{ github.repository }}/actions" || true
+          fi

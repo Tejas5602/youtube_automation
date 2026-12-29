@@ -31,11 +31,32 @@
 
 ---
 
+## 🌐 Website (Privacy + Terms) — permanent
+
+**Live URL:** https://tejas5602.github.io/youtube_automation/
+
+| Page | URL |
+|---|---|
+| Home | `/` |
+| Privacy Policy | `/privacy.html` |
+| Terms of Service | `/terms.html` |
+
+- GitHub Pages par host — **free, permanent, kabhi band nahi**
+- `automation/site_builder.py` se generate hota hai
+- 🌐 **Website Update** workflow mahine mein ek baar khud update karta hai
+
+> ⚠️ **Ek baar tumhe enable karna hoga** (20 second):
+> https://github.com/Tejas5602/youtube_automation/settings/pages
+> → Source: **Deploy from a branch** → Branch: **main** → Folder: **/docs** → **Save**
+
 ## ⏰ Automatic schedule (kuch nahi karna)
 
 | Kab | Kya hota hai |
 |---|---|
-| **Har Monday 9:00 AM IST** | GitHub Action chalta hai → 4 nayi videos banata hai → Mon/Wed/Fri/Sun 8 PM par schedule karta hai |
+| **Roz 9:00 AM IST** | 🌙 Daily Publish → 1 nayi kahani banao → aaj raat 8 PM schedule |
+| **Har Monday 9:00 AM IST** | 🎬 Weekly Publish → 4 videos ek saath |
+| **Har mahine 1 tareekh** | 💓 Keep Alive → heartbeat commit (GitHub 60-din rule se bachne ke liye) |
+| **Har mahine 1 tareekh** | 🌐 Website Update → privacy/terms refresh |
 | **Mon / Wed / Fri / Sun 8:00 PM** | Video khud publish ho jati hai |
 | **Roz** | Shorts ke liye `shorts_maker.py` (manual trigger ya add karna hai) |
 
@@ -97,6 +118,15 @@ gh workflow run weekly_publish.yml --ref main -f mode=dry-run
 
 # Videos check
 gh workflow run verify_uploads.yml --ref main
+
+# Roz wali publish (test)
+gh workflow run daily_publish.yml --ref main -f dry_run=true
+
+# Kitne scripts bache
+python3 automation/publish_next.py --status
+
+# Website dobara banao
+python3 automation/site_builder.py
 
 # Channel ki info
 gh workflow run channel_setup.yml --ref main -f action=show
