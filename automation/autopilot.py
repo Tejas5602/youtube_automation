@@ -287,7 +287,7 @@ def build_title(story, kind):
 # ek job chalao
 # ---------------------------------------------------------------------------
 
-def run_job(job, state, dry_run=False, youtube_titles=None):
+def run_job(job, state, dry_run=False, youtube_titles=None, publish_now=False):
     kind = job["kind"]
     spec = SPECS[kind]
     slot = job["slot"]
@@ -387,7 +387,8 @@ def run_job(job, state, dry_run=False, youtube_titles=None):
     meta = {
         "kind": kind, "seed": seed, "title": title, "duration": round(duration),
         "rate": rate, "words": story["word_count"], "video_id": "",
-        "scheduled_for": slot.isoformat(), "tags": tags,
+        "scheduled_for": ("" if publish_now else slot.isoformat()), "tags": tags,
+        "publish_now": publish_now,
         "tts_engine": audio.get("engine", "?"),
         "voices": audio.get("cast_used", {}),
         "voice_segments": len(audio.get("cast_used", {})) and "multi" or "single",
@@ -412,8 +413,8 @@ def run_job(job, state, dry_run=False, youtube_titles=None):
 
     video_id = upload_video(
         video, title, desc, tags,
-        privacy="private",
-        schedule=slot.isoformat(),
+        privacy="public" if publish_now else "private",
+        schedule="" if publish_now else slot.isoformat(),
         made_for_kids=False,
     )
     if not video_id:
@@ -452,6 +453,8 @@ def main():
     ap.add_argument("--force", choices=["long", "short", "both"], default=None,
                     help="Aaj ka plan ignore karke ye banao")
     ap.add_argument("--now", default="", help="Test ke liye ISO time (IST)")
+    ap.add_argument("--publish-now", action="store_true",
+                    help="Schedule ke bajaye turant public karo")
     args = ap.parse_args()
 
     state = load_state()
@@ -493,7 +496,8 @@ def main():
     for job in jobs:
         try:
             meta = run_job(job, state, dry_run=args.dry_run,
-                           youtube_titles=youtube_titles)
+                           youtube_titles=youtube_titles,
+                           publish_now=args.publish_now)
             if meta is None:
                 failed += 1
         except Exception as e:

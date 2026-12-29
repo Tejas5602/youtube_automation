@@ -1,0 +1,65 @@
+name: 🗑️ Channel Cleanup
+
+# Channel ki videos list karta hai, aur chaho to sab delete kar deta hai.
+# Delete ke liye input mein DELETE likhna padta hai (galti se na ho jaye).
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Delete karne ke liye DELETE likho (khaali chhodo = sirf list)'
+        default: ""
+      keep:
+        description: "In video IDs ko chhod do (comma separated)"
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: 📦 Packages
+        run: |
+          python -m pip install --upgrade pip -q
+          pip install -q google-api-python-client google-auth-oauthlib
+
+      - name: 📋 List / 🗑️ Delete
+        env:
+          YOUTUBE_CLIENT_SECRETS_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRETS_JSON }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+        run: |
+          if [ -z "${{ inputs.confirm }}" ]; then
+            python automation/channel_cleanup.py --list
+          else
+            python automation/channel_cleanup.py --delete-all \
+              --confirm "${{ inputs.confirm }}" --keep "${{ inputs.keep }}"
+          fi
+
+      - name: 💾 Audit commit
+        if: always()
+        run: |
+          git config user.name "Kahani Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add state/channel_audit.json || true
+          if git diff --cached --quiet; then echo "no change"; else
+            git commit -m "🗑️ channel audit"
+            git push
+          fi
+
+      - name: 📊 Summary
+        if: always()
+        run: |
+          echo "### 🗑️ Channel Cleanup" >> $GITHUB_STEP_SUMMARY
+          echo "confirm: \`${{ inputs.confirm }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "keep: \`${{ inputs.keep }}\`" >> $GITHUB_STEP_SUMMARY
