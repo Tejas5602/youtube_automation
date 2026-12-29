@@ -1,0 +1,97 @@
+name: 🎬 Weekly Publish
+
+# Har Monday subah 9 baje IST (3:30 UTC) apne aap chalega
+# Ya manually chalao: Actions → Weekly Publish → Run workflow
+on:
+  schedule:
+    - cron: "30 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Kya karna hai"
+        required: true
+        default: "dry-run"
+        type: choice
+        options:
+          - dry-run        # Sirf banao, upload nahi
+          - publish-week   # 4 long videos + schedule
+          - publish-one    # Ek video
+          - check          # Sirf setup check
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Videos banao + publish karo
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: 📥 Code lo
+        uses: actions/checkout@v4
+
+      - name: 🐍 Python setup
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: 📦 Packages install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: 🔍 Setup check
+        env:
+          YOUTUBE_CLIENT_SECRETS_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRETS_JSON }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+        run: python automation/setup_check.py
+
+      - name: 🎬 Videos banao + upload
+        if: ${{ github.event.inputs.mode != 'check' }}
+        env:
+          YOUTUBE_CLIENT_SECRETS_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRETS_JSON }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          TZ: Asia/Kolkata
+        run: |
+          MODE="${{ github.event.inputs.mode || 'publish-week' }}"
+          echo "Mode: $MODE"
+          if [ "$MODE" = "dry-run" ]; then
+            python automation/auto_publisher.py --week --dry-run
+          elif [ "$MODE" = "publish-one" ]; then
+            python automation/auto_publisher.py \
+              --title "Purani Haveli Ka Raaz" \
+              --category horror \
+              --story scripts/002_purani_haveli_ka_raaz.txt \
+              --schedule "$(date -d '+1 day 20:00' +%Y-%m-%dT20:00:00+05:30)"
+          else
+            python automation/auto_publisher.py --week
+          fi
+
+      - name: 📤 Bane hue videos upload karo (artifact)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: videos-${{ github.run_number }}
+          path: |
+            output/**/video.mp4
+            output/**/thumbnail.jpg
+            output/**/seo.txt
+            output/**/script.txt
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: 📊 Summary
+        if: always()
+        run: |
+          echo "## 🎬 Weekly Publish — Result" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Cheez | Count |" >> $GITHUB_STEP_SUMMARY
+          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
+          LONG=$(find output -name "video.mp4" 2>/dev/null | wc -l)
+          THUMB=$(find output -name "thumbnail.jpg" 2>/dev/null | wc -l)
+          echo "| Video packages | $LONG |" >> $GITHUB_STEP_SUMMARY
+          echo "| Thumbnails | $THUMB |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Videos YouTube Studio → Content mein 'Scheduled' dikhenge." >> $GITHUB_STEP_SUMMARY
