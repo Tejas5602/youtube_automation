@@ -283,6 +283,91 @@
       },
       "in_band": true,
       "finished_at": "2026-12-29T22:24:48+05:30"
+    },
+    {
+      "kind": "long",
+      "seed": 100,
+      "title": "खंडहर बंगला का आख़िरी दरवाज़ा",
+      "duration": 700,
+      "rate": "narrator_m:-8%, narrator_f:-6%, boy:+4%",
+      "words": 1466,
+      "video_id": "",
+      "scheduled_for": "2026-12-30T20:00:00+05:30",
+      "tags": [
+        "#hindikahani",
+        "#horrorstories",
+        "#kahani",
+        "#hindikahaniya",
+        "#bhootkikahani",
+        "#darr",
+        "#hindistories",
+        "#kahaniyainhindi",
+        "hindi kahani",
+        "darawani kahani",
+        "hindi horror story",
+        "kahani ka pitara",
+        "hindi stories",
+        "bhoot ki kahani",
+        "खंडहरबंगला",
+        "बरसाना"
+      ],
+      "tts_engine": "edge-tts",
+      "voices": {
+        "narrator": "hi-IN-MadhurNeural",
+        "boy": "hi-IN-MadhurNeural",
+        "girl": "hi-IN-SwaraNeural",
+        "elder_m": "hi-IN-MadhurNeural"
+      },
+      "voice_segments": "multi",
+      "images": {
+        "ai_images": 19,
+        "procedural_images": 0,
+        "engine": "local"
+      },
+      "in_band": true,
+      "finished_at": "2026-12-29T22:41:57+05:30"
+    },
+    {
+      "kind": "short",
+      "seed": 5000,
+      "title": "अजय के साथ जो हुआ 😨 #shorts",
+      "duration": 111,
+      "rate": "narrator_m:-8%, narrator_f:-6%, boy:+4%",
+      "words": 232,
+      "video_id": "",
+      "scheduled_for": "2026-12-30T19:00:00+05:30",
+      "tags": [
+        "#hindikahani",
+        "#horrorstories",
+        "#kahani",
+        "#hindikahaniya",
+        "#bhootkikahani",
+        "#darr",
+        "#hindistories",
+        "#kahaniyainhindi",
+        "hindi kahani",
+        "darawani kahani",
+        "hindi horror story",
+        "kahani ka pitara",
+        "hindi stories",
+        "bhoot ki kahani",
+        "पहाड़ीकारास्ता",
+        "मोहनपुर",
+        "shorts",
+        "hindi shorts"
+      ],
+      "tts_engine": "edge-tts",
+      "voices": {
+        "narrator": "hi-IN-MadhurNeural"
+      },
+      "voice_segments": "multi",
+      "images": {
+        "ai_images": 6,
+        "procedural_images": 0,
+        "engine": "local"
+      },
+      "in_band": true,
+      "finished_at": "2026-12-29T22:46:23+05:30"
     }
   ]
 }
