@@ -1,8 +1,45 @@
 {
   "published": [
-    {"file": "001_gareeb_nagin_ma.txt", "title": "Gareeb Nagin Ma Ki Kahani", "category": "moral", "video_id": "", "published_at": "2026-12-29T16:30:00+05:30", "scheduled_for": "2026-12-29T20:00:00+05:30", "note": "publish-week run se (video_id log mein)"},
-    {"file": "002_purani_haveli_ka_raaz.txt", "title": "Purani Haveli Ka Raaz", "category": "horror", "video_id": "", "published_at": "2026-12-29T16:30:00+05:30", "scheduled_for": "2026-12-31T20:00:00+05:30"},
-    {"file": "003_chudail_aur_do_dost.txt", "title": "Chudail Aur Do Dost", "category": "horror", "video_id": "", "published_at": "2026-12-29T16:30:00+05:30", "scheduled_for": "2027-01-02T20:00:00+05:30"},
-    {"file": "004_panchtantra_lalchi_kutta.txt", "title": "Panchtantra: Lalchi Kutta", "category": "panchtantra", "video_id": "", "published_at": "2026-12-29T16:30:00+05:30", "scheduled_for": "2027-01-04T20:00:00+05:30"}
+    {
+      "file": "001_gareeb_nagin_ma.txt",
+      "title": "Gareeb Nagin Ma Ki Kahani",
+      "category": "moral",
+      "video_id": "",
+      "published_at": "2026-12-29T16:30:00+05:30",
+      "scheduled_for": "2026-12-29T20:00:00+05:30",
+      "note": "publish-week run se (video_id log mein)"
+    },
+    {
+      "file": "002_purani_haveli_ka_raaz.txt",
+      "title": "Purani Haveli Ka Raaz",
+      "category": "horror",
+      "video_id": "",
+      "published_at": "2026-12-29T16:30:00+05:30",
+      "scheduled_for": "2026-12-31T20:00:00+05:30"
+    },
+    {
+      "file": "003_chudail_aur_do_dost.txt",
+      "title": "Chudail Aur Do Dost",
+      "category": "horror",
+      "video_id": "",
+      "published_at": "2026-12-29T16:30:00+05:30",
+      "scheduled_for": "2027-01-02T20:00:00+05:30"
+    },
+    {
+      "file": "004_panchtantra_lalchi_kutta.txt",
+      "title": "Panchtantra: Lalchi Kutta",
+      "category": "panchtantra",
+      "video_id": "",
+      "published_at": "2026-12-29T16:30:00+05:30",
+      "scheduled_for": "2027-01-04T20:00:00+05:30"
+    },
+    {
+      "file": "005_shiv_parvati_vivah.txt",
+      "title": "Shiv-Parvati Vivah Katha",
+      "category": "mythology",
+      "video_id": "vIG1eXXmrsU",
+      "published_at": "2026-12-29T17:58:02+05:30",
+      "scheduled_for": "2026-12-30T20:00:00+05:30"
+    }
   ]
 }
