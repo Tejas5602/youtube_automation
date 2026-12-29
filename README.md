@@ -30,6 +30,7 @@ youtube_automation/
 ├── automation/              # Pipeline code
 │   ├── pipeline.py          # Ek command mein poora video
 │   ├── auto_publisher.py    # 🌟 FULL AUTO: banao + upload + schedule
+│   ├── channel_manager.py   # Channel settings API se (desc/banner/watermark)
 │   ├── youtube_uploader.py  # YouTube API v3 se auto-publish
 │   ├── shorts_maker.py      # Long video se 3 Shorts kaato
 │   ├── script_generator.py  # yt-script: 5 hooks, scored, full script
@@ -42,10 +43,12 @@ youtube_automation/
 │   ├── weekly_publish.yml   # Har Monday 9 AM IST — 4 videos banao + publish
 │   └── check_credentials.yml# Secrets sahi hain ya nahi, verify
 ├── branding/                # Avatar, banner, watermark (YouTube sizes)
+├── channel/                 # Channel description + keywords + meta
 ├── scripts/                 # 5 ready Hindi kahani scripts
 ├── output/                  # Generated video packages
 ├── google-sites/            # Website ka ready text (privacy/terms/about)
 ├── CHANNEL_SETUP_REVIEW.md  # ⭐ Channel audit + fix list
+├── CHANNEL_AUTOMATION_CAPABILITIES.md # Kya auto hai, kya manual
 ├── CREDENTIALS_SETUP.md     # Credentials kahan daalein (GitHub Secrets / local)
 ├── AUTOMATION_STEPS.md      # Setup + full automation guide
 ├── YOUTUBE_POLICY_MONETIZATION.md # Policy, YPP, safe rules
@@ -56,6 +59,27 @@ youtube_automation/
 ├── voice.md                 # Channel voice profile (har skill padhta hai)
 ├── UPLOAD_CHECKLIST.md      # Har upload ke liye checklist
 └── requirements.txt
+```
+
+## 🤖 Main kya kar sakta hoon, kya nahi
+
+**85% automatic (code ready hai) | 15% tumhe ek baar — 8 minute**
+
+| ✅ Main karunga | ❌ Sirf tum kar sakte ho |
+|---|---|
+| Videos publish + schedule | Avatar upload (API mein endpoint nahi) |
+| Thumbnail, Shorts, SEO | Handle change (API support nahi) |
+| **Description + keywords + country** | My Community ON/OFF |
+| **Banner + watermark upload** | 2-Step Verification |
+| Script, voice, video banana | AdSense + YPP apply |
+| Stats se next video improve | Google Sites pages |
+
+Poora sach: **[CHANNEL_AUTOMATION_CAPABILITIES.md](CHANNEL_AUTOMATION_CAPABILITIES.md)**
+
+```bash
+python3 automation/channel_manager.py show       # abhi kya set hai
+python3 automation/channel_manager.py all        # description + banner + watermark
+python3 automation/channel_manager.py manual     # jo tumhe karna hai
 ```
 
 ## 🔑 Credentials kahan add karein? (ye padho pehle)

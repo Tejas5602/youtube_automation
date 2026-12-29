@@ -1,0 +1,18 @@
+{
+  "channel_title": "Kahani Ka Pitara",
+  "country": "IN",
+  "default_language": "hi",
+  "category": "24",
+  "made_for_kids": false,
+  "upload_defaults": {
+    "visibility": "private",
+    "title_suffix": "| Hindi Kahani",
+    "tags": [
+      "hindi kahani",
+      "hindi kahaniya",
+      "horror kahani",
+      "moral stories hindi",
+      "kahani in hindi"
+    ]
+  }
+}

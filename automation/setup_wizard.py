@@ -313,8 +313,16 @@ def main():
     # Check: sab ready hai?
     python3 automation/setup_check.py
 
+    # Channel settings main set kar dunga (description, keywords, banner, watermark)
+    python3 automation/channel_manager.py all
+
     # Ek video banao + upload karo
     python3 automation/auto_publisher.py --week
+
+  Sirf 3 cheezein tumhe karni hongi (API mein option nahi):
+    - Avatar upload: branding/avatar.png
+    - Handle change: @KahaniKaPitara try karo
+    - My Community OFF: Community -> Settings
 
   Kuch atka to: CREDENTIALS_SETUP.md padho
   """)

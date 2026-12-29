@@ -35,7 +35,12 @@ import json
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+# youtube.upload  → video upload, thumbnail, banner, watermark
+# youtube.force-ssl → channel details update (description, keywords, country)
+SCOPES = [
+    "https://www.googleapis.com/auth/youtube.upload",
+    "https://www.googleapis.com/auth/youtube.force-ssl",
+]
 
 # Credentials kahan dhundhein (is order mein):
 # 1. Environment variable (GitHub Actions / server ke liye) — RECOMMENDED
