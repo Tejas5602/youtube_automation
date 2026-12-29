@@ -1,0 +1,19 @@
+{
+  "model": "stabilityai/sd-turbo",
+  "steps": 4,
+  "base_size": 512,
+  "samples": [
+    {
+      "path": "/home/runner/work/youtube_automation/youtube_automation/state/samples/probe_0.jpg",
+      "seconds": 33.8,
+      "ok": true
+    },
+    {
+      "path": "/home/runner/work/youtube_automation/youtube_automation/state/samples/probe_1.jpg",
+      "seconds": 33.9,
+      "ok": true
+    }
+  ],
+  "total_seconds": 103.0,
+  "per_image_seconds": 33.8
+}
