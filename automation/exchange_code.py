@@ -26,13 +26,23 @@ def main():
         data = json.loads(base64.b64decode(raw).decode())
 
     from google_auth_oauthlib.flow import InstalledAppFlow
-    flow = InstalledAppFlow.from_client_config(data, SCOPES, redirect_uri=REDIRECT)
+    # autogenerate_code_verifier=False — warna code sirf usi machine par chalta hai
+    flow = InstalledAppFlow.from_client_config(
+        data, SCOPES, redirect_uri=REDIRECT, autogenerate_code_verifier=False
+    )
 
     print(f"Exchanging code ({code[:12]}...) redirect_uri={REDIRECT}")
     try:
         flow.fetch_token(code=code)
     except Exception as e:
-        print(f"❌ fetch_token failed: {str(e)[:400]}")
+        msg = str(e)
+        print(f"❌ fetch_token failed: {msg[:400]}")
+        with open("diag.txt", "w") as f:
+            f.write("EXCHANGE FAILED\n")
+            f.write(f"redirect_uri: {REDIRECT}\n")
+            f.write(f"code_len: {len(code)}\n")
+            f.write(f"error: {msg[:800]}\n")
+            f.write("hint: invalid_grant = code expired / already used / PKCE mismatch\n")
         sys.exit(1)
 
     creds = flow.credentials
