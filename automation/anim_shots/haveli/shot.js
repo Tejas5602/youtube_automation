@@ -184,7 +184,7 @@ export default async function (stage, q) {
   // ek aadmi ~1.75 m. root pairon par rakha hai, to position zameen se naapo.
   const person = ({ from, to = from, t0 = 0, t1 = SECONDS, ry = 0, scale = 1,
                     walk = true, steps = 2, sari = false, fade = true,
-                    body = '#31323c', phase = 0 }) => {
+                    body = '#31323c', skinTone = '#6d5541', phase = 0 }) => {
     const root = new THREE.Group();
     stage.scene.add(root);
 
@@ -193,7 +193,7 @@ export default async function (stage, q) {
       side: sari ? THREE.DoubleSide : THREE.FrontSide,
       emissive: new THREE.Color(sari ? 0.05 : 0.016, sari ? 0.05 : 0.017, sari ? 0.045 : 0.022),
     });
-    const skin = new THREE.MeshStandardMaterial({ color: '#6d5541', roughness: 0.95, transparent: true, opacity: 1 });
+    const skin = new THREE.MeshStandardMaterial({ color: skinTone, roughness: 0.95, transparent: true, opacity: 1 });
     const hairM = new THREE.MeshStandardMaterial({ color: '#0a0908', roughness: 1, transparent: true, opacity: 1 });
     const parts = [cloth, skin, hairM];
 
@@ -320,8 +320,9 @@ export default async function (stage, q) {
       const front = i >= 5;
       const h = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.50 + 0.1 * (i % 3), 0.04), hairM);
       if (front) {
-        h.position.set(i === 5 ? -0.10 : 0.10, 1.60, 0.112);
-        h.rotation.z = (i === 5 ? 0.16 : -0.16);
+        h.position.set(i === 5 ? -0.125 : 0.125, 1.47, 0.108);
+        h.scale.set(1.15, 0.86, 1);
+        h.rotation.z = (i === 5 ? 0.10 : -0.10);
       } else {
         h.position.set(-0.16 + 0.08 * i, 1.52, -0.05);
         h.rotation.z = (i - 2) * 0.05;
@@ -354,8 +355,8 @@ export default async function (stage, q) {
     };
     const armL = arm(-0.185);
     const armR = arm(0.185);
-    armL.rotation.z = 0.62;
-    armR.rotation.z = -0.62;
+    armL.rotation.z = -1.05;
+    armR.rotation.z = 1.05;
 
     // roshni bhoot ke andar nahi, saamne-neeche — warna jism jalkar safed ho jaata hai
     const glowLight = new THREE.PointLight('#8fa8dd', 0, 5, 2);
@@ -382,10 +383,10 @@ export default async function (stage, q) {
         tails[i].scale.set(w, 1 + 0.14 * wave(t, 3, 1.2 + i), w);
         tailMats[i].opacity = [0.22, 0.11, 0.05][i] * op;
       }
-      armL.rotation.x = -reach * 0.55 + 0.18 * wave(t, 2, 0.5);
-      armR.rotation.x = -reach * 0.55 + 0.18 * wave(t, 2, 2.1);
-      armL.rotation.z = 0.62 + 0.09 * wave(t, 1, 0.2);
-      armR.rotation.z = -0.62 - 0.09 * wave(t, 1, 1.4);
+      armL.rotation.x = -reach * 0.35 + 0.16 * wave(t, 2, 0.5);
+      armR.rotation.x = -reach * 0.35 + 0.16 * wave(t, 2, 2.1);
+      armL.rotation.z = -1.05 - 0.10 * wave(t, 1, 0.2);
+      armR.rotation.z = 1.05 + 0.10 * wave(t, 1, 1.4);
       glowLight.intensity = 2.2 * op;
       // aankhon ki chamak dheemi-dheemi tez hoti hai
       const flick = 0.75 + 0.35 * Math.abs(wave(t, 4, 0.6));
@@ -685,9 +686,9 @@ export default async function (stage, q) {
     ghost({ from: [-0.5, 1.5, -6.3], to: [-0.4, 2.7, -4.7], appear: 2.5, vanish: 6.8, scale: 1.15 });
   } else if (look === 'room') {
     // charpai se bhoot uthta hai
-    ghost({ from: [-1.5, 0.55, -1.8], to: [-1.2, 1.62, -0.7], appear: 0.9, vanish: 6.6, scale: 0.95 });
+    ghost({ from: [-1.8, 0.42, -2.9], to: [-1.5, 1.42, -1.9], appear: 0.9, vanish: 6.6, scale: 0.85 });
     // darwaze mein ek kaala saaya khada hai
-    person({ from: [2.2, 0, -6.0], ry: 0, walk: false, fade: false, body: '#0d0e13' });
+    person({ from: [2.3, 0, -6.1], ry: 0, walk: false, fade: false, body: '#15161c', skinTone: '#2b2119', scale: 0.96 });
   } else if (look === 'stairs') {
     // seedhi chadhta hua aadmi, peeth camera ki taraf
     person({ from: [0.25, 0.22, 1.4], to: [0.0, 3.85, -9.4], ry: Math.PI, steps: 4, body: '#3a3b46' });
