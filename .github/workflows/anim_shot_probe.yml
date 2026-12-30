@@ -11,7 +11,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: ["stills", "clips", "build"]
+        options: ["stills", "clips", "all", "build"]
         default: "stills"
       size:
         description: "Resolution"
@@ -128,7 +128,8 @@ jobs:
           for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && break || sleep 8; done
 
   build:
-    if: inputs.mode == 'build'
+    needs: [shots]
+    if: always() && (inputs.mode == 'build' || inputs.mode == 'all')
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -161,7 +162,8 @@ jobs:
           SEED: ${{ inputs.seed }}
         run: |
           set -o pipefail
-          ls -l out/clips
+          mkdir -p out/clips
+          ls -l out/clips | head -20
           ARGS=""
           if [ "$PUB" = "true" ]; then ARGS="--publish-now"; fi
           python -u automation/anim_video.py --build --clips out/clips --out out --seed $SEED $ARGS 2>&1 | tee /tmp/build.log
