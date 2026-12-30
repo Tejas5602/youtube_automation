@@ -98,6 +98,7 @@ jobs:
       - name: 🎞️ Clip
         if: steps.s.outputs.run == 'yes' && inputs.mode == 'clips'
         run: |
+          set -o pipefail
           pip install -q imageio-ffmpeg
           mkdir -p "$GITHUB_WORKSPACE/out/clips"
           python automation/render_anim.py \
@@ -105,7 +106,8 @@ jobs:
             --fps ${{ inputs.fps }} --seconds ${{ inputs.seconds }} \
             --size ${{ inputs.size }} --n 1 \
             --out "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.mp4" \
-            --meta "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.json" 2>&1 | tail -8
+            --meta "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.json" 2>&1 | tail -12
+          test -s "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.mp4"
 
       - name: ⬆️ Artifact
         if: steps.s.outputs.run == 'yes' && inputs.mode == 'clips'

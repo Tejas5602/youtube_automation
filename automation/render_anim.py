@@ -41,9 +41,14 @@ def render(shot: str, fps: int, seconds: float, size: str, n: int,
     if not os.path.isdir(SKILL):
         raise SystemExit(f"skill nahi mila: {SKILL}\npehle: git clone https://github.com/codesiddhant/3d-animator-lite _skill")
 
-    shot_dir = shot if os.path.isdir(shot) else os.path.join(SHOTS, shot)
-    if not os.path.isdir(shot_dir):
-        raise SystemExit(f"shot nahi mila: {shot_dir}")
+    # shot ek folder ho sakta hai, ya ek .js file (look wrapper)
+    if os.path.isfile(shot):
+        shot_target = os.path.abspath(shot)
+    else:
+        cand = shot if os.path.isdir(shot) else os.path.join(SHOTS, shot)
+        if not os.path.isdir(cand):
+            raise SystemExit(f"shot nahi mila: {shot}")
+        shot_target = cand
 
     total = int(round(seconds * fps))
     times = [round(i / fps, 4) for i in range(total)]
@@ -53,7 +58,7 @@ def render(shot: str, fps: int, seconds: float, size: str, n: int,
     os.makedirs(work, exist_ok=True)
 
     cmd = ["node", "render.mjs", f"--stills={stamp}", f"--n={n}", f"--size={size}",
-           shot_dir, f"--out={work}", "--keep"]
+           shot_target, f"--out={work}", "--keep"]
     if q:
         cmd.insert(1, f"--q={q}")
     print(f"  🎬 rendering {total} pictures ({seconds}s @ {fps}fps, {size}, n={n})")
@@ -96,7 +101,7 @@ def render(shot: str, fps: int, seconds: float, size: str, n: int,
           f"({dur/max(1,len(frames)):.2f} s/frame)")
 
     return {
-        "shot": os.path.basename(shot_dir), "frames": len(frames),
+        "shot": os.path.basename(shot_target), "frames": len(frames),
         "render_seconds": round(dur, 1),
         "seconds_per_frame": round(dur / len(frames), 3),
         "size": size, "fps": fps, "n": n, "mb": round(mb, 2),
