@@ -180,8 +180,8 @@ export default async function (stage) {
     at: (t) => {
       const sway = 0.17 * wave(t, 2, 0.35);
       const flicker = 0.93 + 0.07 * wave(t, 9, 0) + 0.05 * wave(t, 23, 1.2);
-      lamp.position.set(3.15 + sway * 0.85, 3.05 + 0.10 * wave(t, 2, 1.0), -13.2 + sway * 0.22);
-      chain.position.set(3.15 + sway * 0.42, 3.55, -13.2);
+      lamp.position.set(2.35 + sway * 0.80, 3.05 + 0.10 * wave(t, 2, 1.0), -13.1 + sway * 0.22);
+      chain.position.set(2.35 + sway * 0.40, 3.55, -13.1);
       lampLight.position.copy(lamp.position);
       lampLight.intensity = 72 * flicker + 12 * strike(t);
       flash.intensity = 4.2 * strike(t);
