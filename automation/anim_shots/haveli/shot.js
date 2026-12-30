@@ -667,7 +667,14 @@ export default async function (stage, q) {
     };
     camera = (t) => {
       const k = t / SECONDS, e = k * k * (3 - 2 * k);
-      return { eye: V(0.8 - 0.6 * e, 1.78 - 0.14 * e, 6.2 - 4.2 * e), look: V(0.15, 2.35, -0.9), fov: 44, blur: 0.016 };
+      // jab bhoot paas aata hai to camera kaanpta hai (window loop ke andar band)
+      const q = Math.max(0, 1 - Math.abs(t - 5.1) / 1.7);
+      const sh = 0.040 * q;
+      return {
+        eye: V(0.8 - 0.6 * e + sh * Math.sin(t * 41), 1.78 - 0.14 * e + sh * Math.cos(t * 47), 6.2 - 4.2 * e),
+        look: V(0.15 + sh * 0.6 * Math.sin(t * 33), 2.35, -0.9),
+        fov: 44, blur: 0.016,
+      };
     };
     look_set = { exposure: 1.4, contrast: 1.25, grain: 0.022, corner: 0.36 };
   }
