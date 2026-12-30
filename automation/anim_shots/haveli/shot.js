@@ -172,6 +172,232 @@ export default async function (stage, q) {
     }
   };
 
+  // ---------------------------------------------------------------- characters
+  // Scene khaali haveli thi — koi insaan, koi bhoot nahi. Ab har look mein log
+  // aur ek bhoot hai, aur wo hamesha halte rehte hain.
+
+  const smooth = (a, b, x) => {
+    const k = Math.min(1, Math.max(0, (x - a) / Math.max(0.0001, b - a)));
+    return k * k * (3 - 2 * k);
+  };
+
+  // ek aadmi ~1.75 m. root pairon par rakha hai, to position zameen se naapo.
+  const person = ({ from, to = from, t0 = 0, t1 = SECONDS, ry = 0, scale = 1,
+                    walk = true, steps = 2, sari = false, fade = true,
+                    body = '#31323c', skinTone = '#6d5541', phase = 0 }) => {
+    const root = new THREE.Group();
+    stage.scene.add(root);
+
+    const cloth = new THREE.MeshStandardMaterial({
+      color: sari ? '#cfcabd' : body, roughness: 0.92, transparent: true, opacity: 1,
+      side: sari ? THREE.DoubleSide : THREE.FrontSide,
+      emissive: new THREE.Color(sari ? 0.05 : 0.016, sari ? 0.05 : 0.017, sari ? 0.045 : 0.022),
+    });
+    const skin = new THREE.MeshStandardMaterial({ color: skinTone, roughness: 0.95, transparent: true, opacity: 1 });
+    const hairM = new THREE.MeshStandardMaterial({ color: '#0a0908', roughness: 1, transparent: true, opacity: 1 });
+    const parts = [cloth, skin, hairM];
+
+    const limb = (len, r, mat, px, py) => {
+      const g = new THREE.Group();
+      g.position.set(px, py, 0);
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.8, r, len, 8), mat);
+      m.position.y = -len / 2;
+      g.add(m);
+      root.add(g);
+      return g;
+    };
+
+    const legL = limb(0.92, 0.105, cloth, -0.11, 0.92);
+    const legR = limb(0.92, 0.105, cloth, 0.11, 0.92);
+    const armL = limb(0.64, 0.072, cloth, -0.265, 1.40);
+    const armR = limb(0.64, 0.072, cloth, 0.265, 1.40);
+    for (const [a, sx] of [[armL, -1], [armR, 1]]) {
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.058, 8, 7), skin);
+      hand.position.y = -0.64;
+      a.add(hand);
+    }
+
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.56, 0.22), cloth);
+    torso.position.y = 1.18;
+    root.add(torso);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.128, 12, 10), skin);
+    head.position.y = 1.60;
+    root.add(head);
+
+    const hair = new THREE.Mesh(
+      new THREE.SphereGeometry(0.125, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.66), hairM);
+    hair.position.set(0, 1.60, -0.012);
+    root.add(hair);
+
+    if (sari) {
+      const drape = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.50, 1.16, 14, 1, true), cloth);
+      drape.position.y = 0.58;
+      root.add(drape);
+      // pallu, kandhe se latakta hua
+      const pallu = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.85, 0.03), cloth);
+      pallu.position.set(0.18, 1.10, -0.10);
+      pallu.rotation.z = -0.12;
+      root.add(pallu);
+      // lambe baal, peeche
+      const plait = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.62, 0.10), hairM);
+      plait.position.set(0, 1.35, -0.13);
+      root.add(plait);
+    }
+
+    const tick = (t) => {
+      const k = Math.min(1, Math.max(0, (t - t0) / Math.max(0.001, t1 - t0)));
+      const x = from[0] + (to[0] - from[0]) * k;
+      const y = from[1] + (to[1] - from[1]) * k;
+      const z = from[2] + (to[2] - from[2]) * k;
+      const sw = Math.sin((t / SECONDS) * TURN * steps + phase);
+      root.position.set(x, y + (walk ? 0.028 * Math.abs(sw) : 0.008 * wave(t, 2)), z);
+      root.rotation.y = ry + (walk ? 0 : 0.045 * wave(t, 1, 0.6));
+      const sw2 = walk ? 1 : 0.10;
+      legL.rotation.x = 0.42 * sw * sw2;
+      legR.rotation.x = -0.42 * sw * sw2;
+      armL.rotation.x = -0.34 * sw * sw2;
+      armR.rotation.x = 0.34 * sw * sw2;
+      if (fade) {
+        const op = smooth(0, 0.55, t) * (1 - smooth(SECONDS - 0.75, SECONDS - 0.05, t));
+        for (const m of parts) m.opacity = op;
+        root.visible = op > 0.02;
+      }
+    };
+    chars.push(tick);
+    return root;
+  };
+
+  // Tairta bhoot: sir ke neeche dhuaan-jaisa jism, lambe baal, do chamakti aankhein.
+  const ghost = ({ from, to = from, t0 = 0, t1 = SECONDS, ry = 0, scale = 1,
+                   appear = 0.4, vanish = 6.9, reach = 1.15, eye = 2.6,
+                   inTime = 0.95, outTime = 0.85, tint = [0.46, 0.52, 0.64] }) => {
+    const root = new THREE.Group();
+    stage.scene.add(root);
+
+    const robeMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(tint[0], tint[1], tint[2]),
+      emissive: new THREE.Color(tint[0] * 0.16, tint[1] * 0.18, tint[2] * 0.24),
+      roughness: 1, transparent: true, opacity: 0.34, depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const headMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(0.56, 0.60, 0.68), roughness: 1,
+      emissive: new THREE.Color(0.03, 0.035, 0.05),
+      transparent: true, opacity: 0.60, depthWrite: false,
+    });
+    const hairM = new THREE.MeshStandardMaterial({
+      color: '#07080c', roughness: 1, transparent: true, opacity: 0.85, depthWrite: false,
+    });
+
+    // jism: neeche failta hua, pair nahi
+    const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.60, 1.45, 14, 1, true), robeMat);
+    robe.position.y = 0.95;
+    root.add(robe);
+    // poonchh dheere-dheere ghayab hoti hai: teen alag opacity, warna paper-cone lagta hai
+    const tailMats = [0.22, 0.11, 0.05].map((o) => {
+      const m = robeMat.clone();
+      m.opacity = o;
+      return m;
+    });
+    const tails = [];
+    const tailSpec = [[0.64, 0.80, 0.02], [0.54, 0.78, -0.40], [0.38, 0.74, -0.80]];
+    for (let i = 0; i < 3; i++) {
+      const [r, h, y] = tailSpec[i];
+      const c = new THREE.Mesh(new THREE.ConeGeometry(r, h, 14, 1, true), tailMats[i]);
+      c.rotation.x = Math.PI;
+      c.position.y = y;
+      root.add(c);
+      tails.push(c);
+    }
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 11), headMat);
+    head.position.y = 1.74;
+    root.add(head);
+
+    // lambe baal chehre ke dono taraf
+    for (let i = 0; i < 7; i++) {
+      const front = i >= 5;
+      const h = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.50 + 0.1 * (i % 3), 0.04), hairM);
+      if (front) {
+        h.position.set(i === 5 ? -0.125 : 0.125, 1.47, 0.108);
+        h.scale.set(1.15, 0.86, 1);
+        h.rotation.z = (i === 5 ? 0.10 : -0.10);
+      } else {
+        h.position.set(-0.16 + 0.08 * i, 1.52, -0.05);
+        h.rotation.z = (i - 2) * 0.05;
+      }
+      root.add(h);
+    }
+
+    const eyeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(eye, eye * 0.92, eye * 0.78) });
+    const eL = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 6), eyeMat);
+    eL.position.set(-0.050, 1.752, 0.132);
+    root.add(eL);
+    const eR = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 6), eyeMat);
+    eR.position.set(0.050, 1.752, 0.132);
+    root.add(eR);
+
+    const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.034, 10, 8),
+      new THREE.MeshBasicMaterial({ color: '#05060a', transparent: true, opacity: 0.85 }));
+    mouth.scale.set(1.0, 1.5, 0.35);
+    mouth.position.set(0, 1.678, 0.128);
+    root.add(mouth);
+    // haath aage ki taraf
+    const arm = (x) => {
+      const g = new THREE.Group();
+      g.position.set(x, 1.42, 0);
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.075, 0.78, 8), robeMat);
+      m.position.y = -0.39;
+      g.add(m);
+      root.add(g);
+      return g;
+    };
+    const armL = arm(-0.185);
+    const armR = arm(0.185);
+    armL.rotation.z = -1.05;
+    armR.rotation.z = 1.05;
+
+    // roshni bhoot ke andar nahi, saamne-neeche — warna jism jalkar safed ho jaata hai
+    const glowLight = new THREE.PointLight('#8fa8dd', 0, 5, 2);
+    glowLight.position.set(0, 0.9, 0.75);
+    root.add(glowLight);
+
+    const tick = (t) => {
+      const k = Math.min(1, Math.max(0, (t - t0) / Math.max(0.001, t1 - t0)));
+      const x = from[0] + (to[0] - from[0]) * k;
+      const y = from[1] + (to[1] - from[1]) * k;
+      const z = from[2] + (to[2] - from[2]) * k;
+      const op = smooth(appear, appear + inTime, t) * (1 - smooth(vanish, vanish + outTime, t));
+      root.visible = op > 0.015;
+      root.position.set(x + 0.09 * wave(t, 1, 0.3), y + 0.13 * wave(t, 2), z + 0.06 * wave(t, 1, 1.9));
+      root.rotation.y = ry + 0.07 * wave(t, 1, 0.9);
+      root.rotation.z = 0.045 * wave(t, 1, 2.3);
+      robeMat.opacity = 0.34 * op;
+      headMat.opacity = 0.60 * op;
+      hairM.opacity = 0.80 * op;
+      const sc = 1 + 0.05 * wave(t, 3, 0.4);
+      robe.scale.set(1 + 0.04 * wave(t, 2, 1.1), sc, 1 + 0.04 * wave(t, 2, 1.1));
+      for (let i = 0; i < 3; i++) {
+        const w = 1 + (0.10 + 0.05 * i) * wave(t, 2 + i, 0.7 + i);
+        tails[i].scale.set(w, 1 + 0.14 * wave(t, 3, 1.2 + i), w);
+        tailMats[i].opacity = [0.22, 0.11, 0.05][i] * op;
+      }
+      armL.rotation.x = -reach * 0.35 + 0.16 * wave(t, 2, 0.5);
+      armR.rotation.x = -reach * 0.35 + 0.16 * wave(t, 2, 2.1);
+      armL.rotation.z = -1.05 - 0.10 * wave(t, 1, 0.2);
+      armR.rotation.z = 1.05 + 0.10 * wave(t, 1, 1.4);
+      glowLight.intensity = 2.2 * op;
+      // aankhon ki chamak dheemi-dheemi tez hoti hai
+      const flick = 0.75 + 0.35 * Math.abs(wave(t, 4, 0.6));
+      eyeMat.color.setRGB(eye * flick, eye * 0.92 * flick, eye * 0.78 * flick);
+      eL.scale.setScalar(1 + 0.15 * wave(t, 4, 1.2));
+      eR.scale.setScalar(1 + 0.15 * wave(t, 4, 1.2));
+    };
+    chars.push(tick);
+    return root;
+  };
+
   function put2(x, y, z) {
     const c = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.36, 4.4, 12), stone);
     c.position.set(x, y, z);
@@ -180,6 +406,7 @@ export default async function (stage, q) {
   }
 
   // ---------------------------------------------------------------- looks
+  const chars = [];
   let camera, at = () => {}, look_set = { exposure: 1.30, contrast: 1.24, grain: 0.015, corner: 0.28 };
 
   if (look === 'gate') {
@@ -440,15 +667,61 @@ export default async function (stage, q) {
     };
     camera = (t) => {
       const k = t / SECONDS, e = k * k * (3 - 2 * k);
-      return { eye: V(0.8 - 0.6 * e, 1.78 - 0.14 * e, 6.2 - 4.2 * e), look: V(0.15, 2.35, -0.9), fov: 44, blur: 0.016 };
+      // jab bhoot paas aata hai to camera kaanpta hai (window loop ke andar band)
+      const q = Math.max(0, 1 - Math.abs(t - 5.1) / 1.7);
+      const sh = 0.040 * q;
+      return {
+        eye: V(0.8 - 0.6 * e + sh * Math.sin(t * 41), 1.78 - 0.14 * e + sh * Math.cos(t * 47), 6.2 - 4.2 * e),
+        look: V(0.15 + sh * 0.6 * Math.sin(t * 33), 2.35, -0.9),
+        fov: 44, blur: 0.016,
+      };
     };
     look_set = { exposure: 1.4, contrast: 1.25, grain: 0.022, corner: 0.36 };
+  }
+
+  // ---------------------------------------------------------------- cast
+  // Har look ka apna cast. Sab kuch halta hai: kadam, pallu, baal, aankhein.
+  if (look === 'gate') {
+    // chunni wali aurat, faatak ke andar khadi, hilti hui
+    person({ from: [0.1, 0, -13.2], ry: 0, sari: true, walk: false, fade: false });
+    // bhoot faatak se bahar nikalkar camera ki taraf aata hai
+    ghost({ from: [0.0, 0.05, -11.6], to: [0.1, 0.55, -9.2], appear: 1.9, vanish: 6.3, scale: 1.35 });
+  } else if (look === 'courtyard') {
+    // aangan ke paar ek aadmi chalta hua nikalta hai
+    person({ from: [-8.2, 0, -2.6], to: [-0.8, 0, -3.9], ry: Math.PI / 2, steps: 3, body: '#34353f' });
+    // kuay ke upar bhoot tairta hua
+    ghost({ from: [-0.5, 1.5, -6.3], to: [-0.4, 2.7, -4.7], appear: 2.5, vanish: 6.8, scale: 1.15 });
+  } else if (look === 'room') {
+    // charpai se bhoot uthta hai
+    ghost({ from: [-1.8, 0.42, -2.9], to: [-1.5, 1.42, -1.9], appear: 0.9, vanish: 6.6, scale: 0.85 });
+    // darwaze mein ek kaala saaya khada hai
+    person({ from: [2.3, 0, -6.1], ry: 0, walk: false, fade: false, body: '#15161c', skinTone: '#2b2119', scale: 0.96 });
+  } else if (look === 'stairs') {
+    // seedhi chadhta hua aadmi, peeth camera ki taraf
+    person({ from: [0.25, 0.22, 1.4], to: [0.0, 3.85, -9.4], ry: Math.PI, steps: 4, body: '#3a3b46' });
+    // upar bhoot khada hai
+    ghost({ from: [0.1, 4.3, -12.2], to: [0.1, 4.7, -11.6], appear: 3.0, vanish: 7.0, scale: 1.45 });
+  } else if (look === 'roof') {
+    // chhat par morche ke paas khada aadmi, hawa mein baal
+    person({ from: [-1.0, 0.25, 3.9], ry: Math.PI, walk: false, fade: false, sari: true });
+    // neeche wali chhat par bhoot guzarta hai
+    ghost({ from: [5.5, 0.5, -16.0], to: [1.8, 1.4, -12.6], appear: 2.6, vanish: 6.9, scale: 1.5 });
+  } else if (look === 'path') {
+    // raaste par door jaata hua aadmi, phir gayab
+    person({ from: [0.6, 0, 3.0], to: [0.15, 0, -9.0], ry: Math.PI, steps: 3, body: '#3c3d48' });
+    // dur, dhundh mein bhoot
+    ghost({ from: [0.0, 0.8, -26.0], to: [0.4, 1.7, -20.0], appear: 3.4, vanish: 7.2, scale: 1.9, inTime: 0.18 });
+  } else {  // door
+    // bhoot darwaze se nikal kar camera ke bilkul paas aata hai
+    ghost({ from: [0.2, 0.1, -1.5], to: [0.15, 0.18, 0.7], appear: 1.0, vanish: 6.4, scale: 1.0, reach: 1.25 });
+    // darwaze ke saamne khada ek aadmi, peeth humari taraf
+    person({ from: [-1.9, 0, 0.9], ry: -Math.PI * 0.75, walk: false, fade: false, body: '#14151b' });
   }
 
   return {
     seconds: SECONDS,
     look: look_set,
-    at: (t) => { at(t); },
+    at: (t) => { at(t); for (const c of chars) c(t); },
     camera,
   };
 }
