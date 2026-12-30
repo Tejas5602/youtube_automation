@@ -16,8 +16,8 @@ export default async function (stage, q) {
   stage.sky({
     sun: V(-0.42, 0.16, -1),
     zenith: [0.020, 0.030, 0.072],
-    horizon: [0.115, 0.105, 0.135],
-    glow: [0.42, 0.24, 0.11],
+    horizon: [0.058, 0.058, 0.088],
+    glow: [0.20, 0.115, 0.055],
     disc: indoor ? 0 : 0.9,
     lit: [0.17, 0.19, 0.27],
     shade: [0.020, 0.026, 0.045],
@@ -144,6 +144,13 @@ export default async function (stage, q) {
     }
   };
 
+  function put2(x, y, z) {
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.36, 4.4, 12), stone);
+    c.position.set(x, y, z);
+    stage.scene.add(c);
+    box(0.9, 0.26, 0.9, stone, x, y + 2.3, z);
+  }
+
   // ---------------------------------------------------------------- looks
   let camera, at = () => {}, look_set = { exposure: 1.25, contrast: 1.28, grain: 0.045, corner: 0.30 };
 
@@ -187,22 +194,32 @@ export default async function (stage, q) {
     rubble(40, 9, 2, 7);
     moonLight();
     lamp(-2.6, 2.5, -8.4, 26, 20);
+    // side arcades, so the courtyard feels enclosed
+    for (let i = 0; i < 4; i++) {
+      put2(-9.4 + i * 0.1, 2.4, -8 + i * 3.4);
+    }
     camera = (t) => {
       const k = t / SECONDS;
       return {
-        eye: V(-7.5 + 3.2 * k, 2.05, 2.5 - 1.4 * k),
-        look: V(-0.4 - 0.3 * k, 2.6, -14),
-        fov: 48, blur: 0.013,
+        eye: V(-8.6 + 2.2 * k, 2.25, 7.4 - 2.0 * k),
+        look: V(-0.2, 2.9, -13),
+        fov: 55, blur: 0.013,
       };
     };
   } else if (look === 'room') {
     const RX = 6.5, RZ = 9;
+    const wallMat = stage.weather(new THREE.MeshStandardMaterial({
+      color: '#332c24', roughness: 1, side: THREE.DoubleSide,
+    }));
     plane(2 * RX, 2 * RZ, mud, 0, 0.02, 0);
-    box(2 * RX, 4.4, 0.3, stoneDark, 0, 2.2, -RZ);       // back
-    box(2 * RX, 4.4, 0.3, stoneDark, 0, 2.2, RZ);         // front
-    box(0.3, 4.4, 2 * RZ, stoneDark, -RX, 2.2, 0);        // left
-    box(0.3, 4.4, 2 * RZ, stoneDark, RX, 2.2, 0);         // right
-    box(2 * RX, 0.3, 2 * RZ, stoneDark, 0, 4.4, 0);       // ceiling
+    box(2 * RX, 4.6, 0.3, wallMat, 0, 2.3, -RZ);
+    box(2 * RX, 4.6, 0.3, wallMat, 0, 2.3, RZ);
+    box(0.3, 4.6, 2 * RZ, wallMat, -RX, 2.3, 0);
+    box(0.3, 4.6, 2 * RZ, wallMat, RX, 2.3, 0);
+    box(2 * RX, 0.3, 2 * RZ, wallMat, 0, 4.6, 0);
+    // a shallow niche and a hanging cloth give the wall something to catch light
+    box(1.6, 2.2, 0.25, stoneDark, -3.4, 2.0, -RZ + 0.2);
+    box(0.06, 2.0, 1.1, stage.weather(new THREE.MeshStandardMaterial({ color: '#4a2222', roughness: 1, side: THREE.DoubleSide })), 2.4, 2.4, -RZ + 0.5);
     // a window high on the right wall, moonlight coming through
     box(0.34, 2.2, 1.7, black, RX - 0.05, 2.9, -2.2);
     plane(1.55, 2.0, glow(0.35, 0.42, 0.62), RX - 0.24, 2.9, -2.2, 0, -Math.PI / 2);
@@ -276,9 +293,17 @@ export default async function (stage, q) {
       wet.material.color.setRGB(0.45 + 0.35 * wave(t, 3, 0), 0.7 + 0.2 * wave(t, 2, 1), 0.85);
       L.light.intensity = 15 * (0.9 + 0.1 * wave(t, 4, 0));
     };
+    // a rope hanging into the dark, so the hole reads as depth
+    const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 6.4, 5), stoneDark);
+    rope.position.set(0.35, -2.6, 0.2);
+    stage.scene.add(rope);
     camera = (t) => {
       const k = t / SECONDS;
-      return { eye: V(2.4 * Math.cos(0.5 + 1.6 * k), 2.05 - 0.15 * k, 2.4 * Math.sin(0.5 + 1.6 * k)), look: V(0, -3.2, 0), fov: 52, blur: 0.013 };
+      const a = 0.62 + 0.85 * k;
+      return {
+        eye: V(4.4 * Math.cos(a), 3.15 - 0.35 * k, 4.4 * Math.sin(a)),
+        look: V(0, -1.6, 0), fov: 58, blur: 0.014,
+      };
     };
     look_set = { exposure: 1.3, contrast: 1.30, grain: 0.05, corner: 0.35 };
   } else if (look === 'roof') {
@@ -297,7 +322,11 @@ export default async function (stage, q) {
     at = (t) => { L.light.intensity = 18 * (0.9 + 0.1 * wave(t, 6, 0)); };
     camera = (t) => {
       const k = t / SECONDS;
-      return { eye: V(-6.5 + 12.0 * k, 1.75, 5.2 - 0.8 * k), look: V(-3 + 6 * k, 0.9, -18), fov: 50, blur: 0.012 };
+      return {
+        eye: V(-9.0 + 14.0 * k, 2.05, 11.5 - 2.2 * k),
+        look: V(-2.0 + 5.0 * k, 1.15, -9.0),
+        fov: 52, blur: 0.013,
+      };
     };
   } else if (look === 'path') {
     plane(300, 300, mud, 0, 0, 0);
@@ -306,17 +335,23 @@ export default async function (stage, q) {
     banyan(8.2, -14);
     banyan(-9.5, -26);
     banyan(7.0, -34);
-    for (let i = 0; i < 40; i++) {
-      const x = -12 + 24 * hash(i, 1);
-      if (Math.abs(x) < 2.6) continue;
-      const h = 1.2 + 2.4 * hash(i, 2);
-      const t = new THREE.Mesh(new THREE.ConeGeometry(0.5, h, 6), bark);
-      t.position.set(x, h / 2, -4 - 40 * hash(i, 3));
-      stage.scene.add(t);
+    for (let i = 0; i < 26; i++) {
+      const x = -13 + 26 * hash(i, 1);
+      if (Math.abs(x) < 3.0) continue;
+      const z = -3 - 44 * hash(i, 3);
+      const h = 2.6 + 2.2 * hash(i, 2);
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.30, h, 6), bark);
+      trunk.position.set(x, h / 2, z);
+      stage.scene.add(trunk);
+      for (let j = 0; j < 3; j++) {
+        const cw = 1.8 + 1.4 * hash(i + j * 7, 6);
+        box(cw, 1.5, cw, bark, x + 0.9 * (hash(i + j, 8) - 0.5), h + 0.5 + 0.7 * j, z + 0.9 * (hash(i + j, 9) - 0.5));
+      }
     }
     // the haveli at the end of the path, only a shape in the fog
     box(26, 11, 1.5, stoneDark, 0, 5.5, -56);
     box(28, 0.9, 2.0, stoneDark, 0, 11.4, -56);
+    for (let i = 0; i < 12; i++) box(0.8, 0.8, 1.0, stoneDark, -12.6 + i * 2.3, 12.3, -56);
     box(3.0, 5.0, 1.0, black, 0, 2.5, -55.2);
     plane(1.1, 1.6, glow(0.9, 0.5, 0.2), -6, 7.4, -55.1, 0, 0);
     plane(1.1, 1.6, glow(0.6, 0.35, 0.14), 7.5, 8.2, -55.1, 0, 0);
