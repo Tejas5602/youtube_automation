@@ -20,14 +20,13 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-LOOKS = ["gate", "courtyard", "room", "stairs", "well", "roof", "path", "door"]
+LOOKS = ["gate", "courtyard", "room", "stairs", "roof", "path", "door"]
 
 LOOK_KW = {
     "gate": ["दरवाज़ा", "दरवाजा", "द्वार", "गेट", "फाटक", "दरवाज़े"],
-    "courtyard": ["आँगन", "आंगन", "चौक", "बरामदा", "अहाता", "अंगना"],
+    "courtyard": ["आँगन", "आंगन", "चौक", "बरामदा", "अहाता", "अंगना", "कुआँ", "कुएँ", "कुआं"],
     "room": ["कमरा", "कमरे", "कोठी", "बिस्तर", "चारपाई", "पलंग", "दीवार", "अलमारी", "संदूक"],
     "stairs": ["सीढ़ी", "सीढ़ियाँ", "ऊपर", "मंज़िल", "छज्जा"],
-    "well": ["कुआँ", "कुएँ", "कुआं", "कुएं", "गहरा", "पानी"],
     "roof": ["छत", "छतर", "ऊपर से", "आसमान"],
     "path": ["रास्ता", "रास्ते", "जंगल", "पगडंडी", "गाँव", "गांव", "सड़क", "बाहर"],
     "door": ["ताला", "कुंडी", "दस्तक", "हाथ", "चाबी", "दरवाज़े के"],
@@ -164,7 +163,11 @@ def build(clips_dir, out_dir, seed=100, publish_now=False, dry_run=False):
     if not assemble(clips_dir, scenes, durations, result["path"], video):
         raise SystemExit("assembly fail")
 
-    vdur = AP.probe_duration(video) if hasattr(AP, "probe_duration") else dur
+    try:
+        from tts_engine import probe_duration as _pd
+        vdur = _pd(video) or dur
+    except Exception:
+        vdur = dur
     mb = os.path.getsize(video) / 1e6
     print(f"   ✅ video {video} ({vdur/60:.1f} min, {mb:.1f} MB)")
 
@@ -185,8 +188,9 @@ def build(clips_dir, out_dir, seed=100, publish_now=False, dry_run=False):
                                 schedule="", made_for_kids=False)
         print(f"   📤 video_id={video_id}")
 
+    from datetime import date as _date
     entry = {
-        "date": AP.date.today().isoformat() if hasattr(AP, "date") else "",
+        "date": _date.today().isoformat(),
         "kind": kind, "title": title, "video_id": video_id,
         "duration": vdur, "seed": seed,
         "images": {"engine": "3d", "clips": len(scenes)},
@@ -198,7 +202,10 @@ def build(clips_dir, out_dir, seed=100, publish_now=False, dry_run=False):
         state["log"].append(entry)
         remember_story(state, story)
         AP.save_state(state)
-        AP._write_last_run(entry) if hasattr(AP, "_write_last_run") else None
+        try:
+            AP._write_last_run(entry)
+        except Exception as e:
+            print("last_run skip:", e)
     print(json.dumps(entry, indent=2, ensure_ascii=False))
     return entry
 
