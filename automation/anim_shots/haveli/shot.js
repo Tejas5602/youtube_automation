@@ -297,8 +297,9 @@ export default async function (stage, q) {
     headG.add(jaw);
 
     const hair = new THREE.Mesh(
-      new THREE.SphereGeometry(0.138, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.46), hairM);
-    hair.position.set(0, 0.004, -0.012);
+      new THREE.SphereGeometry(0.140, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.44), hairM);
+    hair.position.set(0, 0.004, -0.010);
+    hair.scale.set(1.03, 1.14, 1.03);   // sar thoda lamba hai, baal uske bahar baithein
     headG.add(hair);
 
     // kaan
@@ -310,64 +311,56 @@ export default async function (stage, q) {
     }
 
     // aankh: safed, kaali putli, aur palak jo jhapakti hai
-    const lids = [];
+    const eyes = [];
     for (const sx of [-1, 1]) {
       const eg = new THREE.Group();
-      eg.position.set(0.052 * sx, 0.022, 0.096);
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 10), eyeWhiteM);
-      ball.scale.set(1, 0.90, 0.70);
+      eg.position.set(0.050 * sx, 0.020, 0.100);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.023, 12, 10), eyeWhiteM);
+      ball.scale.set(1.05, 0.86, 0.55);
       eg.add(ball);
-      const iris = new THREE.Mesh(new THREE.SphereGeometry(0.015, 10, 8), irisM);
-      iris.position.set(0.002 * sx, -0.001, 0.019);
-      iris.scale.set(1, 1, 0.55);
+      const iris = new THREE.Mesh(new THREE.SphereGeometry(0.0105, 10, 8), irisM);
+      iris.position.set(0.0015 * sx, -0.0005, 0.013);
+      iris.scale.set(1, 1, 0.5);
       eg.add(iris);
-      const glint = new THREE.Mesh(new THREE.SphereGeometry(0.004, 6, 5), teethM);
-      glint.position.set(0.007 * sx, 0.008, 0.028);
-      eg.add(glint);
-      const lid = new THREE.Mesh(
-        new THREE.SphereGeometry(0.034, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.52), skin);
-      lid.position.set(0, 0.004, 0);
-      lid.rotation.x = -1.9;
-      eg.add(lid);
       headG.add(eg);
-      lids.push(lid);
+      eyes.push(eg);
     }
 
     // bhaunh
     for (const sx of [-1, 1]) {
-      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.013, 0.016), hairM);
-      brow.position.set(0.052 * sx, 0.062, 0.104);
-      brow.rotation.z = -0.14 * sx;
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.050, 0.011, 0.014), hairM);
+      brow.position.set(0.050 * sx, 0.052, 0.106);
+      brow.rotation.z = -0.12 * sx;
       headG.add(brow);
     }
 
-    // naak
-    const nose = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.062, 0.045), skin);
-    nose.position.set(0, -0.008, 0.116);
-    nose.rotation.x = 0.20;
+    // naak — gol, dabba nahi
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 9), skin);
+    nose.position.set(0, -0.012, 0.116);
+    nose.scale.set(0.85, 1.35, 0.95);
     headG.add(nose);
 
-    // muh: kaali khuli jagah, upar-neeche hont
-    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.016, 0.020), mouthM);
-    mouth.position.set(0, -0.062, 0.112);
+    // muh
+    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.012, 0.016), mouthM);
+    mouth.position.set(0, -0.058, 0.114);
     headG.add(mouth);
-    const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.010, 0.012), teethM);
-    teeth.position.set(0, -0.055, 0.114);
+    const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.008, 0.010), teethM);
+    teeth.position.set(0, -0.052, 0.116);
     headG.add(teeth);
-    const lipU = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.010, 0.014), lipM);
-    lipU.position.set(0, -0.048, 0.114);
+    const lipU = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.009, 0.012), lipM);
+    lipU.position.set(0, -0.046, 0.116);
     headG.add(lipU);
-    const lipL = new THREE.Mesh(new THREE.BoxGeometry(0.064, 0.011, 0.014), lipM);
-    lipL.position.set(0, -0.073, 0.112);
+    const lipL = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.010, 0.012), lipM);
+    lipL.position.set(0, -0.068, 0.114);
     headG.add(lipL);
 
-    // moochh — gaon ke aadmi ki pehchaan
+    // moochh — hont ke theek upar, patli
     if (moustache && !sari) {
       for (const sx of [-1, 1]) {
-        const mo = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.014, 0.016), hairM);
-        mo.position.set(0.021 * sx, -0.040, 0.122);
-        mo.rotation.z = 0.26 * sx;
-        mo.rotation.y = -0.12 * sx;
+        const mo = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.009, 0.012), hairM);
+        mo.position.set(0.017 * sx, -0.036, 0.120);
+        mo.rotation.z = 0.30 * sx;
+        mo.rotation.y = -0.14 * sx;
         headG.add(mo);
       }
     }
@@ -457,8 +450,8 @@ export default async function (stage, q) {
       }
       if (blink) {
         const b = Math.sin(t * 1.55 + phase * 3.7);
-        const lid = smooth(0.965, 0.999, Math.abs(b));
-        for (const l of lids) l.rotation.x = -1.9 + 1.9 * lid;
+        const shut = smooth(0.955, 0.998, Math.abs(b));
+        for (const e of eyes) e.scale.y = 1 - 0.86 * shut;
       }
       let op = 1;
       if (win) {
@@ -1521,7 +1514,7 @@ export default async function (stage, q) {
       const k = t / SECONDS, e = k * k * (3 - 2 * k);
       if (f === 2) {
         // chehre ka close-up
-        return { eye: V(-0.15 - 0.10 * e, 1.62, 1.05 + 0.35 * e), look: V(-1.40, 1.59, 0.95), fov: 32, blur: 0.004 };
+        return { eye: V(0.22 - 0.12 * e, 1.63, 1.85 + 0.30 * e), look: V(-1.40, 1.60, 0.95), fov: 38, blur: 0.005 };
       }
       if (f === 1) {
         // do aadmi, kamar se upar
@@ -1608,7 +1601,7 @@ export default async function (stage, q) {
     camera = (t) => {
       const k = t / SECONDS, e = k * k * (3 - 2 * k);
       if (f === 2) {
-        return { eye: V(-1.55 + 0.20 * e, 1.64, 3.15 - 0.55 * e), look: V(-0.30, 1.58, 0.85), fov: 33, blur: 0.005 };
+        return { eye: V(-1.30 + 0.18 * e, 1.64, 3.55 - 0.45 * e), look: V(-0.30, 1.58, 0.85), fov: 38, blur: 0.005 };
       }
       if (f === 1) {
         return { eye: V(1.90 - 0.35 * e, 1.72, 4.55 - 1.0 * e), look: V(-0.10, 1.55, -1.6), fov: 40, blur: 0.007 };
@@ -1681,7 +1674,7 @@ export default async function (stage, q) {
     camera = (t) => {
       const k = t / SECONDS, e = k * k * (3 - 2 * k);
       if (f === 2) {
-        return { eye: V(-2.10 + 0.35 * e, 1.63, -3.15), look: V(-3.55, 1.56, -6.85), fov: 32, blur: 0.005 };
+        return { eye: V(-1.85 + 0.25 * e, 1.64, -3.55), look: V(-3.55, 1.57, -6.85), fov: 38, blur: 0.005 };
       }
       if (f === 1) {
         return { eye: V(-0.60 - 0.35 * e, 1.95, -1.30 - 0.9 * e), look: V(-3.30, 1.55, -6.60), fov: 42, blur: 0.008 };
