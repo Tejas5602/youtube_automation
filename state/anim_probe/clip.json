@@ -1,8 +1,8 @@
 {
   "shot": "haveli_gate",
   "frames": 192,
-  "render_seconds": 200.8,
-  "seconds_per_frame": 1.046,
+  "render_seconds": 153.8,
+  "seconds_per_frame": 0.801,
   "size": "640x360",
   "fps": 24,
   "n": 1,
