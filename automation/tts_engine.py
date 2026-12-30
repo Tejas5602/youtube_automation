@@ -15,6 +15,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -89,14 +90,16 @@ def _concat_mp3(parts, out_path, tmpdir):
     with open(lst, "w", encoding="utf-8") as f:
         for p in parts:
             f.write("file '%s'\n" % p.replace("'", "'\\''"))
-    r = subprocess.run([FFMPEG, "-y", "-f", "concat", "-safe", "0", "-i", lst,
-                        "-c", "copy", out_path], capture_output=True, text=True)
+    # MP3 ko "--c copy" se jodne par har jod par click aata hai (MP3 frames ke
+    # andar gapless info nahi hoti). Isliye hamesha decode karke ek saath encode.
+    r = subprocess.run([FFMPEG, "-y", "-v", "error", "-f", "concat", "-safe", "0",
+                        "-i", lst, "-c:a", "libmp3lame", "-b:a", "128k",
+                        "-ar", "24000", "-ac", "1", out_path],
+                       capture_output=True, text=True, timeout=3600)
     if os.path.exists(out_path) and os.path.getsize(out_path) > 1500:
         return True
-    # copy fail hua to re-encode
-    r = subprocess.run([FFMPEG, "-y", "-f", "concat", "-safe", "0", "-i", lst,
-                        out_path], capture_output=True, text=True)
-    return os.path.exists(out_path) and os.path.getsize(out_path) > 1500
+    print("   ⚠️  concat:", (r.stderr or "")[-300:])
+    return False
 
 
 def _gtts_fallback(text, out_path):
@@ -135,9 +138,19 @@ def narrate(text: str, out_path: str, voice: str = DEFAULT_VOICE,
     try:
         for i, chunk in enumerate(chunks):
             part = os.path.join(tmpdir, f"part{i:03d}.mp3")
-            ok, words = asyncio.run(_edge_chunk(chunk, part, voice, rate, pitch))
+            ok, words = False, []
+            # ek chunk fail = poori awaaz badalna (gTTS robotic). Isliye retry.
+            for attempt in range(4):
+                try:
+                    ok, words = asyncio.run(_edge_chunk(chunk, part, voice, rate, pitch))
+                except Exception as e:
+                    print(f"      ⚠️  chunk {i} try {attempt+1}: {str(e)[:80]}")
+                    ok = False
+                if ok:
+                    break
+                time.sleep(1.5 * (attempt + 1))
             if not ok:
-                raise RuntimeError("edge-tts chunk fail")
+                raise RuntimeError(f"edge-tts chunk {i} fail (4 tries)")
             d = probe_duration(part)
             all_words.extend([(w, s + offset, e + offset) for w, s, e in words])
             offset += d if d else (len(chunk) / 13.0)
