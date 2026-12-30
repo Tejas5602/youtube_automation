@@ -89,8 +89,11 @@ jobs:
             "$GITHUB_WORKSPACE/automation/anim_shots/haveli" \
             --out=/tmp/out 2>&1 | tail -6 || true
           mkdir -p "$GITHUB_WORKSPACE/state/anim_looks"
-          cp /tmp/out/still_*.png "$GITHUB_WORKSPACE/state/anim_looks/${{ matrix.look }}_"*.png 2>/dev/null || true
-          ls "$GITHUB_WORKSPACE/state/anim_looks" | head
+          for F in /tmp/out/still_*.png; do
+            [ -e "$F" ] || continue
+            cp "$F" "$GITHUB_WORKSPACE/state/anim_looks/${{ matrix.look }}_$(basename "$F")"
+          done
+          ls -l "$GITHUB_WORKSPACE/state/anim_looks" | head
 
       - name: 🎞️ Clip
         if: steps.s.outputs.run == 'yes' && inputs.mode == 'clips'
