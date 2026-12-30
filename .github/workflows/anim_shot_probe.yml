@@ -60,17 +60,16 @@ jobs:
           echo "SECONDS=$((E-S))" >> $GITHUB_ENV
           tail -25 /tmp/render.log
 
-      - name: 🎞️ Render full clip
+      - name: 🎞️ Clip via stills (their --video mode exits instantly)
         run: |
-          cd _skill/skills/3d-animator-lite
-          mkdir -p /tmp/vid
+          pip install -q imageio-ffmpeg
           S=$(date +%s)
-          node render.mjs --video --n=${{ inputs.n }} --size=${{ inputs.size }} \
-            "$GITHUB_WORKSPACE/automation/anim_shots/${{ inputs.shot }}" \
-            --out=/tmp/vid 2>&1 | tee /tmp/video.log | tail -12 || true
+          python automation/render_anim.py --shot ${{ inputs.shot }} \
+            --fps 24 --seconds 8 --size ${{ inputs.size }} --n ${{ inputs.n }} \
+            --out /tmp/vid/clip.mp4 --meta state/anim_probe/clip.json || true
           E=$(date +%s)
           echo "VIDEO_SECONDS=$((E-S))" >> $GITHUB_ENV
-          ls -l /tmp/vid/*.mp4 2>/dev/null || true
+          ls -l /tmp/vid/ 2>/dev/null || true
 
       - name: 📊 Report
         run: |
@@ -112,6 +111,9 @@ jobs:
           for f in os.listdir("/tmp/vid") if os.path.isdir("/tmp/vid") else []:
               if f.endswith(".mp4"):
                   shutil.copy(os.path.join("/tmp/vid", f), f"state/anim_probe/{data['shot']}.mp4")
+          if os.path.exists("state/anim_probe/clip.json"):
+              data["clip"] = json.load(open("state/anim_probe/clip.json"))
+              json.dump(data, open("state/anim_probe/shot.json", "w"), indent=2)
           if not per:
               open("state/anim_probe/render_fail.txt","w").write(log[-4000:])
           PY
