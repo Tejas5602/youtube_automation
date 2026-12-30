@@ -14,6 +14,9 @@ export default async function (stage, q) {
   // ---------------------------------------------------------------- sky
   const indoor = look === 'room' || look === 'stairs' || look === 'door' || look === 'kothri';
   const day = look === 'gaon' || look === 'khet' || look === 'angana';
+  // frame=0 poora drishya, 1 kamar se upar, 2 chehre ka close-up
+  const frameIn = q && q.get('frame');
+  const frameSel = (frameIn !== null && frameIn !== '') ? Number(frameIn) : v % 3;
   stage.sky(day ? {
     sun: V(-0.55, 0.52, -0.38),
     zenith: [0.075, 0.20, 0.52],
@@ -200,7 +203,7 @@ export default async function (stage, q) {
                     walk = true, steps = 2, sari = false, fade = true,
                     body = '#31323c', skinTone = '#6d5541', black = false,
                     win = null, phase = 0, talk = false, moustache = false,
-                    turban = false, blink = true, beard = false }) => {
+                    turban = false, blink = true, beard = false, lower = '#e4ddcb' }) => {
     const root = new THREE.Group();
     stage.scene.add(root);
 
@@ -229,19 +232,45 @@ export default async function (stage, q) {
       return g;
     };
 
-    const legL = limb(0.92, 0.105, cloth, -0.11, 0.92);
-    const legR = limb(0.92, 0.105, cloth, 0.11, 0.92);
-    const armL = limb(0.64, 0.072, cloth, -0.265, 1.40);
-    const armR = limb(0.64, 0.072, cloth, 0.265, 1.40);
+    // neeche ka kapda (dhoti/pyjama) kurti se alag rang ka — warna aadmi ek safed
+    // khambha lagta hai
+    const lowerM = black
+      ? new THREE.MeshBasicMaterial({ color: '#030407', transparent: true, opacity: 1 })
+      : new THREE.MeshStandardMaterial({ color: lower, roughness: 0.94, transparent: true, opacity: 1 });
+    parts.push(lowerM);
+
+    const legL = limb(0.92, 0.105, lowerM, -0.11, 0.92);
+    const legR = limb(0.92, 0.105, lowerM, 0.11, 0.92);
+
+    // haath: kandhe se kohni tak basta, uske aage nangi baah
+    const armL = limb(0.34, 0.078, cloth, -0.285, 1.40);
+    const armR = limb(0.34, 0.078, cloth, 0.285, 1.40);
     for (const [a, sx] of [[armL, -1], [armR, 1]]) {
-      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.058, 8, 7), skin);
-      hand.position.y = -0.64;
+      const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.056, 0.32, 8), skin);
+      fore.position.y = -0.45;
+      a.add(fore);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.056, 8, 7), skin);
+      hand.position.y = -0.63;
+      hand.scale.set(1, 1.15, 0.8);
       a.add(hand);
     }
 
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.56, 0.22), cloth);
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.37, 0.58, 0.21), cloth);
     torso.position.y = 1.18;
     root.add(torso);
+    // kandhe
+    for (const sx of [-1, 1]) {
+      const sh = new THREE.Mesh(new THREE.SphereGeometry(0.088, 8, 7), cloth);
+      sh.position.set(0.185 * sx, 1.405, 0);
+      sh.scale.set(1, 0.9, 0.95);
+      root.add(sh);
+    }
+    // dhoti ka ghumaav
+    if (!sari) {
+      const dhoti = new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.245, 0.62, 12), lowerM);
+      dhoti.position.set(0, 0.72, 0);
+      root.add(dhoti);
+    }
 
     // ------------------------------------------------ sar aur chehra
     const headG = new THREE.Group();
@@ -258,7 +287,7 @@ export default async function (stage, q) {
     const teethM = mk('#e8e2d2', 0.45, 0.02);
     parts.push(eyeWhiteM, irisM, lipM, mouthM, teethM);
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.128, 16, 13), skin);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.134, 16, 13), skin);
     head.scale.set(1, 1.10, 0.96);
     headG.add(head);
 
@@ -268,7 +297,7 @@ export default async function (stage, q) {
     headG.add(jaw);
 
     const hair = new THREE.Mesh(
-      new THREE.SphereGeometry(0.132, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), hairM);
+      new THREE.SphereGeometry(0.138, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.46), hairM);
     hair.position.set(0, 0.004, -0.012);
     headG.add(hair);
 
@@ -1487,7 +1516,7 @@ export default async function (stage, q) {
       sun.intensity = 1.95 + 0.04 * wave(t, 3);
     };
 
-    const f = v % 3;
+    const f = frameSel;
     camera = (t) => {
       const k = t / SECONDS, e = k * k * (3 - 2 * k);
       if (f === 2) {
@@ -1517,8 +1546,19 @@ export default async function (stage, q) {
     for (let i = 0; i < 26; i++) {
       const z = 3 - i * 2.6;
       for (const sx of [-1, 1]) {
-        box(11, 0.85, 1.5, wheatM, sx * 8.4, 0.42, z);
-        box(11, 0.28, 1.2, cornM, sx * 8.4, 0.94, z);
+        const h = 0.78 + 0.18 * Math.sin(i * 2.3 + sx * 1.7);
+        const w = 10.2 + 0.9 * Math.cos(i * 1.7);
+        const x = sx * (8.6 + 0.22 * Math.sin(i * 0.9));
+        box(w, h, 1.10, wheatM, x, h / 2, z);
+        box(w, 0.26, 0.90, cornM, x, h + 0.10, z);
+      }
+    }
+    // raaste ke kinare khade gehu ke jhund
+    for (let i = 0; i < 22; i++) {
+      const z = 2.4 - i * 3.0;
+      for (const sx of [-1, 1]) {
+        const h = 0.95 + 0.25 * Math.sin(i * 3.1);
+        box(0.16, h, 0.16, cornM, sx * (2.05 + 0.10 * Math.sin(i * 2)), h / 2, z);
       }
     }
     // baad mein sookha khet, door
@@ -1564,7 +1604,7 @@ export default async function (stage, q) {
       sg.rotation.z = 0.02 * wave(t, 2, 0.4);
     };
 
-    const f = v % 3;
+    const f = frameSel;
     camera = (t) => {
       const k = t / SECONDS, e = k * k * (3 - 2 * k);
       if (f === 2) {
@@ -1597,6 +1637,9 @@ export default async function (stage, q) {
       box(0.46, 3.9, 0.46, woodM, i * 3.6, 2.15, -8.7);
     }
     box(20, 0.38, 4.8, thatchM, 0, 4.15, -10.4);
+    for (let i = -4; i <= 4; i++) {
+      box(0.17, 0.17, 5.4, woodM, i * 2.2, 3.90, -10.4);
+    }
     // baramde ke peeche andhera kamra
     box(1.9, 2.7, 0.3, new THREE.MeshStandardMaterial({ color: '#211a14', roughness: 1 }), 1.2, 1.35, -12.55);
 
@@ -1634,7 +1677,7 @@ export default async function (stage, q) {
       sun.intensity = 1.90 + 0.04 * wave(t, 2, 1.2);
     };
 
-    const f = v % 3;
+    const f = frameSel;
     camera = (t) => {
       const k = t / SECONDS, e = k * k * (3 - 2 * k);
       if (f === 2) {
@@ -1727,24 +1770,24 @@ export default async function (stage, q) {
     ghost({ from: [1.0, 0.10, -3.0], to: [0.4, 0.45, -3.9], appear: 1.7, vanish: 6.6, scale: 0.82 });
   } else if (look === 'gaon') {
     person({ from: [-1.42, 0, 1.05], ry: Math.PI / 2, walk: false, fade: false, talk: true,
-             moustache: true, body: '#e2dccd', skinTone: '#8a6446' });
+             moustache: true, body: '#3f5f92', lower: '#e8e1cf', skinTone: '#8a6446' });
     person({ from: [0.42, 0, 0.62], ry: -Math.PI / 2, walk: false, fade: false, talk: true,
-             moustache: true, turban: true, body: '#cfc7b2', skinTone: '#7d5a40' });
+             moustache: true, turban: true, body: '#7a2f28', lower: '#ddd5bd', skinTone: '#7d5a40' });
     person({ from: [5.05, 0, -3.05], ry: -2.10, walk: false, sari: true, fade: false });
     // gali ke paar ek aadmi guzar raha hai
-    person({ from: [-1.90, 0, -9.5], to: [-2.15, 0, -3.4], ry: Math.PI, steps: 3, body: '#8d6b52', moustache: true });
+    person({ from: [-1.90, 0, -9.5], to: [-2.15, 0, -3.4], ry: Math.PI, steps: 3, body: '#2f6b4a', lower: '#d8d0b8', moustache: true });
   } else if (look === 'khet') {
-    person({ from: [0.55, 0, 2.4], to: [0.25, 0, -7.6], ry: Math.PI, steps: 3, body: '#e6e0d0', moustache: true, turban: true });
-    person({ from: [-0.72, 0, 1.6], to: [-0.45, 0, -6.9], ry: Math.PI, steps: 3, body: '#b9543c', moustache: true });
+    person({ from: [0.55, 0, 2.4], to: [0.25, 0, -7.6], ry: Math.PI, steps: 3, body: '#e6e0d0', lower: '#4a5f86', moustache: true, turban: true });
+    person({ from: [-0.72, 0, 1.6], to: [-0.45, 0, -6.9], ry: Math.PI, steps: 3, body: '#b9543c', lower: '#e8e1cf', moustache: true });
   } else if (look === 'angana') {
     // charpai par baithta aadmi, baat karta hua
     person({ from: [-3.55, 0.52, -6.85], ry: 0.55, walk: false, fade: false, talk: true,
-             moustache: true, beard: true, body: '#d8d2c0', skinTone: '#82593c', scale: 0.98 });
+             moustache: true, beard: true, body: '#7a2f28', lower: '#e8e1cf', skinTone: '#82593c', scale: 0.98 });
     // chakki par aurat
     person({ from: [-5.20, 0, -4.05], ry: Math.PI, walk: false, sari: true, fade: false, scale: 0.96 });
     // baramde se aata aadmi
     person({ from: [1.60, 0.45, -12.1], to: [1.40, 0, -8.6], ry: 0.05, steps: 2,
-             moustache: true, body: '#6d7f96' });
+             moustache: true, body: '#3f5f92', lower: '#d9d2be' });
   } else {  // pul
     karaal({ from: [-3.5, 1.10, 2.0], to: [-1.6, 1.10, 1.6], ry: 1.5, scale: 1.05, walk: true, steps: 1, win: [1.2, 6.9] });
     // pul par khadi aurat, paani se bhoot nikalta hai

@@ -1,4 +1,7 @@
-// Wrapper: renders this look only (render.mjs takes one q per call).
+// Wrapper: renders this look only. Query ke baaki params (frame, v) aage bhejta hai.
 import build from './shot.js';
-const Q = new URLSearchParams('look=gaon');
-export default (stage) => build(stage, Q);
+export default (stage, q) => {
+  const Q = new URLSearchParams(q ? q.toString() : '');
+  Q.set('look', 'gaon');
+  return build(stage, Q);
+};

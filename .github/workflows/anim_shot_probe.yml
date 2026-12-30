@@ -13,6 +13,9 @@ on:
         type: choice
         options: ["stills", "clips", "all", "build"]
         default: "stills"
+      frame:
+        description: "0 poora drishya, 1 kamar se upar, 2 chehre ka close-up (khaali = khud chuno)"
+        default: ""
       size:
         description: "Resolution"
         default: "1920x1080"
@@ -95,8 +98,10 @@ jobs:
         run: |
           cd _skill/skills/3d-animator-lite
           mkdir -p /tmp/out
+          Q="look=${{ matrix.look }}"
+          if [ -n "${{ inputs.frame }}" ]; then Q="$Q&frame=${{ inputs.frame }}"; fi
           node render.mjs --stills=1,6 --n=1 --size=${{ inputs.size }} \
-            --q="look=${{ matrix.look }}" \
+            --q="$Q" \
             "$GITHUB_WORKSPACE/automation/anim_shots/haveli" \
             --out=/tmp/out > /tmp/still.log 2>&1 || true
           tail -8 /tmp/still.log
