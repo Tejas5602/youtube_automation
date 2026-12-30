@@ -530,6 +530,23 @@
       },
       "tts_engine": "edge-tts",
       "publish_now": true
+    },
+    {
+      "date": "2026-12-30",
+      "kind": "long",
+      "title": "पुरानी हवेली की ग्यारहवीं रात",
+      "video_id": "rsFrb8zctF8",
+      "duration": 684.26,
+      "seed": 104,
+      "images": {
+        "engine": "3d",
+        "clips": 36
+      },
+      "voices": {
+        "narrator": "hi-IN-MadhurNeural"
+      },
+      "tts_engine": "edge-tts",
+      "publish_now": true
     }
   ]
 }

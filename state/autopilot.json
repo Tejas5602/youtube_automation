@@ -53,6 +53,23 @@
       },
       "tts_engine": "edge-tts",
       "publish_now": true
+    },
+    {
+      "date": "2026-12-30",
+      "kind": "long",
+      "title": "पुरानी हवेली की ग्यारहवीं रात",
+      "video_id": "rsFrb8zctF8",
+      "duration": 684.26,
+      "seed": 104,
+      "images": {
+        "engine": "3d",
+        "clips": 36
+      },
+      "voices": {
+        "narrator": "hi-IN-MadhurNeural"
+      },
+      "tts_engine": "edge-tts",
+      "publish_now": true
     }
   ],
   "fingerprints": [
@@ -83,6 +100,13 @@
       "hash": "92bc34202a66ed1df3289549",
       "simhash": 8755739216015556108,
       "title": "पुरानी चक्की की तेरहवीं रात"
+    },
+    {
+      "seed": 104,
+      "kind": "long",
+      "hash": "cfe33b470ec8371700e56da3",
+      "simhash": 7893383724109224525,
+      "title": "पुरानी हवेली की ग्यारहवीं रात"
     }
   ]
 }
