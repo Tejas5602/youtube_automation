@@ -1,6 +1,6 @@
 {
   "long_seed": 102,
-  "short_seed": 5000,
+  "short_seed": 5001,
   "log": [
     {
       "date": "2026-12-30",
@@ -10,6 +10,15 @@
       "video_id": "NW62dhlBhUM",
       "duration": 824,
       "scheduled_for": "2026-12-30T20:00:00+05:30"
+    },
+    {
+      "date": "2026-12-30",
+      "kind": "short",
+      "seed": 5000,
+      "title": "अजय के साथ जो हुआ 😨 #shorts",
+      "video_id": "uii0EJcpw_4",
+      "duration": 96,
+      "scheduled_for": "2026-12-30T19:00:00+05:30"
     }
   ],
   "fingerprints": [
@@ -19,6 +28,13 @@
       "hash": "296cb8a474823a4938e5cc91",
       "simhash": 9052985380282391405,
       "title": "बंद कोठी — सच या श्राप?"
+    },
+    {
+      "seed": 5000,
+      "kind": "short",
+      "hash": "7628de3c3440277ac8ee677a",
+      "simhash": 9049121626360877960,
+      "title": "अजय के साथ जो हुआ 😨"
     }
   ]
 }

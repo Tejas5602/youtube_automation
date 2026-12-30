@@ -453,6 +453,49 @@
       },
       "in_band": true,
       "finished_at": "2026-12-30T01:10:41+05:30"
+    },
+    {
+      "kind": "short",
+      "seed": 5000,
+      "title": "अजय के साथ जो हुआ 😨 #shorts",
+      "duration": 96,
+      "rate": "narrator_m:+0%, narrator_f:+0%, boy:+0%",
+      "words": 232,
+      "video_id": "",
+      "scheduled_for": "2026-12-30T19:00:00+05:30",
+      "tags": [
+        "#hindikahani",
+        "#horrorstories",
+        "#kahani",
+        "#hindikahaniya",
+        "#bhootkikahani",
+        "#darr",
+        "#hindistories",
+        "#kahaniyainhindi",
+        "hindi kahani",
+        "darawani kahani",
+        "hindi horror story",
+        "kahani ka pitara",
+        "hindi stories",
+        "bhoot ki kahani",
+        "पहाड़ीकारास्ता",
+        "मोहनपुर",
+        "shorts",
+        "hindi shorts"
+      ],
+      "publish_now": false,
+      "tts_engine": "gTTS",
+      "voices": {
+        "narrator": "hi-IN-MadhurNeural"
+      },
+      "voice_segments": "multi",
+      "images": {
+        "ai_images": 6,
+        "procedural_images": 0,
+        "engine": "local"
+      },
+      "in_band": true,
+      "finished_at": "2026-12-30T15:20:35+05:30"
     }
   ]
 }
