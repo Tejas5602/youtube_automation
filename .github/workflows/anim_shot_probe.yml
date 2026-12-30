@@ -50,7 +50,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        look: [gate, courtyard, room, stairs, well, roof, path, door]
+        look: [gate, courtyard, room, stairs, well, roof, path, door, mandir, kabristan, kuaan, bazaar, kothri, pul]
 
     steps:
       - uses: actions/checkout@v4
