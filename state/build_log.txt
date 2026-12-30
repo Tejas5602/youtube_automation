@@ -3,46 +3,25 @@
   🎭 1 voice segments
   🎙️  TTS: 6640 chars, voice=hi-IN-MadhurNeural, rate=+0%, pitch=+0Hz
   ⚠️  edge-tts fail (The service closed the connection before sending any audio (close code 1006, received: turn.start, response). This is usually a temporary problem with the voice on the service side, or rate limiting or blocking of your IP address; try again later, or use a different voice or network. See https://github.com/rany2/edge-tts/blob/master/TROUBLESHOOTING.md) — gTTS try kar raha hoon
-  ✅ Audio: 441s (7.3 min), 1466 words, engine=gTTS
-   ⚠️  loudnorm skip: 0 @ 0x55567b4a6900] Error opening input: No such file or directory
-Error opening input file out/audio.mp3.
-Error opening input files: No such file or directory
-
-  ✅ Drama audio: 0.0 min | voices: narrator=hi-IN-MadhurNeural
-  ⏱️  Attempt 1: 0.0 min (target 10.3-40.0 min)
+  ✅ Audio: 440s (7.3 min), 1466 words, engine=gTTS
+   🔊 loudness normalized (-16 LUFS)
+  ✅ Drama audio: 7.3 min | voices: narrator=hi-IN-MadhurNeural
+  ⏱️  Attempt 1: 7.3 min (target 10.3-40.0 min)
   🎭 1 voice segments
   🎙️  TTS: 6640 chars, voice=hi-IN-MadhurNeural, rate=+0%, pitch=+0Hz
   ⚠️  edge-tts fail (The service closed the connection before sending any audio (close code 1006, received: turn.start, response). This is usually a temporary problem with the voice on the service side, or rate limiting or blocking of your IP address; try again later, or use a different voice or network. See https://github.com/rany2/edge-tts/blob/master/TROUBLESHOOTING.md) — gTTS try kar raha hoon
   ✅ Audio: 440s (7.3 min), 1466 words, engine=gTTS
-   ⚠️  loudnorm skip: 0 @ 0x55672335e900] Error opening input: No such file or directory
-Error opening input file out/audio.mp3.
-Error opening input files: No such file or directory
-
-  ✅ Drama audio: 0.0 min | voices: narrator=hi-IN-MadhurNeural
-  ⏱️  Attempt 2: 0.0 min (target 10.3-40.0 min)
-  📖 Kahani lambi ki: 1903 words
-  🎭 1 voice segments
-  🎙️  TTS: 8589 chars, voice=hi-IN-MadhurNeural, rate=+0%, pitch=+0Hz
-  ⚠️  edge-tts fail (The service closed the connection before sending any audio (close code 1006, received: turn.start, response). This is usually a temporary problem with the voice on the service side, or rate limiting or blocking of your IP address; try again later, or use a different voice or network. See https://github.com/rany2/edge-tts/blob/master/TROUBLESHOOTING.md) — gTTS try kar raha hoon
-  ✅ Audio: 442s (7.4 min), 1903 words, engine=gTTS
-   ⚠️  loudnorm skip: 0 @ 0x557859767900] Error opening input: No such file or directory
-Error opening input file out/audio.mp3.
-Error opening input files: No such file or directory
-
-  ✅ Drama audio: 0.0 min | voices: narrator=hi-IN-MadhurNeural
-  ⏱️  Attempt 3: 0.0 min (target 10.3-40.0 min)
+   🔊 loudness normalized (-16 LUFS)
+  ✅ Drama audio: 7.3 min | voices: narrator=hi-IN-MadhurNeural
+  ⏱️  Attempt 2: 7.3 min (target 10.3-40.0 min)
   📖 Kahani lambi ki: 1903 words
   🎭 1 voice segments
   🎙️  TTS: 8589 chars, voice=hi-IN-MadhurNeural, rate=+0%, pitch=+0Hz
   ✅ Audio: 824s (13.7 min), 1903 words, engine=edge-tts
-   ⚠️  loudnorm skip: 0 @ 0x56017a0ce900] Error opening input: No such file or directory
-Error opening input file out/audio.mp3.
-Error opening input files: No such file or directory
-
-  ✅ Drama audio: 0.0 min | voices: narrator=hi-IN-MadhurNeural
-  ⏱️  Attempt 4: 0.0 min (target 10.3-40.0 min)
-  ⚠️  Band se bahar: 0.0 min — phir bhi aage badh rahe hain
-   ✅ audio 0.0 min
-   🎬 6 scenes, looks: path(0s), gate(0s), door(0s), path(0s), path(0s), path(0s)
-   ❌ clip missing: out/clips/path.mp4
+   🔊 loudness normalized (-16 LUFS)
+  ✅ Drama audio: 13.7 min | voices: narrator=hi-IN-MadhurNeural
+  ⏱️  Attempt 3: 13.7 min (target 10.3-40.0 min)
+   ✅ audio 13.7 min
+   🎬 12 scenes, looks: path(60s), path(65s), gate(69s), room(75s), door(76s), room(64s), door(65s), courtyard(64s), path(61s), room(82s), path(78s), stairs(66s)
+   ❌ clip missing: 
 assembly fail
