@@ -1,4 +1,4 @@
-look=kothri size=1280x720
+look=mandir size=1280x720
 
 The shot does not run:
 SyntaxError: Unexpected token 'else'
