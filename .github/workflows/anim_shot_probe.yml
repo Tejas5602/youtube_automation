@@ -43,7 +43,7 @@ permissions:
 
 jobs:
   shots:
-    if: inputs.mode != 'build'
+    if: github.event_name == 'schedule' || inputs.mode != 'build'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -86,7 +86,7 @@ jobs:
           fi
 
       - name: 🖼️ Stills
-        if: steps.s.outputs.run == 'yes' && inputs.mode == 'stills'
+        if: steps.s.outputs.run == 'yes' && inputs.mode == 'stills' && github.event_name != 'schedule'
         run: |
           cd _skill/skills/3d-animator-lite
           mkdir -p /tmp/out
@@ -102,7 +102,7 @@ jobs:
           ls -l "$GITHUB_WORKSPACE/state/anim_looks" | head
 
       - name: 🎞️ Clip
-        if: steps.s.outputs.run == 'yes' && (inputs.mode == 'clips' || inputs.mode == 'all')
+        if: steps.s.outputs.run == 'yes' && (github.event_name == 'schedule' || inputs.mode == 'clips' || inputs.mode == 'all')
         run: |
           set -o pipefail
           pip install -q imageio-ffmpeg
@@ -116,7 +116,7 @@ jobs:
           test -s "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.mp4"
 
       - name: ⬆️ Artifact
-        if: steps.s.outputs.run == 'yes' && (inputs.mode == 'clips' || inputs.mode == 'all')
+        if: steps.s.outputs.run == 'yes' && (github.event_name == 'schedule' || inputs.mode == 'clips' || inputs.mode == 'all')
         uses: actions/upload-artifact@v4
         with:
           name: clip-${{ matrix.look }}
@@ -124,7 +124,7 @@ jobs:
           retention-days: 2
 
       - name: 💾 Commit stills
-        if: steps.s.outputs.run == 'yes' && inputs.mode == 'stills'
+        if: steps.s.outputs.run == 'yes' && inputs.mode == 'stills' && github.event_name != 'schedule'
         run: |
           git config user.name "Kahani Bot"
           git config user.email "bot@users.noreply.github.com"
@@ -135,7 +135,7 @@ jobs:
 
   build:
     needs: [shots]
-    if: always() && (inputs.mode == 'build' || inputs.mode == 'all')
+    if: always() && (github.event_name == 'schedule' || inputs.mode == 'build' || inputs.mode == 'all')
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -177,7 +177,7 @@ jobs:
           YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
           VOICE_MODE: single
           TTS_RATE: "+0%"
-          PUB: ${{ inputs.publish_now }}
+          PUB: ${{ github.event_name == 'schedule' || inputs.publish_now }}
           SEED: ${{ inputs.seed }}
         run: |
           set -o pipefail
