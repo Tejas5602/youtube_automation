@@ -1,0 +1,256 @@
+# -*- coding: utf-8 -*-
+"""
+Animated 3D story video — 3D clips + ek male narrator awaaz.
+
+Har scene ke liye ek 3D look chuna jata hai (kahani ke shabdon se), clips ko scene
+ki lambai tak loop kiya jata hai, phir ffmpeg se jod ke audio mux hota hai.
+
+Clips pehle alag-alag jobs par render hote hain (parallel), yahan sirf assembly.
+
+Usage:
+  python automation/anim_video.py --build --clips out/clips --publish-now
+"""
+import argparse
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+LOOKS = ["gate", "courtyard", "room", "stairs", "roof", "path", "door"]
+
+LOOK_KW = {
+    "gate": ["दरवाज़ा", "दरवाजा", "द्वार", "गेट", "फाटक", "दरवाज़े"],
+    "courtyard": ["आँगन", "आंगन", "चौक", "बरामदा", "अहाता", "अंगना", "कुआँ", "कुएँ", "कुआं"],
+    "room": ["कमरा", "कमरे", "कोठी", "बिस्तर", "चारपाई", "पलंग", "दीवार", "अलमारी", "संदूक"],
+    "stairs": ["सीढ़ी", "सीढ़ियाँ", "ऊपर", "मंज़िल", "छज्जा"],
+    "roof": ["छत", "छतर", "ऊपर से", "आसमान"],
+    "path": ["रास्ता", "रास्ते", "जंगल", "पगडंडी", "गाँव", "गांव", "सड़क", "बाहर"],
+    "door": ["ताला", "कुंडी", "दस्तक", "हाथ", "चाबी", "दरवाज़े के"],
+}
+
+
+def pick_look(text, used):
+    """Shabdon se sabse fit look; kitni baar use hua hai wo bhi dekho."""
+    best, best_score = None, -1
+    for look in LOOKS:
+        score = sum(text.count(k) for k in LOOK_KW[look])
+        score = score * 2 - used.get(look, 0)
+        if score > best_score:
+            best, best_score = look, score
+    return best or "gate"
+
+
+def plan_scenes(story, n_scenes):
+    """Paragraphs ko n scene mein baanto, har scene ko ek look do."""
+    paras = story.get("paragraphs") or [{"text": story["plain"]}]
+    total_chars = sum(len(p["text"]) for p in paras) or 1
+    target = total_chars / n_scenes
+
+    groups, cur, cur_len = [], [], 0
+    for p in paras:
+        cur.append(p["text"])
+        cur_len += len(p["text"])
+        if cur_len >= target and len(groups) < n_scenes - 1:
+            groups.append(cur)
+            cur, cur_len = [], 0
+    if cur:
+        groups.append(cur)
+
+    used, scenes = {}, []
+    for g in groups:
+        text = " ".join(g)
+        look = pick_look(text, used)
+        used[look] = used.get(look, 0) + 1
+        scenes.append({"look": look, "chars": len(text)})
+    return scenes
+
+
+def ffmpeg_exe():
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return "ffmpeg"
+
+
+def run(cmd, timeout=3600):
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    if r.returncode != 0:
+        print(f"   ⚠️  ffmpeg: {r.stderr[-400:]}")
+    return r.returncode == 0
+
+
+def find_clip(clips_dir, look):
+    direct = os.path.join(clips_dir, f"{look}.mp4")
+    if os.path.exists(direct):
+        return direct
+    for root, _, files in os.walk(clips_dir):
+        if f"{look}.mp4" in files:
+            return os.path.join(root, f"{look}.mp4")
+    return ""
+
+
+def assemble(clips_dir, scenes, durations, audio_path, out_path, fps=24, size=(1280, 720)):
+    """Har scene ka segment banao, phir jodo, phir audio mux."""
+    ff = ffmpeg_exe()
+    W, H = size
+    tmp = tempfile.mkdtemp(prefix="asm_")
+    segs = []
+
+    for i, (sc, dur) in enumerate(zip(scenes, durations)):
+        clip = find_clip(clips_dir, sc["look"])
+        if not clip or not os.path.exists(clip):
+            print(f"   ❌ clip missing: {clip}")
+            return False
+        seg = os.path.join(tmp, f"seg_{i:03d}.mp4")
+        # clip ko loop karo, scene ki lambai tak; shuruaat alag offset se taaki repeat na lage
+        offset = round((i * 1.9) % 5.5, 2)
+        ok = run([ff, "-y", "-v", "error",
+                  "-ss", str(offset), "-stream_loop", "-1", "-i", clip,
+                  "-t", f"{dur:.3f}", "-r", str(fps),
+                  "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,"
+                         f"crop={W}:{H},setsar=1,fade=t=in:st=0:d=0.35"
+                         f",fade=t=out:st={max(0, dur - 0.35):.3f}:d=0.35",
+                  "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "26",
+                  "-maxrate", "4M", "-bufsize", "8M",
+                  "-pix_fmt", "yuv420p", "-g", "48", seg])
+        if not ok:
+            return False
+        segs.append(seg)
+        print(f"   🎞️  scene {i+1}/{len(scenes)} {sc['look']:9s} {dur:5.1f}s", flush=True)
+
+    lst = os.path.join(tmp, "list.txt")
+    with open(lst, "w", encoding="utf-8") as f:
+        for s in segs:
+            f.write("file '%s'\n" % s)
+
+    silent = os.path.join(tmp, "silent.mp4")
+    if not run([ff, "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst,
+                "-c", "copy", silent]):
+        if not run([ff, "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst,
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", silent]):
+            return False
+
+    ok = run([ff, "-y", "-v", "error", "-i", silent, "-i", audio_path,
+              "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "44100",
+              "-shortest", "-movflags", "+faststart", out_path], timeout=1800)
+    return ok and os.path.exists(out_path)
+
+
+def build(clips_dir, out_dir, seed=100, publish_now=False, dry_run=False):
+    import autopilot as AP
+    from story_engine import make_story
+    from voice_cast import cast_story
+    from dedupe import unique_story, remember as remember_story
+
+    out_dir = os.path.abspath(out_dir)
+    clips_dir = os.path.abspath(clips_dir)
+    os.makedirs(out_dir, exist_ok=True)
+    state = AP.load_state()
+    kind = "long"
+
+    print("📖 kahani...")
+    story, seed = unique_story(make_story, kind, state, seed, None)
+    cast = cast_story(story, "male")
+    story, result, cast = AP.fit_drama(kind, story, out_dir, cast)
+    dur = result["duration"]
+    print(f"   ✅ audio {dur/60:.1f} min")
+
+    # scene plan
+    target_scene = 42.0                      # ~42 s per scene
+    n_scenes = max(6, min(18, round(dur / target_scene)))
+    scenes = plan_scenes(story, n_scenes)
+    total_chars = sum(s["chars"] for s in scenes) or 1
+    durations = [max(6.0, s["chars"] / total_chars * dur) for s in scenes]
+    # rounding se farq na aaye
+    scale = dur / sum(durations)
+    durations = [d * scale for d in durations]
+    print(f"   🎬 {len(scenes)} scenes, looks: " +
+          ", ".join(f"{s['look']}({d:.0f}s)" for s, d in zip(scenes, durations)))
+
+    video = os.path.join(out_dir, "animated_long.mp4")
+    if not assemble(clips_dir, scenes, durations, result["path"], video):
+        raise SystemExit("assembly fail")
+
+    try:
+        from tts_engine import probe_duration as _pd
+        vdur = _pd(video) or dur
+    except Exception:
+        vdur = dur
+    mb = os.path.getsize(video) / 1e6
+    print(f"   ✅ video {video} ({vdur/60:.1f} min, {mb:.1f} MB)")
+
+    # 45 sec preview — poora file bhaari hota hai, isliye alag
+    preview = os.path.join(out_dir, "preview.mp4")
+    try:
+        ff = ffmpeg_exe()
+        run([ff, "-y", "-v", "error", "-ss", "8", "-i", video, "-t", "45",
+             "-c:v", "libx264", "-preset", "veryfast", "-crf", "27",
+             "-vf", "scale=960:540", "-an", preview])
+        print(f"   🎧 preview: {preview}")
+    except Exception as e:
+        print("preview skip:", e)
+
+    title = AP.build_title(story, kind)
+    spans = []
+    t = 0.0
+    for d in durations:
+        spans.append((t, t + d))
+        t += d
+    desc = AP.build_description(story, kind, spans)
+    tags = story["tags"]
+
+    video_id = ""
+    if not dry_run:
+        from youtube_uploader import upload_video
+        try:
+            video_id = upload_video(video, title, desc, tags,
+                                    privacy="public" if publish_now else "private",
+                                    schedule="", made_for_kids=False)
+            print(f"   📤 video_id={video_id}")
+        except Exception as e:
+            msg = str(e)[:300]
+            print(f"   ❌ upload fail: {msg}")
+            if "uploadLimitExceeded" in msg:
+                print("   ⏳ YouTube ki daily upload limit — kal automatic retry hoga")
+            with open(os.path.join(ROOT, "state", "upload_error.txt"), "w",
+                      encoding="utf-8") as f:
+                f.write(msg)
+
+    from datetime import date as _date
+    entry = {
+        "date": _date.today().isoformat(),
+        "kind": kind, "title": title, "video_id": video_id,
+        "duration": vdur, "seed": seed,
+        "images": {"engine": "3d", "clips": len(scenes)},
+        "voices": {"narrator": cast.get("narrator", {}).get("voice", "")},
+        "tts_engine": result.get("engine", ""),
+        "publish_now": publish_now,
+    }
+    if video_id:
+        state["log"].append(entry)
+        remember_story(state, story)
+        AP.save_state(state)
+        try:
+            AP._write_last_run(entry)
+        except Exception as e:
+            print("last_run skip:", e)
+    print(json.dumps(entry, indent=2, ensure_ascii=False))
+    return entry
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--build", action="store_true")
+    ap.add_argument("--clips", default="out/clips")
+    ap.add_argument("--out", default="out")
+    ap.add_argument("--seed", type=int, default=100)
+    ap.add_argument("--publish-now", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args()
+    if a.build:
+        build(a.clips, a.out, a.seed, a.publish_now, a.dry_run)

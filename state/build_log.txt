@@ -1,0 +1,49 @@
+📖 kahani...
+   ♻️  seed 101 skip — almost same kahani (seed 101)
+   ✅ unique kahani (seed 102, try 2)
+  🎭 1 voice segments
+  🎙️  TTS: 6887 chars, voice=hi-IN-MadhurNeural, rate=+0%, pitch=+0Hz
+  ✅ Audio: 665s (11.1 min), 1521 words, engine=edge-tts
+   🔊 loudness normalized (-16 LUFS)
+  ✅ Drama audio: 11.1 min | voices: narrator=hi-IN-MadhurNeural
+  ⏱️  Attempt 1: 11.1 min (target 10.3-40.0 min)
+   ✅ audio 11.1 min
+   🎬 10 scenes, looks: path(51s), courtyard(62s), path(77s), room(72s), courtyard(76s), door(64s), gate(80s), room(78s), path(78s), stairs(28s)
+   🎞️  scene 1/10 path       50.7s
+   🎞️  scene 2/10 courtyard  62.2s
+   🎞️  scene 3/10 path       76.6s
+   🎞️  scene 4/10 room       72.0s
+   🎞️  scene 5/10 courtyard  75.7s
+   🎞️  scene 6/10 door       63.9s
+   🎞️  scene 7/10 gate       80.1s
+   🎞️  scene 8/10 room       77.7s
+   🎞️  scene 9/10 path       77.6s
+   🎞️  scene 10/10 stairs     28.4s
+   ✅ video /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (11.1 min, 82.9 MB)
+   🎧 preview: /home/runner/work/youtube_automation/youtube_automation/out/preview.mp4
+🔑 Credentials env var (YOUTUBE_TOKEN_JSON) se load hue
+♻️  Token refresh ho gaya
+✅ Login ho gaya! token.json save ho gaya. Ab kabhi login nahi karna padega.
+   GitHub Actions ke liye: token.json ka poora text
+   YOUTUBE_TOKEN_JSON secret mein daal do.
+📤 Uploading: झंडापुर की डरावनी रात
+   File: /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (79.1 MB)
+   ❌ upload fail: <HttpError 400 when requesting None returned "The user has exceeded the number of videos they may upload.". Details: "[{'message': 'The user has exceeded the number of videos they may upload.', 'domain': 'youtube.video', 'reason': 'uploadLimitExceeded'}]">
+   ⏳ YouTube ki daily upload limit — kal automatic retry hoga
+{
+  "date": "2026-12-30",
+  "kind": "long",
+  "title": "झंडापुर की डरावनी रात",
+  "video_id": "",
+  "duration": 665.11,
+  "seed": 102,
+  "images": {
+    "engine": "3d",
+    "clips": 10
+  },
+  "voices": {
+    "narrator": "hi-IN-MadhurNeural"
+  },
+  "tts_engine": "edge-tts",
+  "publish_now": false
+}

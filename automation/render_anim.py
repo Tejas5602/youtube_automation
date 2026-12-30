@@ -37,13 +37,18 @@ def which_ffmpeg():
 
 
 def render(shot: str, fps: int, seconds: float, size: str, n: int,
-           out_path: str, workdir: str = "") -> dict:
+           out_path: str, workdir: str = "", q: str = "") -> dict:
     if not os.path.isdir(SKILL):
         raise SystemExit(f"skill nahi mila: {SKILL}\npehle: git clone https://github.com/codesiddhant/3d-animator-lite _skill")
 
-    shot_dir = shot if os.path.isdir(shot) else os.path.join(SHOTS, shot)
-    if not os.path.isdir(shot_dir):
-        raise SystemExit(f"shot nahi mila: {shot_dir}")
+    # shot ek folder ho sakta hai, ya ek .js file (look wrapper)
+    if os.path.isfile(shot):
+        shot_target = os.path.abspath(shot)
+    else:
+        cand = shot if os.path.isdir(shot) else os.path.join(SHOTS, shot)
+        if not os.path.isdir(cand):
+            raise SystemExit(f"shot nahi mila: {shot}")
+        shot_target = cand
 
     total = int(round(seconds * fps))
     times = [round(i / fps, 4) for i in range(total)]
@@ -53,7 +58,9 @@ def render(shot: str, fps: int, seconds: float, size: str, n: int,
     os.makedirs(work, exist_ok=True)
 
     cmd = ["node", "render.mjs", f"--stills={stamp}", f"--n={n}", f"--size={size}",
-           shot_dir, f"--out={work}", "--keep"]
+           shot_target, f"--out={work}", "--keep"]
+    if q:
+        cmd.insert(1, f"--q={q}")
     print(f"  🎬 rendering {total} pictures ({seconds}s @ {fps}fps, {size}, n={n})")
     t0 = time.time()
     r = subprocess.run(cmd, cwd=SKILL, capture_output=True, text=True, timeout=7200)
@@ -94,7 +101,7 @@ def render(shot: str, fps: int, seconds: float, size: str, n: int,
           f"({dur/max(1,len(frames)):.2f} s/frame)")
 
     return {
-        "shot": os.path.basename(shot_dir), "frames": len(frames),
+        "shot": os.path.basename(shot_target), "frames": len(frames),
         "render_seconds": round(dur, 1),
         "seconds_per_frame": round(dur / len(frames), 3),
         "size": size, "fps": fps, "n": n, "mb": round(mb, 2),
@@ -112,9 +119,10 @@ if __name__ == "__main__":
     ap.add_argument("--n", type=int, default=1)
     ap.add_argument("--out", default="out/anim.mp4")
     ap.add_argument("--meta", default="", help="json report kahan likhe")
+    ap.add_argument("--q", default="", help='shot ke params, e.g. "look=room"')
     a = ap.parse_args()
 
-    res = render(a.shot, a.fps, a.seconds, a.size, a.n, a.out)
+    res = render(a.shot, a.fps, a.seconds, a.size, a.n, a.out, q=a.q)
     if a.meta:
         os.makedirs(os.path.dirname(os.path.abspath(a.meta)) or ".", exist_ok=True)
         with open(a.meta, "w", encoding="utf-8") as f:
