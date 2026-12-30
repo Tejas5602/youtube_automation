@@ -1,5 +1,20 @@
-look=mandir size=1280x720
+look=gaon size=960x540
+[page] [.WebGL-0x1d1400397a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+No graphics card here: it works, but slowly. Look at it with --n=4 --size=960x540 first.
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
 
-The shot does not run:
-SyntaxError: Unexpected token 'else'
+Error [TypeError]: number 0.32 is not iterable (cannot read property Symbol(Symbol.iterator))
+    at evaluate (evaluate at draw (file:///home/runner/work/youtube_automation/youtube_automation/_skill/skills/3d-animator-lite/render.mjs:219:27), <anonymous>:0:21)
+    at #evaluate (file:///home/runner/work/youtube_automation/youtube_automation/_skill/skills/3d-animator-lite/node_modules/puppeteer-core/lib/puppeteer/cdp/ExecutionContext.js:416:19)
+    at async ExecutionContext.evaluate (file:///home/runner/work/youtube_automation/youtube_automation/_skill/skills/3d-animator-lite/node_modules/puppeteer-core/lib/puppeteer/cdp/ExecutionContext.js:302:16)
+    at async IsolatedWorld.evaluate (file:///home/runner/work/youtube_automation/youtube_automation/_skill/skills/3d-animator-lite/node_modules/puppeteer-core/lib/puppeteer/cdp/IsolatedWorld.js:104:16)
+    at async CdpFrame.evaluate (file:///home/runner/work/youtube_automation/youtube_automation/_skill/skills/3d-animator-lite/node_modules/puppeteer-core/lib/puppeteer/api/Frame.js:364:20)
+    at async CdpPage.evaluate (file:///home/runner/work/youtube_automation/youtube_automation/_skill/skills/3d-animator-lite/node_modules/puppeteer-core/lib/puppeteer/api/Page.js:809:16)
+    at async draw (file:///home/runner/work/youtube_automation/youtube_automation/_skill/skills/3d-animator-lite/render.mjs:219:16)
+    at async file:///home/runner/work/youtube_automation/youtube_automation/_skill/skills/3d-animator-lite/render.mjs:239:5
+    at window.draw (http://127.0.0.1:39961/?look=gaon:8:46)
+    at stage.draw (http://127.0.0.1:39961/engine/engine.js:547:52)
 
+Node.js v22.24.0
