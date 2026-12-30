@@ -260,8 +260,8 @@ export default async function (stage, q) {
     root.add(torso);
     // kandhe
     for (const sx of [-1, 1]) {
-      const sh = new THREE.Mesh(new THREE.SphereGeometry(0.088, 8, 7), cloth);
-      sh.position.set(0.185 * sx, 1.405, 0);
+      const sh = new THREE.Mesh(new THREE.SphereGeometry(0.074, 8, 7), cloth);
+      sh.position.set(0.172 * sx, 1.408, 0);
       sh.scale.set(1, 0.9, 0.95);
       root.add(sh);
     }
@@ -301,6 +301,13 @@ export default async function (stage, q) {
     hair.position.set(0, 0.004, -0.010);
     hair.scale.set(1.03, 1.14, 1.03);   // sar thoda lamba hai, baal uske bahar baithein
     headG.add(hair);
+    // maathe par baalon ki chhoti lahar — warna baal helmet jaise lagte hain
+    for (let i = -2; i <= 2; i++) {
+      const fr = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.030, 0.020), hairM);
+      fr.position.set(0.030 * i, 0.088 - 0.004 * Math.abs(i), 0.112 - 0.004 * Math.abs(i));
+      fr.rotation.z = 0.16 * i;
+      headG.add(fr);
+    }
 
     // kaan
     for (const sx of [-1, 1]) {
@@ -1518,7 +1525,7 @@ export default async function (stage, q) {
       const k = t / SECONDS, e = k * k * (3 - 2 * k);
       if (f === 2) {
         // chehre ka close-up
-        return { eye: V(0.22 - 0.12 * e, 1.63, 1.85 + 0.30 * e), look: V(-1.40, 1.60, 0.95), fov: 38, blur: 0.005 };
+        return { eye: V(0.36 + 0.10 * e, 1.615, 1.16 + 0.12 * e), look: V(-1.42, 1.585, 1.05), fov: 38, blur: 0.005 };
       }
       if (f === 1) {
         // do aadmi, kamar se upar
