@@ -241,7 +241,7 @@ export default async function (stage, q) {
   } else if (look === 'room') {
     const RX = 4.6, RZ = 6.5;
     const wallMat = stage.weather(new THREE.MeshStandardMaterial({
-      color: '#332c24', roughness: 1, side: THREE.DoubleSide,
+      color: '#4a3f31', roughness: 0.95, side: THREE.DoubleSide,
     }));
     plane(2 * RX, 2 * RZ, mud, 0, 0.02, 0);
     box(2 * RX, 3.7, 0.3, wallMat, 0, 1.85, -RZ);
@@ -257,7 +257,7 @@ export default async function (stage, q) {
     box(0.06, 1.7, 0.9, stage.weather(new THREE.MeshStandardMaterial({ color: '#4a2222', roughness: 1, side: THREE.DoubleSide })), 0.4, 2.1, -RZ + 0.5);
     // a window high on the right wall, moonlight coming through
     box(0.34, 2.2, 1.7, black, RX - 0.05, 2.9, -2.2);
-    plane(1.55, 2.0, glow(0.35, 0.42, 0.62), RX - 0.24, 2.9, -2.2, 0, -Math.PI / 2);
+    plane(1.55, 2.0, glow(0.13, 0.17, 0.30), RX - 0.24, 2.9, -2.2, 0, -Math.PI / 2);
     const beam = new THREE.DirectionalLight('#9fb4e0', 2.2);
     beam.position.set(14, 8, -8);
     beam.target.position.set(-2, 0, 2);
@@ -270,12 +270,17 @@ export default async function (stage, q) {
     box(1.25, 0.20, 0.9, stage.weather(new THREE.MeshStandardMaterial({ color: '#3c2a2a', roughness: 1 })), -1.5, 0.75, -1.9);
     box(1.2, 0.8, 0.7, stoneDark, 2.9, 0.4, 4.2);
     box(1.26, 0.09, 0.76, stone, 2.9, 0.84, 4.2);
-    const dust = motes(60, 11, 4.2, 8, -8, '#9a8a63', 2);
-    const L = lamp(-4.6, 3.2, 4.4, 18, 16, '#ffb469');
+    const patch = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.7),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(0.10, 0.13, 0.22), transparent: true, opacity: 0.9 }));
+    patch.rotation.x = -Math.PI / 2;
+    patch.position.set(2.5, 0.03, -4.3);
+    stage.scene.add(patch);
+    const dust = motes(60, 8, 3.4, 6, -6, '#9a8a63', 2);
+    const L = lamp(0.9, 2.55, -0.4, 42, 15, '#ffb469');
     at = (t) => {
       driftMotes(dust, t, 4.2);
-      L.light.intensity = 17 * (0.9 + 0.1 * wave(t, 7, 0.3));
-      L.ball.position.y = L.base.y + 0.05 * wave(t, 3, 0.6);
+      L.light.intensity = 40 * (0.9 + 0.1 * wave(t, 7, 0.3));
+      L.ball.position.y = L.base.y + 0.03 * wave(t, 3, 0.6);
       L.light.position.copy(L.ball.position);
     };
     camera = (t) => {
@@ -287,7 +292,7 @@ export default async function (stage, q) {
         fov: 56, blur: 0.014,
       };
     };
-    look_set = { exposure: 1.45, contrast: 1.22, grain: 0.02, corner: 0.32 };
+    look_set = { exposure: 1.65, contrast: 1.18, grain: 0.02, corner: 0.30 };
   } else if (look === 'stairs') {
     plane(160, 160, mud, 0, 0, 0);
     box(8, 0.3, 12, stoneDark, 0, 7.4, -16);
