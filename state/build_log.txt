@@ -1,48 +1,73 @@
 📖 kahani...
-   ✅ unique kahani (seed 102, try 1)
+   ♻️  seed 102 skip — exact same text (seed 102)
+   ✅ unique kahani (seed 103, try 2)
   🎭 1 voice segments
-  🎙️  TTS: 6887 chars, voice=hi-IN-MadhurNeural, rate=+0%, pitch=+0Hz
-  ✅ Audio: 665s (11.1 min), 1521 words, engine=edge-tts
+  🎙️  TTS: 6850 chars, voice=hi-IN-MadhurNeural, rate=+0%, pitch=+0Hz
+  ✅ Audio: 655s (10.9 min), 1536 words, engine=edge-tts
    🔊 loudness normalized (-16 LUFS)
-  ✅ Drama audio: 11.1 min | voices: narrator=hi-IN-MadhurNeural
-  ⏱️  Attempt 1: 11.1 min (target 10.3-40.0 min)
-   ✅ audio 11.1 min
-   🎬 12 scenes, looks: path(51s), courtyard(62s), path(38s), gate(38s), room(72s), courtyard(76s), door(38s), courtyard(58s), gate(48s), room(78s), path(78s), stairs(28s)
-   🎞️  scene 1/12 path       50.7s
-   🎞️  scene 2/12 courtyard  62.2s
-   🎞️  scene 3/12 path       38.5s
-   🎞️  scene 4/12 gate       38.0s
-   🎞️  scene 5/12 room       72.1s
-   🎞️  scene 6/12 courtyard  75.7s
-   🎞️  scene 7/12 door       37.7s
-   🎞️  scene 8/12 courtyard  58.2s
-   🎞️  scene 9/12 gate       48.1s
-   🎞️  scene 10/12 room       77.8s
-   🎞️  scene 11/12 path       77.7s
-   🎞️  scene 12/12 stairs     28.4s
-   ✅ video /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (11.1 min, 246.2 MB)
+  ✅ Drama audio: 10.9 min | voices: narrator=hi-IN-MadhurNeural
+  ⏱️  Attempt 1: 10.9 min (target 10.3-40.0 min)
+   ✅ audio 10.9 min
+   🎬 36 scenes, looks: gate(19s), courtyard(16s), path(17s), room(16s), stairs(24s), door(16s), roof(16s), gate(21s), path(19s), gate(16s), room(16s), courtyard(17s), stairs(17s), door(16s), gate(18s), roof(16s), path(21s), room(15s), path(21s), courtyard(17s), door(29s), stairs(23s), courtyard(20s), roof(18s), room(16s), door(18s), gate(19s), path(18s), room(20s), stairs(17s), roof(18s), path(16s), room(21s), courtyard(18s), stairs(16s), roof(13s)
+   🎞️  scene 1/36 gate       19.2s
+   🎞️  scene 2/36 courtyard  16.4s
+   🎞️  scene 3/36 path       17.4s
+   🎞️  scene 4/36 room       15.8s
+   🎞️  scene 5/36 stairs     23.7s
+   🎞️  scene 6/36 door       16.3s
+   🎞️  scene 7/36 roof       15.7s
+   🎞️  scene 8/36 gate       21.0s
+   🎞️  scene 9/36 path       18.6s
+   🎞️  scene 10/36 gate       16.3s
+   🎞️  scene 11/36 room       16.0s
+   🎞️  scene 12/36 courtyard  17.0s
+   🎞️  scene 13/36 stairs     17.2s
+   🎞️  scene 14/36 door       16.2s
+   🎞️  scene 15/36 gate       17.7s
+   🎞️  scene 16/36 roof       16.4s
+   🎞️  scene 17/36 path       20.9s
+   🎞️  scene 18/36 room       15.4s
+   🎞️  scene 19/36 path       20.6s
+   🎞️  scene 20/36 courtyard  16.6s
+   🎞️  scene 21/36 door       28.8s
+   🎞️  scene 22/36 stairs     23.5s
+   🎞️  scene 23/36 courtyard  20.0s
+   🎞️  scene 24/36 roof       18.5s
+   🎞️  scene 25/36 room       15.6s
+   🎞️  scene 26/36 door       17.8s
+   🎞️  scene 27/36 gate       18.8s
+   🎞️  scene 28/36 path       18.2s
+   🎞️  scene 29/36 room       19.8s
+   🎞️  scene 30/36 stairs     17.4s
+   🎞️  scene 31/36 roof       17.6s
+   🎞️  scene 32/36 path       16.2s
+   🎞️  scene 33/36 room       21.5s
+   🎞️  scene 34/36 courtyard  18.5s
+   🎞️  scene 35/36 stairs     15.5s
+   🎞️  scene 36/36 roof       12.6s
+   ✅ video /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (10.9 min, 234.1 MB)
    🎧 preview: /home/runner/work/youtube_automation/youtube_automation/out/preview.mp4
 🔑 Credentials env var (YOUTUBE_TOKEN_JSON) se load hue
 ♻️  Token refresh ho gaya
 ✅ Login ho gaya! token.json save ho gaya. Ab kabhi login nahi karna padega.
    GitHub Actions ke liye: token.json ka poora text
    YOUTUBE_TOKEN_JSON secret mein daal do.
-📤 Uploading: झंडापुर की डरावनी रात
-   File: /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (234.8 MB)
+📤 Uploading: पुरानी चक्की की तेरहवीं रात
+   File: /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (223.3 MB)
 
-✅ Upload ho gaya! Video ID: H7jNy0DTl28
-   URL: https://www.youtube.com/watch?v=H7jNy0DTl28
-   📤 video_id=H7jNy0DTl28
+✅ Upload ho gaya! Video ID: Skm97Pca4zc
+   URL: https://www.youtube.com/watch?v=Skm97Pca4zc
+   📤 video_id=Skm97Pca4zc
 {
   "date": "2026-12-30",
   "kind": "long",
-  "title": "झंडापुर की डरावनी रात",
-  "video_id": "H7jNy0DTl28",
-  "duration": 665.14,
-  "seed": 102,
+  "title": "पुरानी चक्की की तेरहवीं रात",
+  "video_id": "Skm97Pca4zc",
+  "duration": 654.67,
+  "seed": 103,
   "images": {
     "engine": "3d",
-    "clips": 12
+    "clips": 36
   },
   "voices": {
     "narrator": "hi-IN-MadhurNeural"

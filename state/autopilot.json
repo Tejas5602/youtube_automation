@@ -36,6 +36,23 @@
       },
       "tts_engine": "edge-tts",
       "publish_now": true
+    },
+    {
+      "date": "2026-12-30",
+      "kind": "long",
+      "title": "पुरानी चक्की की तेरहवीं रात",
+      "video_id": "Skm97Pca4zc",
+      "duration": 654.67,
+      "seed": 103,
+      "images": {
+        "engine": "3d",
+        "clips": 36
+      },
+      "voices": {
+        "narrator": "hi-IN-MadhurNeural"
+      },
+      "tts_engine": "edge-tts",
+      "publish_now": true
     }
   ],
   "fingerprints": [
@@ -59,6 +76,13 @@
       "hash": "4ddeedd13b35aaffeb38c518",
       "simhash": 7606204205871159911,
       "title": "झंडापुर की डरावनी रात"
+    },
+    {
+      "seed": 103,
+      "kind": "long",
+      "hash": "92bc34202a66ed1df3289549",
+      "simhash": 8755739216015556108,
+      "title": "पुरानी चक्की की तेरहवीं रात"
     }
   ]
 }

@@ -513,6 +513,23 @@
       },
       "tts_engine": "edge-tts",
       "publish_now": true
+    },
+    {
+      "date": "2026-12-30",
+      "kind": "long",
+      "title": "पुरानी चक्की की तेरहवीं रात",
+      "video_id": "Skm97Pca4zc",
+      "duration": 654.67,
+      "seed": 103,
+      "images": {
+        "engine": "3d",
+        "clips": 36
+      },
+      "voices": {
+        "narrator": "hi-IN-MadhurNeural"
+      },
+      "tts_engine": "edge-tts",
+      "publish_now": true
     }
   ]
 }
