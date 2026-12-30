@@ -848,11 +848,11 @@ export default async function (stage, q) {
     };
     camera = (t) => {
       const k = t / SECONDS, e = k * k * (3 - 2 * k);
-      return { eye: V(6.4 - 3.4 * e, 2.25 - 0.1 * e, 8.6 - 2.4 * e), look: V(0.3, 3.1 + 0.25 * e, -10.5), fov: 52, blur: 0.012 };
+      return { eye: V(7.6 - 3.6 * e, 2.55 - 0.15 * e, 11.5 - 3.4 * e), look: V(0.3, 4.6 + 0.2 * e, -10.5), fov: 54, blur: 0.012 };
     };
     look_set = { exposure: 1.32, contrast: 1.28, grain: 0.016, corner: 0.30 };
   } else if (look === 'kabristan') {
-    plane(240, 240, mud, 0, 0, 0);
+    plane(240, 240, stage.weather(new THREE.MeshStandardMaterial({ color: '#2a2119', roughness: 0.97, metalness: 0 }), { mix: 0.3 }), 0, 0, 0);
     for (let i = 0; i < 18; i++) {
       const x = -13 + 26 * hash(i, 31);
       const z = -3 - 30 * hash(i, 32);
@@ -921,9 +921,9 @@ export default async function (stage, q) {
     box(7.5, 2.1, 0.6, stoneDark, -5.2, 1.05, -6.6, 0.14);
     rubble(30, 8, 3, 23);
     blood(-1.75, 0.7, 0.45);
-    skull(1.3, 0.12, -0.3, 0.92);
+    skull(-1.35, 0.12, -0.85, 0.82);
     moonLight();
-    const L = lamp(-2.6, 1.9, 3.4, 24, 16);
+    const L = lamp(-2.9, 1.9, 3.4, 32, 18);
     const dust = motes(55, 12, 5, 5, -10, '#8a7b61', 2);
     at = (t) => {
       driftMotes(dust, t, 5);
@@ -937,6 +937,7 @@ export default async function (stage, q) {
       const a = 0.85 + 1.05 * k;
       return { eye: V(5.6 * Math.cos(a), 2.15 - 0.35 * k, -2.0 + 5.6 * Math.sin(a)), look: V(0, 1.3, -2.0), fov: 54, blur: 0.013 };
     };
+    look_set = { exposure: 1.48, contrast: 1.26, grain: 0.018, corner: 0.30 };
   } else if (look === 'bazaar') {
     plane(120, 170, stage.weather(new THREE.MeshStandardMaterial({ color: '#2b2620', roughness: 0.8 }), { mix: 0.35 }), 0, 0, 0);
     for (let i = 0; i < 7; i++) {
@@ -1013,11 +1014,11 @@ export default async function (stage, q) {
       st.rotation.y = Math.PI / 2;
       stage.scene.add(st);
     }
-    const L = lamp(0.3, 2.5, 1.2, 16, 9, '#ff9b52');
+    const L = lamp(0.3, 2.5, 1.2, 23, 12, '#ff9b52');
     const dust = motes(45, 7, 3.0, 4, -4, '#8d7d62', 2);
     at = (t) => {
       driftMotes(dust, t, 3.0);
-      L.light.intensity = 15 * (0.82 + 0.18 * Math.abs(wave(t, 11, 0.4)));
+      L.light.intensity = 22 * (0.82 + 0.18 * Math.abs(wave(t, 11, 0.4)));
       L.ball.position.y = L.base.y + 0.04 * wave(t, 5, 0.2);
       L.light.position.copy(L.ball.position);
     };
@@ -1052,7 +1053,7 @@ export default async function (stage, q) {
     };
     camera = (t) => {
       const k = t / SECONDS, e = k * k * (3 - 2 * k);
-      return { eye: V(-9.4 + 5.6 * e, 0.15 + 1.15 * e, 12.5 - 4.4 * e), look: V(1.0 + 1.2 * e, 1.5, -1.5), fov: 52, blur: 0.014 };
+      return { eye: V(-6.6 + 3.2 * e, 2.7 - 0.45 * e, 12.0 - 2.6 * e), look: V(1.6, 1.35, 0.5), fov: 52, blur: 0.014 };
     };
     look_set = { exposure: 1.3, contrast: 1.28, grain: 0.018, corner: 0.32 };
   }
@@ -1082,7 +1083,7 @@ export default async function (stage, q) {
     person({ from: [-1.9, 0, 0.9], ry: -Math.PI * 0.75, walk: false, fade: false, body: '#14151b' });
   } else if (look === 'mandir') {
     // seedhi par khadi aurat, aur garbhagrih se nikalta bhoot
-    person({ from: [0.95, 0.50, -5.2], ry: 0.1, sari: true, walk: false, fade: false });
+    person({ from: [2.35, 0.50, -4.7], ry: 0.35, sari: true, walk: false, fade: false });
     ghost({ from: [0.0, 1.25, -13.6], to: [0.5, 1.85, -8.4], appear: 2.2, vanish: 6.8, scale: 1.25 });
   } else if (look === 'kabristan') {
     // qabron ke beech kaali parchhai achank dikhti hai
@@ -1090,19 +1091,19 @@ export default async function (stage, q) {
     ghost({ from: [2.6, 0.15, -6.6], to: [0.9, 1.15, -4.6], appear: 1.9, vanish: 6.4, scale: 1.2 });
   } else if (look === 'kuaan') {
     // aadmi kuay mein jhaank raha hai, bhoot andar se upar aata hai
-    person({ from: [1.0, 0, -0.45], ry: -Math.PI * 0.62, walk: false, fade: false, body: '#33343e' });
+    person({ from: [-2.35, 0, 0.25], ry: 2.32, walk: false, fade: false, body: '#3b3c47' });
     ghost({ from: [0.0, -1.35, -2.0], to: [0.15, 1.30, -2.15], appear: 1.5, vanish: 6.5, scale: 1.0 });
   } else if (look === 'bazaar') {
     person({ from: [0.35, 0, 1.2], to: [0.1, 0, -10.5], ry: Math.PI, steps: 3, body: '#3a3b46' });
-    ghost({ from: [0.45, 0.10, -12.0], to: [0.30, 0.55, -13.6], appear: 2.8, vanish: 6.9, scale: 1.25 });
+    ghost({ from: [-2.4, 0.10, -12.0], to: [-2.15, 0.55, -13.8], appear: 2.8, vanish: 6.9, scale: 1.25 });
   } else if (look === 'kothri') {
     // kone mein kaali parchhai, aur deewar ke paas bhoot
     shade({ from: [-3.0, 0, -3.4], ry: 1.15, walk: false, win: [2.1, 5.0] });
-    ghost({ from: [1.4, 0.10, -1.2], to: [0.7, 0.35, -2.4], appear: 1.7, vanish: 6.6, scale: 0.95 });
+    ghost({ from: [1.0, 0.10, -3.0], to: [0.4, 0.45, -3.9], appear: 1.7, vanish: 6.6, scale: 0.82 });
   } else {  // pul
     // pul par khadi aurat, paani se bhoot nikalta hai
     person({ from: [2.6, 1.10, 2.4], ry: 0.15, sari: true, walk: false, fade: false });
-    ghost({ from: [0.4, -2.6, -1.2], to: [0.3, 1.0, 0.3], appear: 2.0, vanish: 6.8, scale: 1.6 });
+    ghost({ from: [1.0, -2.8, 6.2], to: [0.8, 1.15, 4.8], appear: 2.0, vanish: 6.8, scale: 1.6 });
   }
 
   return {
