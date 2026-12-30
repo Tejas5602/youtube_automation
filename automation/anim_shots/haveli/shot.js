@@ -28,7 +28,7 @@ export default async function (stage, q) {
     seed: 0.37 + 0.11 * v,
   });
 
-  stage.setAir({ haze: indoor ? [0.055, 6, 0.72] : [0.026, 5.5, 0.86] });
+  stage.setAir({ haze: indoor ? [0.014, 4.5, 0.55] : [0.026, 5.5, 0.86] });
 
   // ---------------------------------------------------------------- materials
   const stone = stage.weather(new THREE.MeshStandardMaterial({ color: '#3b352c', roughness: 0.98, metalness: 0 }));
@@ -239,19 +239,22 @@ export default async function (stage, q) {
       };
     };
   } else if (look === 'room') {
-    const RX = 6.5, RZ = 9;
+    const RX = 4.6, RZ = 6.5;
     const wallMat = stage.weather(new THREE.MeshStandardMaterial({
       color: '#332c24', roughness: 1, side: THREE.DoubleSide,
     }));
     plane(2 * RX, 2 * RZ, mud, 0, 0.02, 0);
-    box(2 * RX, 4.6, 0.3, wallMat, 0, 2.3, -RZ);
-    box(2 * RX, 4.6, 0.3, wallMat, 0, 2.3, RZ);
-    box(0.3, 4.6, 2 * RZ, wallMat, -RX, 2.3, 0);
-    box(0.3, 4.6, 2 * RZ, wallMat, RX, 2.3, 0);
-    box(2 * RX, 0.3, 2 * RZ, wallMat, 0, 4.6, 0);
+    box(2 * RX, 3.7, 0.3, wallMat, 0, 1.85, -RZ);
+    box(2 * RX, 3.7, 0.3, wallMat, 0, 1.85, RZ);
+    box(0.3, 3.7, 2 * RZ, wallMat, -RX, 1.85, 0);
+    box(0.3, 3.7, 2 * RZ, wallMat, RX, 1.85, 0);
+    box(2 * RX, 0.3, 2 * RZ, wallMat, 0, 3.7, 0);
+    // a doorway out of the room, black, so the eye has somewhere to go
+    box(1.5, 2.5, 0.5, black, 2.2, 1.25, -RZ + 0.12);
+    box(1.8, 0.22, 0.6, stone, 2.2, 2.6, -RZ + 0.15);
     // a shallow niche and a hanging cloth give the wall something to catch light
-    box(1.6, 2.2, 0.25, stoneDark, -3.4, 2.0, -RZ + 0.2);
-    box(0.06, 2.0, 1.1, stage.weather(new THREE.MeshStandardMaterial({ color: '#4a2222', roughness: 1, side: THREE.DoubleSide })), 2.4, 2.4, -RZ + 0.5);
+    box(1.4, 1.9, 0.25, stoneDark, -2.6, 1.9, -RZ + 0.2);
+    box(0.06, 1.7, 0.9, stage.weather(new THREE.MeshStandardMaterial({ color: '#4a2222', roughness: 1, side: THREE.DoubleSide })), 0.4, 2.1, -RZ + 0.5);
     // a window high on the right wall, moonlight coming through
     box(0.34, 2.2, 1.7, black, RX - 0.05, 2.9, -2.2);
     plane(1.55, 2.0, glow(0.35, 0.42, 0.62), RX - 0.24, 2.9, -2.2, 0, -Math.PI / 2);
@@ -260,13 +263,13 @@ export default async function (stage, q) {
     beam.target.position.set(-2, 0, 2);
     stage.scene.add(beam, beam.target);
     // a charpai with a folded quilt, and a trunk
-    box(2.0, 0.10, 3.0, stoneDark, -2.4, 0.62, 0.4);
-    for (const [dx, dz] of [[-0.85, -1.3], [0.85, -1.3], [-0.85, 1.3], [0.85, 1.3]]) {
-      box(0.12, 0.6, 0.12, stoneDark, -2.4 + dx, 0.3, 0.4 + dz);
+    box(1.7, 0.10, 2.5, stoneDark, -1.5, 0.60, -1.6);
+    for (const [dx, dz] of [[-0.72, -1.05], [0.72, -1.05], [-0.72, 1.05], [0.72, 1.05]]) {
+      box(0.11, 0.58, 0.11, stoneDark, -1.5 + dx, 0.29, -1.6 + dz);
     }
-    box(1.5, 0.22, 1.1, stage.weather(new THREE.MeshStandardMaterial({ color: '#3c2a2a', roughness: 1 })), -2.4, 0.78, 0.2);
-    box(1.5, 1.0, 0.9, stoneDark, 3.6, 0.5, 4.6);
-    box(1.56, 0.10, 0.96, stone, 3.6, 1.02, 4.6);
+    box(1.25, 0.20, 0.9, stage.weather(new THREE.MeshStandardMaterial({ color: '#3c2a2a', roughness: 1 })), -1.5, 0.75, -1.9);
+    box(1.2, 0.8, 0.7, stoneDark, 2.9, 0.4, 4.2);
+    box(1.26, 0.09, 0.76, stone, 2.9, 0.84, 4.2);
     const dust = motes(60, 11, 4.2, 8, -8, '#9a8a63', 2);
     const L = lamp(-4.6, 3.2, 4.4, 18, 16, '#ffb469');
     at = (t) => {
@@ -278,7 +281,11 @@ export default async function (stage, q) {
     camera = (t) => {
       const k = t / SECONDS;
       const e = k * k * (3 - 2 * k);
-      return { eye: V(-4.8 + 6.2 * e, 1.66 - 0.1 * e, 7.4 - 3.4 * e), look: V(1.4 - 0.6 * e, 1.5, -3.2), fov: 54, blur: 0.014 };
+      return {
+        eye: V(-3.5 + 1.9 * e, 1.62 - 0.06 * e, 4.9 - 1.5 * e),
+        look: V(0.3 + 0.9 * e, 1.45, -5.4),
+        fov: 56, blur: 0.014,
+      };
     };
     look_set = { exposure: 1.45, contrast: 1.22, grain: 0.02, corner: 0.32 };
   } else if (look === 'stairs') {
