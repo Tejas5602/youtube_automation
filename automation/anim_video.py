@@ -249,7 +249,7 @@ def build(clips_dir, out_dir, seed=100, publish_now=False, dry_run=False):
         ff = ffmpeg_exe()
         run([ff, "-y", "-v", "error", "-ss", "6", "-i", video, "-t", "80",
              "-c:v", "libx264", "-preset", "veryfast", "-crf", "27",
-             "-vf", "scale=960:540", "-an", preview])
+             "-vf", "scale=960:540", "-c:a", "aac", "-b:a", "96k", preview])
         print(f"   🎧 preview: {preview}")
     except Exception as e:
         print("preview skip:", e)
@@ -262,6 +262,10 @@ def build(clips_dir, out_dir, seed=100, publish_now=False, dry_run=False):
         t += d
     desc = AP.build_description(story, kind, spans)
     tags = story["tags"]
+
+    if os.environ.get("SKIP_UPLOAD") == "1":
+        dry_run = True
+        print("   ⏭️  upload skip (SKIP_UPLOAD=1)")
 
     video_id = ""
     if not dry_run:
