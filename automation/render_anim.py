@@ -37,7 +37,7 @@ def which_ffmpeg():
 
 
 def render(shot: str, fps: int, seconds: float, size: str, n: int,
-           out_path: str, workdir: str = "") -> dict:
+           out_path: str, workdir: str = "", q: str = "") -> dict:
     if not os.path.isdir(SKILL):
         raise SystemExit(f"skill nahi mila: {SKILL}\npehle: git clone https://github.com/codesiddhant/3d-animator-lite _skill")
 
@@ -54,6 +54,8 @@ def render(shot: str, fps: int, seconds: float, size: str, n: int,
 
     cmd = ["node", "render.mjs", f"--stills={stamp}", f"--n={n}", f"--size={size}",
            shot_dir, f"--out={work}", "--keep"]
+    if q:
+        cmd.insert(1, f"--q={q}")
     print(f"  🎬 rendering {total} pictures ({seconds}s @ {fps}fps, {size}, n={n})")
     t0 = time.time()
     r = subprocess.run(cmd, cwd=SKILL, capture_output=True, text=True, timeout=7200)
@@ -112,9 +114,10 @@ if __name__ == "__main__":
     ap.add_argument("--n", type=int, default=1)
     ap.add_argument("--out", default="out/anim.mp4")
     ap.add_argument("--meta", default="", help="json report kahan likhe")
+    ap.add_argument("--q", default="", help='shot ke params, e.g. "look=room"')
     a = ap.parse_args()
 
-    res = render(a.shot, a.fps, a.seconds, a.size, a.n, a.out)
+    res = render(a.shot, a.fps, a.seconds, a.size, a.n, a.out, q=a.q)
     if a.meta:
         os.makedirs(os.path.dirname(os.path.abspath(a.meta)) or ".", exist_ok=True)
         with open(a.meta, "w", encoding="utf-8") as f:
