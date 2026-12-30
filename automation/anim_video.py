@@ -47,15 +47,31 @@ def pick_look(text, used, last=None):
 
 
 def plan_scenes(story, n_scenes):
-    """Paragraphs ko n scene mein baanto, har scene ko ek look do."""
+    """
+    Kahani ko n scene mein baanto, har scene ko ek look do.
+
+    Paragraph-level grouping se sirf 19 scene bante the (19 paragraph), isliye
+    scene 50-60 second lambe ho jaate the aur video "still" lagti thi. Ab vaakya
+    (sentence) level par grouping hoti hai, to 15 second ke chhote shots bante
+    hain — film ki tarah cuts.
+    """
+    import re as _re
+
     paras = story.get("paragraphs") or [{"text": story["plain"]}]
-    total_chars = sum(len(p["text"]) for p in paras) or 1
-    target = total_chars / n_scenes
+    sentences = []
+    for p in paras:
+        for piece in _re.split(r"(?<=[।!?])\s+", p["text"]):
+            piece = piece.strip()
+            if piece:
+                sentences.append(piece)
+
+    total_chars = sum(len(x) for x in sentences) or 1
+    target = total_chars / max(1, n_scenes)
 
     groups, cur, cur_len = [], [], 0
-    for p in paras:
-        cur.append(p["text"])
-        cur_len += len(p["text"])
+    for sent in sentences:
+        cur.append(sent)
+        cur_len += len(sent)
         if cur_len >= target and len(groups) < n_scenes - 1:
             groups.append(cur)
             cur, cur_len = [], 0
@@ -167,7 +183,7 @@ def build(clips_dir, out_dir, seed=100, publish_now=False, dry_run=False):
 
     # scene plan
     target_scene = 15.0                      # ~15 s per scene = kaafi cuts
-    n_scenes = max(6, min(18, round(dur / target_scene)))
+    n_scenes = max(6, min(44, round(dur / target_scene)))
     scenes = plan_scenes(story, n_scenes)
     total_chars = sum(s["chars"] for s in scenes) or 1
     durations = [max(6.0, s["chars"] / total_chars * dur) for s in scenes]
@@ -193,7 +209,7 @@ def build(clips_dir, out_dir, seed=100, publish_now=False, dry_run=False):
     preview = os.path.join(out_dir, "preview.mp4")
     try:
         ff = ffmpeg_exe()
-        run([ff, "-y", "-v", "error", "-ss", "8", "-i", video, "-t", "45",
+        run([ff, "-y", "-v", "error", "-ss", "6", "-i", video, "-t", "80",
              "-c:v", "libx264", "-preset", "veryfast", "-crf", "27",
              "-vf", "scale=960:540", "-an", preview])
         print(f"   🎧 preview: {preview}")
