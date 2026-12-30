@@ -160,14 +160,17 @@ jobs:
           PUB: ${{ inputs.publish_now }}
           SEED: ${{ inputs.seed }}
         run: |
+          set -o pipefail
           ls -l out/clips
           ARGS=""
           if [ "$PUB" = "true" ]; then ARGS="--publish-now"; fi
-          python automation/anim_video.py --build --clips out/clips --out out --seed $SEED $ARGS
+          python -u automation/anim_video.py --build --clips out/clips --out out --seed $SEED $ARGS 2>&1 | tee /tmp/build.log
 
       - name: 💾 State
         if: always()
         run: |
+          mkdir -p state
+          [ -f /tmp/build.log ] && tail -c 20000 /tmp/build.log > state/build_log.txt
           git config user.name "Kahani Bot"
           git config user.email "bot@users.noreply.github.com"
           git add state/ || true
