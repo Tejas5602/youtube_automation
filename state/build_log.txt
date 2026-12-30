@@ -1,73 +1,73 @@
 📖 kahani...
-   ♻️  seed 103 skip — exact same text (seed 103)
-   ✅ unique kahani (seed 104, try 2)
+   ♻️  seed 105 skip — same title (seed 102)
+   ✅ unique kahani (seed 106, try 2)
   🎭 1 voice segments
-  🎙️  TTS: 7037 chars, voice=hi-IN-MadhurNeural, rate=+0%, pitch=+0Hz
+  🎙️  TTS: 6920 chars, voice=hi-IN-MadhurNeural, rate=+0%, pitch=+0Hz
       ⚠️  chunk 1 try 1: The service closed the connection before sending any audio (close code 1006, rec
-      ⚠️  chunk 1 try 2: The service closed the connection before sending any audio (close code 1006, rec
+      ⚠️  chunk 3 try 1: The service closed the connection before sending any audio (close code 1006, rec
       ⚠️  chunk 5 try 1: The service closed the connection before sending any audio (close code 1006, rec
-  ✅ Audio: 684s (11.4 min), 1571 words, engine=edge-tts
+  ✅ Audio: 667s (11.1 min), 1558 words, engine=edge-tts
    🔊 loudness normalized (-16 LUFS)
-  ✅ Drama audio: 11.4 min | voices: narrator=hi-IN-MadhurNeural
-  ⏱️  Attempt 1: 11.4 min (target 10.3-40.0 min)
-   ✅ audio 11.4 min
-   🎬 36 scenes, looks: room(16s), gate(19s), path(18s), room(20s), courtyard(24s), door(17s), roof(18s), stairs(21s), path(20s), gate(18s), room(17s), courtyard(17s), room(17s), stairs(20s), path(17s), door(27s), stairs(22s), roof(21s), path(16s), door(21s), gate(19s), courtyard(20s), roof(19s), door(16s), gate(17s), room(18s), stairs(17s), path(24s), courtyard(20s), roof(16s), room(16s), door(20s), gate(23s), path(25s), courtyard(15s), stairs(13s)
-   🎞️  scene 1/36 room       15.6s
-   🎞️  scene 2/36 gate       19.2s
-   🎞️  scene 3/36 path       17.7s
-   🎞️  scene 4/36 room       19.9s
-   🎞️  scene 5/36 courtyard  24.2s
-   🎞️  scene 6/36 door       16.7s
-   🎞️  scene 7/36 roof       18.1s
-   🎞️  scene 8/36 stairs     20.8s
-   🎞️  scene 9/36 path       19.9s
-   🎞️  scene 10/36 gate       18.1s
-   🎞️  scene 11/36 room       17.2s
-   🎞️  scene 12/36 courtyard  16.8s
-   🎞️  scene 13/36 room       16.8s
-   🎞️  scene 14/36 stairs     20.4s
-   🎞️  scene 15/36 path       17.3s
-   🎞️  scene 16/36 door       27.5s
-   🎞️  scene 17/36 stairs     21.8s
-   🎞️  scene 18/36 roof       21.0s
-   🎞️  scene 19/36 path       16.4s
-   🎞️  scene 20/36 door       20.8s
-   🎞️  scene 21/36 gate       19.3s
-   🎞️  scene 22/36 courtyard  20.0s
-   🎞️  scene 23/36 roof       19.1s
-   🎞️  scene 24/36 door       16.3s
-   🎞️  scene 25/36 gate       17.3s
-   🎞️  scene 26/36 room       17.5s
-   🎞️  scene 27/36 stairs     16.9s
-   🎞️  scene 28/36 path       23.6s
-   🎞️  scene 29/36 courtyard  20.3s
-   🎞️  scene 30/36 roof       15.8s
-   🎞️  scene 31/36 room       16.5s
-   🎞️  scene 32/36 door       19.8s
-   🎞️  scene 33/36 gate       22.7s
-   🎞️  scene 34/36 path       25.0s
-   🎞️  scene 35/36 courtyard  15.5s
-   🎞️  scene 36/36 stairs     12.8s
-   ✅ video /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (11.4 min, 245.1 MB)
+  ✅ Drama audio: 11.1 min | voices: narrator=hi-IN-MadhurNeural
+  ⏱️  Attempt 1: 11.1 min (target 10.3-40.0 min)
+   ✅ audio 11.1 min
+   🎬 36 scenes, looks: gate(16s), path(21s), courtyard(17s), bazaar(19s), roof(20s), bazaar(21s), room(16s), kuaan(30s), courtyard(19s), gate(20s), stairs(16s), door(18s), path(15s), room(18s), mandir(15s), path(21s), room(19s), stairs(17s), kuaan(16s), kabristan(16s), door(21s), kothri(24s), pul(18s), roof(19s), door(16s), gate(16s), path(20s), courtyard(19s), room(17s), mandir(18s), kabristan(16s), kothri(21s), kuaan(16s), gate(19s), pul(16s), mandir(21s)
+   🎞️  scene 1/36 gate       16.3s
+   🎞️  scene 2/36 path       21.4s
+   🎞️  scene 3/36 courtyard  17.2s
+   🎞️  scene 4/36 bazaar     19.2s
+   🎞️  scene 5/36 roof       20.5s
+   🎞️  scene 6/36 bazaar     21.0s
+   🎞️  scene 7/36 room       16.4s
+   🎞️  scene 8/36 kuaan      30.3s
+   🎞️  scene 9/36 courtyard  18.5s
+   🎞️  scene 10/36 gate       20.4s
+   🎞️  scene 11/36 stairs     16.0s
+   🎞️  scene 12/36 door       18.1s
+   🎞️  scene 13/36 path       15.3s
+   🎞️  scene 14/36 room       17.9s
+   🎞️  scene 15/36 mandir     15.4s
+   🎞️  scene 16/36 path       20.9s
+   🎞️  scene 17/36 room       18.6s
+   🎞️  scene 18/36 stairs     17.3s
+   🎞️  scene 19/36 kuaan      15.7s
+   🎞️  scene 20/36 kabristan  16.4s
+   🎞️  scene 21/36 door       20.6s
+   🎞️  scene 22/36 kothri     23.6s
+   🎞️  scene 23/36 pul        17.8s
+   🎞️  scene 24/36 roof       18.9s
+   🎞️  scene 25/36 door       15.7s
+   🎞️  scene 26/36 gate       16.0s
+   🎞️  scene 27/36 path       19.9s
+   🎞️  scene 28/36 courtyard  19.0s
+   🎞️  scene 29/36 room       17.4s
+   🎞️  scene 30/36 mandir     17.6s
+   🎞️  scene 31/36 kabristan  15.5s
+   🎞️  scene 32/36 kothri     21.3s
+   🎞️  scene 33/36 kuaan      15.9s
+   🎞️  scene 34/36 gate       18.7s
+   🎞️  scene 35/36 pul        15.6s
+   🎞️  scene 36/36 mandir     20.9s
+   ✅ video /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (11.1 min, 239.5 MB)
    🎧 preview: /home/runner/work/youtube_automation/youtube_automation/out/preview.mp4
 🔑 Credentials env var (YOUTUBE_TOKEN_JSON) se load hue
 ♻️  Token refresh ho gaya
 ✅ Login ho gaya! token.json save ho gaya. Ab kabhi login nahi karna padega.
    GitHub Actions ke liye: token.json ka poora text
    YOUTUBE_TOKEN_JSON secret mein daal do.
-📤 Uploading: पुरानी हवेली की ग्यारहवीं रात
-   File: /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (233.7 MB)
+📤 Uploading: अमन और बंद कुआँ
+   File: /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (228.4 MB)
 
-✅ Upload ho gaya! Video ID: rsFrb8zctF8
-   URL: https://www.youtube.com/watch?v=rsFrb8zctF8
-   📤 video_id=rsFrb8zctF8
+✅ Upload ho gaya! Video ID: omxhJZ7THFY
+   URL: https://www.youtube.com/watch?v=omxhJZ7THFY
+   📤 video_id=omxhJZ7THFY
 {
   "date": "2026-12-30",
   "kind": "long",
-  "title": "पुरानी हवेली की ग्यारहवीं रात",
-  "video_id": "rsFrb8zctF8",
-  "duration": 684.26,
-  "seed": 104,
+  "title": "अमन और बंद कुआँ",
+  "video_id": "omxhJZ7THFY",
+  "duration": 667.3,
+  "seed": 106,
   "images": {
     "engine": "3d",
     "clips": 36

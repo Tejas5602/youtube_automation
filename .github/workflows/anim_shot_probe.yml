@@ -50,7 +50,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        look: [gate, courtyard, room, stairs, well, roof, path, door]
+        look: [gate, courtyard, room, stairs, well, roof, path, door, mandir, kabristan, kuaan, bazaar, kothri, pul]
 
     steps:
       - uses: actions/checkout@v4
@@ -93,13 +93,21 @@ jobs:
           node render.mjs --stills=1,6 --n=1 --size=${{ inputs.size }} \
             --q="look=${{ matrix.look }}" \
             "$GITHUB_WORKSPACE/automation/anim_shots/haveli" \
-            --out=/tmp/out 2>&1 | tail -6 || true
+            --out=/tmp/out > /tmp/still.log 2>&1 || true
+          tail -8 /tmp/still.log
           mkdir -p "$GITHUB_WORKSPACE/state/anim_looks"
           for F in /tmp/out/still_*.png; do
             [ -e "$F" ] || continue
             cp "$F" "$GITHUB_WORKSPACE/state/anim_looks/${{ matrix.look }}_$(basename "$F")"
           done
-          ls -l "$GITHUB_WORKSPACE/state/anim_looks" | head
+          ls -l /tmp/out || true
+          # koi still na bane to error commit karo aur step fail karo (warna chupchaap pass ho jaata hai)
+          if ! ls /tmp/out/still_*.png >/dev/null 2>&1; then
+            mkdir -p "$GITHUB_WORKSPACE/state"
+            printf '%s\n' "look=${{ matrix.look }} size=${{ inputs.size }}" > "$GITHUB_WORKSPACE/state/still_error.txt"
+            tail -c 6000 /tmp/still.log >> "$GITHUB_WORKSPACE/state/still_error.txt"
+            echo "❌ still render nahi hua"; exit 1
+          fi
 
       - name: 🎞️ Clip
         if: steps.s.outputs.run == 'yes' && (github.event_name == 'schedule' || inputs.mode == 'clips' || inputs.mode == 'all')
@@ -124,11 +132,11 @@ jobs:
           retention-days: 2
 
       - name: 💾 Commit stills
-        if: steps.s.outputs.run == 'yes' && inputs.mode == 'stills' && github.event_name != 'schedule'
+        if: always() && steps.s.outputs.run == 'yes' && inputs.mode == 'stills' && github.event_name != 'schedule'
         run: |
           git config user.name "Kahani Bot"
           git config user.email "bot@users.noreply.github.com"
-          git add -f state/anim_looks/ 2>/dev/null || true
+          git add -f state/anim_looks/ state/still_error.txt 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -m "🎬 look stills"
           for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && break || sleep 8; done
