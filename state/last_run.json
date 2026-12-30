@@ -564,6 +564,23 @@
       },
       "tts_engine": "edge-tts",
       "publish_now": true
+    },
+    {
+      "date": "2026-12-30",
+      "kind": "long",
+      "title": "झंडापुर: सुनसान बस स्टैंड की कहानी",
+      "video_id": "PEXcQEMveGE",
+      "duration": 669.65,
+      "seed": 107,
+      "images": {
+        "engine": "3d",
+        "clips": 62
+      },
+      "voices": {
+        "narrator": "hi-IN-MadhurNeural"
+      },
+      "tts_engine": "edge-tts",
+      "publish_now": true
     }
   ]
 }

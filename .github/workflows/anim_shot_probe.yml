@@ -31,6 +31,11 @@ on:
       looks:
         description: "Space separated; khali chhodo = saare 8"
         default: ""
+      upload:
+        description: "Upload karein? (preview dobara banane ke liye false)"
+        type: boolean
+        default: true
+
       clips_run_id:
         description: "Purane run ke clips use karo (khali = isi run ke)"
         default: ""
@@ -186,6 +191,7 @@ jobs:
           VOICE_MODE: single
           TTS_RATE: "+0%"
           PUB: ${{ github.event_name == 'schedule' || inputs.publish_now }}
+          SKIP_UPLOAD: ${{ inputs.upload == false && '1' || '0' }}
           SEED: ${{ inputs.seed }}
         run: |
           set -o pipefail

@@ -1,76 +1,89 @@
 📖 kahani...
-   ♻️  seed 105 skip — same title (seed 102)
-   ✅ unique kahani (seed 106, try 2)
+   ♻️  seed 107 skip — exact same text (seed 107)
+   ✅ unique kahani (seed 108, try 2)
   🎭 1 voice segments
-  🎙️  TTS: 6920 chars, voice=hi-IN-MadhurNeural, rate=+0%, pitch=+0Hz
-      ⚠️  chunk 1 try 1: The service closed the connection before sending any audio (close code 1006, rec
-      ⚠️  chunk 3 try 1: The service closed the connection before sending any audio (close code 1006, rec
-      ⚠️  chunk 5 try 1: The service closed the connection before sending any audio (close code 1006, rec
-  ✅ Audio: 667s (11.1 min), 1558 words, engine=edge-tts
+  🎙️  TTS: 6859 chars, voice=hi-IN-MadhurNeural, rate=+0%, pitch=+0Hz
+  ✅ Audio: 654s (10.9 min), 1506 words, engine=edge-tts
    🔊 loudness normalized (-16 LUFS)
-  ✅ Drama audio: 11.1 min | voices: narrator=hi-IN-MadhurNeural
-  ⏱️  Attempt 1: 11.1 min (target 10.3-40.0 min)
-   ✅ audio 11.1 min
-   🎬 36 scenes, looks: gate(16s), path(21s), courtyard(17s), bazaar(19s), roof(20s), bazaar(21s), room(16s), kuaan(30s), courtyard(19s), gate(20s), stairs(16s), door(18s), path(15s), room(18s), mandir(15s), path(21s), room(19s), stairs(17s), kuaan(16s), kabristan(16s), door(21s), kothri(24s), pul(18s), roof(19s), door(16s), gate(16s), path(20s), courtyard(19s), room(17s), mandir(18s), kabristan(16s), kothri(21s), kuaan(16s), gate(19s), pul(16s), mandir(21s)
-   🎞️  scene 1/36 gate       16.3s
-   🎞️  scene 2/36 path       21.4s
-   🎞️  scene 3/36 courtyard  17.2s
-   🎞️  scene 4/36 bazaar     19.2s
-   🎞️  scene 5/36 roof       20.5s
-   🎞️  scene 6/36 bazaar     21.0s
-   🎞️  scene 7/36 room       16.4s
-   🎞️  scene 8/36 kuaan      30.3s
-   🎞️  scene 9/36 courtyard  18.5s
-   🎞️  scene 10/36 gate       20.4s
-   🎞️  scene 11/36 stairs     16.0s
-   🎞️  scene 12/36 door       18.1s
-   🎞️  scene 13/36 path       15.3s
-   🎞️  scene 14/36 room       17.9s
-   🎞️  scene 15/36 mandir     15.4s
-   🎞️  scene 16/36 path       20.9s
-   🎞️  scene 17/36 room       18.6s
-   🎞️  scene 18/36 stairs     17.3s
-   🎞️  scene 19/36 kuaan      15.7s
-   🎞️  scene 20/36 kabristan  16.4s
-   🎞️  scene 21/36 door       20.6s
-   🎞️  scene 22/36 kothri     23.6s
-   🎞️  scene 23/36 pul        17.8s
-   🎞️  scene 24/36 roof       18.9s
-   🎞️  scene 25/36 door       15.7s
-   🎞️  scene 26/36 gate       16.0s
-   🎞️  scene 27/36 path       19.9s
-   🎞️  scene 28/36 courtyard  19.0s
-   🎞️  scene 29/36 room       17.4s
-   🎞️  scene 30/36 mandir     17.6s
-   🎞️  scene 31/36 kabristan  15.5s
-   🎞️  scene 32/36 kothri     21.3s
-   🎞️  scene 33/36 kuaan      15.9s
-   🎞️  scene 34/36 gate       18.7s
-   🎞️  scene 35/36 pul        15.6s
-   🎞️  scene 36/36 mandir     20.9s
-   ✅ video /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (11.1 min, 239.5 MB)
+  ✅ Drama audio: 10.9 min | voices: narrator=hi-IN-MadhurNeural
+  ⏱️  Attempt 1: 10.9 min (target 10.3-40.0 min)
+   ✅ audio 10.9 min
+   🎬 60 scenes, looks: room(12s), gate(12s), courtyard(11s), path(10s), mandir(11s), room(14s), stairs(12s), bazaar(14s), door(13s), roof(9s), kabristan(13s), mandir(14s), pul(9s), mandir(11s), gate(12s), room(13s), gate(8s), kuaan(11s), bazaar(9s), kothri(13s), courtyard(8s), stairs(12s), path(9s), roof(11s), door(11s), gate(9s), room(10s), path(8s), mandir(13s), kuaan(12s), path(8s), kabristan(13s), kothri(9s), pul(8s), door(11s), courtyard(10s), stairs(11s), room(13s), roof(12s), kabristan(10s), door(10s), kuaan(8s), door(9s), path(9s), bazaar(10s), kothri(9s), pul(9s), courtyard(12s), stairs(11s), roof(12s), kabristan(9s), room(11s), mandir(11s), path(12s), kuaan(10s), gate(18s), bazaar(13s), gate(12s), bazaar(12s), door(6s)
+   🎵 bed: 70 cues, 10.9 min
+   🎵 music + sound effects mix ho gaye
+   🎞️  scene 1/60 room       12.1s
+   🎞️  scene 2/60 gate       11.7s
+   🎞️  scene 3/60 courtyard  10.8s
+   🎞️  scene 4/60 path       10.0s
+   🎞️  scene 5/60 mandir     11.2s
+   🎞️  scene 6/60 room       13.9s
+   🎞️  scene 7/60 stairs     11.6s
+   🎞️  scene 8/60 bazaar     13.9s
+   🎞️  scene 9/60 door       13.0s
+   🎞️  scene 10/60 roof        8.9s
+   🎞️  scene 11/60 kabristan  13.0s
+   🎞️  scene 12/60 mandir     13.5s
+   🎞️  scene 13/60 pul         9.4s
+   🎞️  scene 14/60 mandir     11.4s
+   🎞️  scene 15/60 gate       11.8s
+   🎞️  scene 16/60 room       13.5s
+   🎞️  scene 17/60 gate        8.5s
+   🎞️  scene 18/60 kuaan      11.3s
+   🎞️  scene 19/60 bazaar      8.8s
+   🎞️  scene 20/60 kothri     12.7s
+   🎞️  scene 21/60 courtyard   7.9s
+   🎞️  scene 22/60 stairs     12.1s
+   🎞️  scene 23/60 path        9.4s
+   🎞️  scene 24/60 roof       11.4s
+   🎞️  scene 25/60 door       11.1s
+   🎞️  scene 26/60 gate        8.6s
+   🎞️  scene 27/60 room        9.7s
+   🎞️  scene 28/60 path        8.3s
+   🎞️  scene 29/60 mandir     12.7s
+   🎞️  scene 30/60 kuaan      12.3s
+   🎞️  scene 31/60 path        8.2s
+   🎞️  scene 32/60 kabristan  12.9s
+   🎞️  scene 33/60 kothri      9.4s
+   🎞️  scene 34/60 pul         7.9s
+   🎞️  scene 35/60 door       11.4s
+   🎞️  scene 36/60 courtyard  10.1s
+   🎞️  scene 37/60 stairs     10.9s
+   🎞️  scene 38/60 room       13.0s
+   🎞️  scene 39/60 roof       11.6s
+   🎞️  scene 40/60 kabristan  10.1s
+   🎞️  scene 41/60 door        9.5s
+   🎞️  scene 42/60 kuaan       8.5s
+   🎞️  scene 43/60 door        8.7s
+   🎞️  scene 44/60 path        8.8s
+   🎞️  scene 45/60 bazaar      9.6s
+   🎞️  scene 46/60 kothri      9.3s
+   🎞️  scene 47/60 pul         9.2s
+   🎞️  scene 48/60 courtyard  11.7s
+   🎞️  scene 49/60 stairs     11.2s
+   🎞️  scene 50/60 roof       12.0s
+   🎞️  scene 51/60 kabristan   9.4s
+   🎞️  scene 52/60 room       11.2s
+   🎞️  scene 53/60 mandir     11.3s
+   🎞️  scene 54/60 path       12.1s
+   🎞️  scene 55/60 kuaan      10.3s
+   🎞️  scene 56/60 gate       18.0s
+   🎞️  scene 57/60 bazaar     13.1s
+   🎞️  scene 58/60 gate       12.1s
+   🎞️  scene 59/60 bazaar     12.5s
+   🎞️  scene 60/60 door        6.0s
+   ✅ video /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (10.9 min, 221.8 MB)
    🎧 preview: /home/runner/work/youtube_automation/youtube_automation/out/preview.mp4
-🔑 Credentials env var (YOUTUBE_TOKEN_JSON) se load hue
-♻️  Token refresh ho gaya
-✅ Login ho gaya! token.json save ho gaya. Ab kabhi login nahi karna padega.
-   GitHub Actions ke liye: token.json ka poora text
-   YOUTUBE_TOKEN_JSON secret mein daal do.
-📤 Uploading: अमन और बंद कुआँ
-   File: /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (228.4 MB)
-
-✅ Upload ho gaya! Video ID: omxhJZ7THFY
-   URL: https://www.youtube.com/watch?v=omxhJZ7THFY
-   📤 video_id=omxhJZ7THFY
+   ⏭️  upload skip (SKIP_UPLOAD=1)
 {
   "date": "2026-12-30",
   "kind": "long",
-  "title": "अमन और बंद कुआँ",
-  "video_id": "omxhJZ7THFY",
-  "duration": 667.3,
-  "seed": 106,
+  "title": "विक्रम ने उस रात जो देखा",
+  "video_id": "",
+  "duration": 654.48,
+  "seed": 108,
   "images": {
     "engine": "3d",
-    "clips": 36
+    "clips": 60
   },
   "voices": {
     "narrator": "hi-IN-MadhurNeural"
