@@ -301,7 +301,7 @@ export default async function (stage, q) {
       return m;
     });
     const tails = [];
-    const tailSpec = [[0.60, 0.55, 0.10], [0.52, 0.52, -0.30], [0.40, 0.50, -0.66]];
+    const tailSpec = [[0.64, 0.80, 0.02], [0.54, 0.78, -0.40], [0.38, 0.74, -0.80]];
     for (let i = 0; i < 3; i++) {
       const [r, h, y] = tailSpec[i];
       const c = new THREE.Mesh(new THREE.ConeGeometry(r, h, 14, 1, true), tailMats[i]);
@@ -337,6 +337,11 @@ export default async function (stage, q) {
     eR.position.set(0.050, 1.752, 0.132);
     root.add(eR);
 
+    const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.034, 10, 8),
+      new THREE.MeshBasicMaterial({ color: '#05060a', transparent: true, opacity: 0.85 }));
+    mouth.scale.set(1.0, 1.5, 0.35);
+    mouth.position.set(0, 1.678, 0.128);
+    root.add(mouth);
     // haath aage ki taraf
     const arm = (x) => {
       const g = new THREE.Group();
@@ -347,8 +352,10 @@ export default async function (stage, q) {
       root.add(g);
       return g;
     };
-    const armL = arm(-0.20);
-    const armR = arm(0.20);
+    const armL = arm(-0.185);
+    const armR = arm(0.185);
+    armL.rotation.z = 0.62;
+    armR.rotation.z = -0.62;
 
     // roshni bhoot ke andar nahi, saamne-neeche — warna jism jalkar safed ho jaata hai
     const glowLight = new THREE.PointLight('#8fa8dd', 0, 5, 2);
@@ -375,11 +382,11 @@ export default async function (stage, q) {
         tails[i].scale.set(w, 1 + 0.14 * wave(t, 3, 1.2 + i), w);
         tailMats[i].opacity = [0.22, 0.11, 0.05][i] * op;
       }
-      armL.rotation.x = -reach + 0.22 * wave(t, 2, 0.5);
-      armR.rotation.x = -reach + 0.22 * wave(t, 2, 2.1);
-      armL.rotation.z = 0.10 * wave(t, 1, 0.2);
-      armR.rotation.z = -0.10 * wave(t, 1, 1.4);
-      glowLight.intensity = 3.2 * op;
+      armL.rotation.x = -reach * 0.55 + 0.18 * wave(t, 2, 0.5);
+      armR.rotation.x = -reach * 0.55 + 0.18 * wave(t, 2, 2.1);
+      armL.rotation.z = 0.62 + 0.09 * wave(t, 1, 0.2);
+      armR.rotation.z = -0.62 - 0.09 * wave(t, 1, 1.4);
+      glowLight.intensity = 2.2 * op;
       // aankhon ki chamak dheemi-dheemi tez hoti hai
       const flick = 0.75 + 0.35 * Math.abs(wave(t, 4, 0.6));
       eyeMat.color.setRGB(eye * flick, eye * 0.92 * flick, eye * 0.78 * flick);
