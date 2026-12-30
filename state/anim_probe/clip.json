@@ -1,12 +1,12 @@
 {
   "shot": "haveli_gate",
   "frames": 192,
-  "render_seconds": 152.9,
-  "seconds_per_frame": 0.796,
-  "size": "640x360",
+  "render_seconds": 566.3,
+  "seconds_per_frame": 2.949,
+  "size": "1280x720",
   "fps": 24,
   "n": 1,
-  "mb": 5.29,
+  "mb": 18.76,
   "out": "/tmp/vid/clip.mp4",
   "errors": []
 }
