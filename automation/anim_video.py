@@ -33,12 +33,14 @@ LOOK_KW = {
 }
 
 
-def pick_look(text, used):
-    """Shabdon se sabse fit look; kitni baar use hua hai wo bhi dekho."""
-    best, best_score = None, -1
+def pick_look(text, used, last=None):
+    """Shabdon se sabse fit look. Lagataar wahi look dobara nahi aana chahiye."""
+    best, best_score = None, -1e9
     for look in LOOKS:
-        score = sum(text.count(k) for k in LOOK_KW[look])
-        score = score * 2 - used.get(look, 0)
+        score = sum(text.count(k) for k in LOOK_KW[look]) * 2
+        score -= used.get(look, 0)                  # kam istemaal wale ko badhava
+        if look == last:
+            score -= 6                              # turant repeat mat karo
         if score > best_score:
             best, best_score = look, score
     return best or "gate"
@@ -60,11 +62,12 @@ def plan_scenes(story, n_scenes):
     if cur:
         groups.append(cur)
 
-    used, scenes = {}, []
+    used, scenes, last = {}, [], None
     for g in groups:
         text = " ".join(g)
-        look = pick_look(text, used)
+        look = pick_look(text, used, last)
         used[look] = used.get(look, 0) + 1
+        last = look
         scenes.append({"look": look, "chars": len(text)})
     return scenes
 
@@ -108,15 +111,16 @@ def assemble(clips_dir, scenes, durations, audio_path, out_path, fps=24, size=(1
             return False
         seg = os.path.join(tmp, f"seg_{i:03d}.mp4")
         # clip ko loop karo, scene ki lambai tak; shuruaat alag offset se taaki repeat na lage
-        offset = round((i * 1.9) % 5.5, 2)
+        offset = round((i * 2.35) % 6.2, 2)
+        zoom = 1.0 + 0.05 * (i % 3)              # 1.00 / 1.05 / 1.10
         ok = run([ff, "-y", "-v", "error",
                   "-ss", str(offset), "-stream_loop", "-1", "-i", clip,
                   "-t", f"{dur:.3f}", "-r", str(fps),
-                  "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,"
-                         f"crop={W}:{H},setsar=1,fade=t=in:st=0:d=0.35"
-                         f",fade=t=out:st={max(0, dur - 0.35):.3f}:d=0.35",
-                  "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "26",
-                  "-maxrate", "4M", "-bufsize", "8M",
+                  "-vf", f"scale={int(W*zoom)}:{int(H*zoom)}:force_original_aspect_ratio=increase,"
+                         f"crop={W}:{H},setsar=1,fade=t=in:st=0:d=0.28"
+                         f",fade=t=out:st={max(0, dur - 0.28):.3f}:d=0.28",
+                  "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+                  "-maxrate", "9M", "-bufsize", "18M", "-profile:v", "high", "-tune", "film",
                   "-pix_fmt", "yuv420p", "-g", "48", seg])
         if not ok:
             return False
@@ -132,7 +136,8 @@ def assemble(clips_dir, scenes, durations, audio_path, out_path, fps=24, size=(1
     if not run([ff, "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst,
                 "-c", "copy", silent]):
         if not run([ff, "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst,
-                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", silent]):
+                    "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+                    "-maxrate", "9M", "-bufsize", "18M", silent]):
             return False
 
     ok = run([ff, "-y", "-v", "error", "-i", silent, "-i", audio_path,
@@ -161,7 +166,7 @@ def build(clips_dir, out_dir, seed=100, publish_now=False, dry_run=False):
     print(f"   ✅ audio {dur/60:.1f} min")
 
     # scene plan
-    target_scene = 42.0                      # ~42 s per scene
+    target_scene = 15.0                      # ~15 s per scene = kaafi cuts
     n_scenes = max(6, min(18, round(dur / target_scene)))
     scenes = plan_scenes(story, n_scenes)
     total_chars = sum(s["chars"] for s in scenes) or 1

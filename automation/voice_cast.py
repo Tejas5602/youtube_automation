@@ -238,11 +238,29 @@ def _loudnorm(path: str) -> str:
     """
     tmp = path.replace(".mp3", "_norm.mp3")
     try:
-        r = subprocess.run([FFMPEG, "-y", "-i", path,
-                            "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
+        # Two pass: pehle naapo, phir linear apply. Single pass "dynamic" mode
+        # volume ko har line par ghatata-badhatta hai — awaaz phir bhi kharab lagti hai.
+        import json as _json
+        af = "loudnorm=I=-16:TP=-1.5:LRA=11"
+        probe = subprocess.run([FFMPEG, "-hide_banner", "-i", path,
+                                "-af", af + ":print_format=json", "-f", "null", "-"],
+                               capture_output=True, text=True, timeout=1800)
+        m = None
+        try:
+            tail = (probe.stderr or "").strip()
+            m = _json.loads(tail[tail.rindex("{"):tail.rindex("}") + 1])
+        except Exception:
+            m = None
+        if m:
+            af = (f"loudnorm=I=-16:TP=-1.5:LRA=11:linear=true"
+                  f":measured_I={m['input_i']}:measured_TP={m['input_tp']}"
+                  f":measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}"
+                  f":offset={m.get('target_offset', 0)}")
+        r = subprocess.run([FFMPEG, "-y", "-v", "error", "-i", path,
+                            "-af", af,
                             "-c:a", "libmp3lame", "-b:a", "160k",
                             "-ar", "44100", tmp],
-                           capture_output=True, text=True, timeout=900)
+                           capture_output=True, text=True, timeout=1800)
         if os.path.exists(tmp) and os.path.getsize(tmp) > 5000:
             os.replace(tmp, path)
             print("   🔊 loudness normalized (-16 LUFS)")
