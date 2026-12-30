@@ -2,59 +2,47 @@
    ✅ unique kahani (seed 100, try 1)
   🎭 1 voice segments
   🎙️  TTS: 6640 chars, voice=hi-IN-MadhurNeural, rate=+0%, pitch=+0Hz
-  ⚠️  edge-tts fail (The service closed the connection before sending any audio (close code 1006, received: turn.start, response). This is usually a temporary problem with the voice on the service side, or rate limiting or blocking of your IP address; try again later, or use a different voice or network. See https://github.com/rany2/edge-tts/blob/master/TROUBLESHOOTING.md) — gTTS try kar raha hoon
-  ✅ Audio: 440s (7.3 min), 1466 words, engine=gTTS
+  ✅ Audio: 635s (10.6 min), 1466 words, engine=edge-tts
    🔊 loudness normalized (-16 LUFS)
-  ✅ Drama audio: 7.3 min | voices: narrator=hi-IN-MadhurNeural
-  ⏱️  Attempt 1: 7.3 min (target 10.3-40.0 min)
-  🎭 1 voice segments
-  🎙️  TTS: 6640 chars, voice=hi-IN-MadhurNeural, rate=+0%, pitch=+0Hz
-  ⚠️  edge-tts fail (The service closed the connection before sending any audio (close code 1006, received: turn.start, response). This is usually a temporary problem with the voice on the service side, or rate limiting or blocking of your IP address; try again later, or use a different voice or network. See https://github.com/rany2/edge-tts/blob/master/TROUBLESHOOTING.md) — gTTS try kar raha hoon
-  ✅ Audio: 440s (7.3 min), 1466 words, engine=gTTS
-   🔊 loudness normalized (-16 LUFS)
-  ✅ Drama audio: 7.3 min | voices: narrator=hi-IN-MadhurNeural
-  ⏱️  Attempt 2: 7.3 min (target 10.3-40.0 min)
-  📖 Kahani lambi ki: 1903 words
-  🎭 1 voice segments
-  🎙️  TTS: 8589 chars, voice=hi-IN-MadhurNeural, rate=+0%, pitch=+0Hz
-  ✅ Audio: 824s (13.7 min), 1903 words, engine=edge-tts
-   🔊 loudness normalized (-16 LUFS)
-  ✅ Drama audio: 13.7 min | voices: narrator=hi-IN-MadhurNeural
-  ⏱️  Attempt 3: 13.7 min (target 10.3-40.0 min)
-   ✅ audio 13.7 min
-   🎬 12 scenes, looks: path(60s), path(65s), gate(69s), room(75s), door(76s), room(64s), door(65s), courtyard(64s), path(61s), room(82s), path(78s), stairs(66s)
-   🎞️  scene 1/12 path       60.0s
-   🎞️  scene 2/12 path       65.0s
-   🎞️  scene 3/12 gate       69.2s
-   🎞️  scene 4/12 room       75.0s
-   🎞️  scene 5/12 door       76.0s
-   🎞️  scene 6/12 room       63.6s
-   🎞️  scene 7/12 door       65.1s
-   🎞️  scene 8/12 courtyard  64.1s
-   🎞️  scene 9/12 path       60.6s
-   🎞️  scene 10/12 room       82.0s
-   🎞️  scene 11/12 path       77.6s
-   🎞️  scene 12/12 stairs     65.6s
-   ✅ video /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (13.7 min, 1686.8 MB)
+  ✅ Drama audio: 10.6 min | voices: narrator=hi-IN-MadhurNeural
+  ⏱️  Attempt 1: 10.6 min (target 10.3-40.0 min)
+   ✅ audio 10.6 min
+   🎬 10 scenes, looks: path(60s), path(65s), gate(69s), room(75s), door(68s), door(67s), door(71s), room(65s), path(67s), courtyard(28s)
+   🎞️  scene 1/10 path       59.9s
+   🎞️  scene 2/10 path       64.8s
+   🎞️  scene 3/10 gate       69.0s
+   🎞️  scene 4/10 room       74.9s
+   🎞️  scene 5/10 door       67.8s
+   🎞️  scene 6/10 door       66.7s
+   🎞️  scene 7/10 door       71.1s
+   🎞️  scene 8/10 room       65.2s
+   🎞️  scene 9/10 path       67.4s
+   🎞️  scene 10/10 courtyard  28.0s
+   ✅ video /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (10.6 min, 86.2 MB)
+   🎧 preview: /home/runner/work/youtube_automation/youtube_automation/out/preview.mp4
 🔑 Credentials env var (YOUTUBE_TOKEN_JSON) se load hue
 ♻️  Token refresh ho gaya
 ✅ Login ho gaya! token.json save ho gaya. Ab kabhi login nahi karna padega.
    GitHub Actions ke liye: token.json ka poora text
    YOUTUBE_TOKEN_JSON secret mein daal do.
 📤 Uploading: खंडहर बंगला का आख़िरी दरवाज़ा
-   File: /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (1608.7 MB)
-Traceback (most recent call last):
-  File "/home/runner/work/youtube_automation/youtube_automation/automation/anim_video.py", line 235, in <module>
-    build(a.clips, a.out, a.seed, a.publish_now, a.dry_run)
-  File "/home/runner/work/youtube_automation/youtube_automation/automation/anim_video.py", line 198, in build
-    video_id = upload_video(video, title, desc, tags,
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/youtube_automation/youtube_automation/automation/youtube_uploader.py", line 211, in upload_video
-    status, response = request.next_chunk()
-                       ^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/googleapiclient/_helpers.py", line 130, in positional_wrapper
-    return wrapped(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/googleapiclient/http.py", line 1136, in next_chunk
-    raise ResumableUploadError(resp, content)
-googleapiclient.errors.ResumableUploadError: <HttpError 400 when requesting None returned "The user has exceeded the number of videos they may upload.". Details: "[{'message': 'The user has exceeded the number of videos they may upload.', 'domain': 'youtube.video', 'reason': 'uploadLimitExceeded'}]">
+   File: /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (82.3 MB)
+   ❌ upload fail: <HttpError 400 when requesting None returned "The user has exceeded the number of videos they may upload.". Details: "[{'message': 'The user has exceeded the number of videos they may upload.', 'domain': 'youtube.video', 'reason': 'uploadLimitExceeded'}]">
+   ⏳ YouTube ki daily upload limit — kal automatic retry hoga
+{
+  "date": "2026-12-30",
+  "kind": "long",
+  "title": "खंडहर बंगला का आख़िरी दरवाज़ा",
+  "video_id": "",
+  "duration": 634.97,
+  "seed": 100,
+  "images": {
+    "engine": "3d",
+    "clips": 10
+  },
+  "voices": {
+    "narrator": "hi-IN-MadhurNeural"
+  },
+  "tts_engine": "edge-tts",
+  "publish_now": true
+}
