@@ -69,7 +69,21 @@ def plan_scenes(story, n_scenes):
     for p in paras:
         for piece in _re.split(r"(?<=[।!?])\s+", p["text"]):
             piece = piece.strip()
-            if piece:
+            if not piece:
+                continue
+            # lamba vaakya do-teen shot mein tod do, warna ek hi shot 20 s chalta hai
+            if len(piece) > 95:
+                parts = _re.split(r"(?<=[,;])\s+", piece)
+                buf = ""
+                for part in parts:
+                    if buf and len(buf) + len(part) > 95:
+                        sentences.append(buf.strip())
+                        buf = part
+                    else:
+                        buf = (buf + " " + part).strip()
+                if buf:
+                    sentences.append(buf.strip())
+            else:
                 sentences.append(piece)
 
     total_chars = sum(len(x) for x in sentences) or 1
@@ -189,8 +203,8 @@ def build(clips_dir, out_dir, seed=100, publish_now=False, dry_run=False):
     print(f"   ✅ audio {dur/60:.1f} min")
 
     # scene plan
-    target_scene = 15.0                      # ~15 s per scene = kaafi cuts
-    n_scenes = max(6, min(44, round(dur / target_scene)))
+    target_scene = 8.0                       # ~8 s per shot — reference films jitne cuts
+    n_scenes = max(8, min(96, round(dur / target_scene)))
     scenes = plan_scenes(story, n_scenes)
     total_chars = sum(s["chars"] for s in scenes) or 1
     durations = [max(6.0, s["chars"] / total_chars * dur) for s in scenes]
@@ -200,8 +214,25 @@ def build(clips_dir, out_dir, seed=100, publish_now=False, dry_run=False):
     print(f"   🎬 {len(scenes)} scenes, looks: " +
           ", ".join(f"{s['look']}({d:.0f}s)" for s, d in zip(scenes, durations)))
 
+    # ---- music + sound effects narration ke neeche
+    audio_for_video = result["path"]
+    try:
+        import sound_design as SD
+        timeline, _t = [], 0.0
+        for sc, d in zip(scenes, durations):
+            timeline.append((_t, sc["look"]))
+            _t += d
+        mixed = os.path.join(out_dir, "mixed_audio.mp3")
+        if SD.design(result["path"], dur, mixed, timeline, seed):
+            audio_for_video = mixed
+            print("   🎵 music + sound effects mix ho gaye")
+        else:
+            print("   ⚠️  sound design skip — sirf narration")
+    except Exception as e:
+        print(f"   ⚠️  sound design fail: {str(e)[:140]}")
+
     video = os.path.join(out_dir, "animated_long.mp4")
-    if not assemble(clips_dir, scenes, durations, result["path"], video):
+    if not assemble(clips_dir, scenes, durations, audio_for_video, video):
         raise SystemExit("assembly fail")
 
     try:
