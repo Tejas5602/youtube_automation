@@ -1,93 +1,89 @@
 📖 kahani...
-   ♻️  seed 107 skip — exact same text (seed 107)
-   ✅ unique kahani (seed 108, try 2)
+   ✅ unique kahani (seed 109, try 1)
   🎭 1 voice segments
-  🎙️  TTS: 6859 chars, voice=hi-IN-MadhurNeural, rate=+0%, pitch=+0Hz
-  ✅ Audio: 654s (10.9 min), 1506 words, engine=edge-tts
+  🎙️  TTS: 6739 chars, voice=hi-IN-MadhurNeural, rate=+0%, pitch=+0Hz
+  ✅ Audio: 648s (10.8 min), 1513 words, engine=edge-tts
    🔊 loudness normalized (-16 LUFS)
-  ✅ Drama audio: 10.9 min | voices: narrator=hi-IN-MadhurNeural
-  ⏱️  Attempt 1: 10.9 min (target 10.3-40.0 min)
-   ✅ audio 10.9 min
-   🎬 60 scenes, looks: room(12s), gate(12s), courtyard(11s), path(10s), mandir(11s), room(14s), stairs(12s), bazaar(14s), door(13s), roof(9s), kabristan(13s), mandir(14s), pul(9s), mandir(11s), gate(12s), room(13s), gate(8s), kuaan(11s), bazaar(9s), kothri(13s), courtyard(8s), stairs(12s), path(9s), roof(11s), door(11s), gate(9s), room(10s), path(8s), mandir(13s), kuaan(12s), path(8s), kabristan(13s), kothri(9s), pul(8s), door(11s), courtyard(10s), stairs(11s), room(13s), roof(12s), kabristan(10s), door(10s), kuaan(8s), door(9s), path(9s), bazaar(10s), kothri(9s), pul(9s), courtyard(12s), stairs(11s), roof(12s), kabristan(9s), room(11s), mandir(11s), path(12s), kuaan(10s), gate(18s), bazaar(13s), gate(12s), bazaar(12s), door(6s)
-   🎵 bed: 70 cues, 10.9 min
+  ✅ Drama audio: 10.8 min | voices: narrator=hi-IN-MadhurNeural
+  ⏱️  Attempt 1: 10.8 min (target 10.3-40.0 min)
+   ✅ audio 10.8 min
+   🎬 57 scenes, looks: courtyard(13s), khet(12s), path(11s), bazaar(9s), room(14s), gate(12s), bazaar(13s), door(13s), stairs(9s), roof(13s), kuaan(13s), pul(13s), courtyard(11s), gate(11s), room(14s), mandir(9s), kabristan(8s), kothri(10s), room(14s), path(12s), kothri(10s), gate(12s), gaon(10s), kuaan(10s), door(13s), angana(8s), gaon(14s), stairs(11s), courtyard(9s), kuaan(9s), khet(13s), gaon(10s), roof(17s), door(14s), mandir(9s), courtyard(13s), pul(13s), khet(10s), kabristan(9s), room(10s), path(13s), kuaan(13s), khet(9s), angana(10s), stairs(12s), gaon(8s), gate(12s), path(11s), room(12s), courtyard(11s), gaon(16s), roof(14s), gate(10s), mandir(10s), kabristan(9s), bazaar(11s), kothri(8s)
+   🎵 bed: 70 cues, 10.8 min
    🎵 music + sound effects mix ho gaye
-   🎞️  scene 1/60 room       12.1s
-   🎞️  scene 2/60 gate       11.7s
-   🎞️  scene 3/60 courtyard  10.8s
-   🎞️  scene 4/60 path       10.0s
-   🎞️  scene 5/60 mandir     11.2s
-   🎞️  scene 6/60 room       13.9s
-   🎞️  scene 7/60 stairs     11.6s
-   🎞️  scene 8/60 bazaar     13.9s
-   🎞️  scene 9/60 door       13.0s
-   🎞️  scene 10/60 roof        8.9s
-   🎞️  scene 11/60 kabristan  13.0s
-   🎞️  scene 12/60 mandir     13.5s
-   🎞️  scene 13/60 pul         9.4s
-   🎞️  scene 14/60 mandir     11.4s
-   🎞️  scene 15/60 gate       11.8s
-   🎞️  scene 16/60 room       13.5s
-   🎞️  scene 17/60 gate        8.5s
-   🎞️  scene 18/60 kuaan      11.3s
-   🎞️  scene 19/60 bazaar      8.8s
-   🎞️  scene 20/60 kothri     12.7s
-   🎞️  scene 21/60 courtyard   7.9s
-   🎞️  scene 22/60 stairs     12.1s
-   🎞️  scene 23/60 path        9.4s
-   🎞️  scene 24/60 roof       11.4s
-   🎞️  scene 25/60 door       11.1s
-   🎞️  scene 26/60 gate        8.6s
-   🎞️  scene 27/60 room        9.7s
-   🎞️  scene 28/60 path        8.3s
-   🎞️  scene 29/60 mandir     12.7s
-   🎞️  scene 30/60 kuaan      12.3s
-   🎞️  scene 31/60 path        8.2s
-   🎞️  scene 32/60 kabristan  12.9s
-   🎞️  scene 33/60 kothri      9.4s
-   🎞️  scene 34/60 pul         7.9s
-   🎞️  scene 35/60 door       11.4s
-   🎞️  scene 36/60 courtyard  10.1s
-   🎞️  scene 37/60 stairs     10.9s
-   🎞️  scene 38/60 room       13.0s
-   🎞️  scene 39/60 roof       11.6s
-   🎞️  scene 40/60 kabristan  10.1s
-   🎞️  scene 41/60 door        9.5s
-   🎞️  scene 42/60 kuaan       8.5s
-   🎞️  scene 43/60 door        8.7s
-   🎞️  scene 44/60 path        8.8s
-   🎞️  scene 45/60 bazaar      9.6s
-   🎞️  scene 46/60 kothri      9.3s
-   🎞️  scene 47/60 pul         9.2s
-   🎞️  scene 48/60 courtyard  11.7s
-   🎞️  scene 49/60 stairs     11.2s
-   🎞️  scene 50/60 roof       12.0s
-   🎞️  scene 51/60 kabristan   9.4s
-   🎞️  scene 52/60 room       11.2s
-   🎞️  scene 53/60 mandir     11.3s
-   🎞️  scene 54/60 path       12.1s
-   🎞️  scene 55/60 kuaan      10.3s
-   🎞️  scene 56/60 gate       18.0s
-   🎞️  scene 57/60 bazaar     13.1s
-   🎞️  scene 58/60 gate       12.1s
-   🎞️  scene 59/60 bazaar     12.5s
-   🎞️  scene 60/60 door        6.0s
-   ✅ video /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (10.9 min, 221.8 MB)
+   🎞️  scene 1/57 courtyard  12.8s
+   🎞️  scene 2/57 khet       12.0s
+   🎞️  scene 3/57 path       11.5s
+   🎞️  scene 4/57 bazaar      9.0s
+   🎞️  scene 5/57 room       14.2s
+   🎞️  scene 6/57 gate       11.8s
+   🎞️  scene 7/57 bazaar     12.6s
+   🎞️  scene 8/57 door       12.7s
+   🎞️  scene 9/57 stairs      8.8s
+   🎞️  scene 10/57 roof       13.1s
+   🎞️  scene 11/57 kuaan      12.8s
+   🎞️  scene 12/57 pul        12.8s
+   🎞️  scene 13/57 courtyard  11.3s
+   🎞️  scene 14/57 gate       11.2s
+   🎞️  scene 15/57 room       13.6s
+   🎞️  scene 16/57 mandir      9.0s
+   🎞️  scene 17/57 kabristan   8.2s
+   🎞️  scene 18/57 kothri      9.7s
+   🎞️  scene 19/57 room       14.5s
+   🎞️  scene 20/57 path       12.5s
+   🎞️  scene 21/57 kothri      9.6s
+   🎞️  scene 22/57 gate       12.5s
+   🎞️  scene 23/57 gaon        9.6s
+   🎞️  scene 24/57 kuaan      10.4s
+   🎞️  scene 25/57 door       12.8s
+   🎞️  scene 26/57 angana      8.0s
+   🎞️  scene 27/57 gaon       13.6s
+   🎞️  scene 28/57 stairs     11.0s
+   🎞️  scene 29/57 courtyard   9.3s
+   🎞️  scene 30/57 kuaan       8.6s
+   🎞️  scene 31/57 khet       12.6s
+   🎞️  scene 32/57 gaon        9.6s
+   🎞️  scene 33/57 roof       17.2s
+   🎞️  scene 34/57 door       13.5s
+   🎞️  scene 35/57 mandir      9.2s
+   🎞️  scene 36/57 courtyard  13.4s
+   🎞️  scene 37/57 pul        12.9s
+   🎞️  scene 38/57 khet       10.0s
+   🎞️  scene 39/57 kabristan   9.2s
+   🎞️  scene 40/57 room        9.6s
+   🎞️  scene 41/57 path       12.8s
+   🎞️  scene 42/57 kuaan      13.2s
+   🎞️  scene 43/57 khet        8.9s
+   🎞️  scene 44/57 angana     10.4s
+   🎞️  scene 45/57 stairs     11.6s
+   🎞️  scene 46/57 gaon        8.3s
+   🎞️  scene 47/57 gate       12.3s
+   🎞️  scene 48/57 path       11.5s
+   🎞️  scene 49/57 room       12.5s
+   🎞️  scene 50/57 courtyard  11.3s
+   🎞️  scene 51/57 gaon       16.0s
+   🎞️  scene 52/57 roof       14.4s
+   🎞️  scene 53/57 gate       10.2s
+   🎞️  scene 54/57 mandir      9.6s
+   🎞️  scene 55/57 kabristan   9.4s
+   🎞️  scene 56/57 bazaar     11.2s
+   🎞️  scene 57/57 kothri      7.6s
+   ✅ video /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (10.8 min, 178.4 MB)
    🎧 preview: /home/runner/work/youtube_automation/youtube_automation/out/preview.mp4
    ⏭️  upload skip (SKIP_UPLOAD=1)
 {
   "date": "2026-12-30",
   "kind": "long",
-  "title": "विक्रम ने उस रात जो देखा",
+  "title": "बंद कुआँ का राज़",
   "video_id": "",
-  "duration": 654.48,
-  "seed": 108,
+  "duration": 647.71,
+  "seed": 109,
   "images": {
     "engine": "3d",
-    "clips": 60
+    "clips": 57
   },
   "voices": {
     "narrator": "hi-IN-MadhurNeural"
   },
   "tts_engine": "edge-tts",
-  "publish_now": true
+  "publish_now": false
 }
