@@ -2,28 +2,27 @@
   "shot": "haveli_gate",
   "size": "640x360",
   "n": 1,
-  "total_seconds": 106,
+  "total_seconds": 185,
   "per_still_seconds": [
-    0.6,
-    0.3,
-    0.3,
-    0.3
+    1.2,
+    0.7,
+    0.8
   ],
-  "avg_still_seconds": 0.4,
+  "avg_still_seconds": 0.9,
   "errors": [],
-  "video_seconds": 153,
+  "video_seconds": 323,
   "frames": 0,
   "seconds_per_frame": null,
   "video_errors": [],
   "clip": {
     "shot": "haveli_gate",
     "frames": 192,
-    "render_seconds": 150.8,
-    "seconds_per_frame": 0.786,
+    "render_seconds": 319.1,
+    "seconds_per_frame": 1.662,
     "size": "640x360",
     "fps": 24,
     "n": 1,
-    "mb": 4.93,
+    "mb": 5.48,
     "out": "/tmp/vid/clip.mp4",
     "errors": []
   }
