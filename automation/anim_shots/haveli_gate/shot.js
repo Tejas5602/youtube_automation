@@ -35,7 +35,7 @@ export default async function (stage) {
   }));
   // wet stone: the lamp has to leave a streak in it, that is what sells night
   const ground = stage.weather(new THREE.MeshStandardMaterial({
-    color: '#211d17', roughness: 0.46, metalness: 0.14,
+    color: '#211d17', roughness: 0.62, metalness: 0.06,
   }), { mix: 0.35 });
   const black = new THREE.MeshBasicMaterial({ color: '#04050a' });
 
@@ -111,17 +111,18 @@ export default async function (stage) {
   // ---------------------------------------------------------------- windows: recessed, with bars
   const win = (x, y, k) => {
     put(new THREE.Mesh(new THREE.BoxGeometry(1.75, 2.3, 0.30), black), x, y, -14.65);
+    // pane sits IN FRONT of the recess (front face is -14.50), else the black box hides it
     const pane = new THREE.Mesh(
       new THREE.PlaneGeometry(1.30, 1.85),
       new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0 * k, 0.60 * k, 0.24 * k) }),
     );
-    put(pane, x, y, -14.52);
+    put(pane, x, y, -14.455);
     // three bars and a sill: without them a lit window is just a yellow rectangle
     for (let j = -1; j <= 1; j++) {
-      put(new THREE.Mesh(new THREE.BoxGeometry(0.075, 1.9, 0.12), stoneDark), x + j * 0.44, y, -14.46);
+      put(new THREE.Mesh(new THREE.BoxGeometry(0.075, 1.9, 0.12), stoneDark), x + j * 0.44, y, -14.40);
     }
-    put(new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.10, 0.16), stoneDark), x, y + 0.98, -14.46);
-    put(new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.10, 0.16), stoneDark), x, y - 0.98, -14.46);
+    put(new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.10, 0.16), stoneDark), x, y + 0.98, -14.40);
+    put(new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.10, 0.16), stoneDark), x, y - 0.98, -14.40);
     put(new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.22, 0.42), stone), x, y - 1.16, -14.55);
   };
   win(-11.4, 7.9, 1.45);
@@ -139,8 +140,12 @@ export default async function (stage) {
   stage.scene.add(lamp);
   const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.75, 5), stoneDark);
   stage.scene.add(chain);
-  const lampLight = new THREE.PointLight('#ffab5e', 30, 30, 1.7);
+  const lampLight = new THREE.PointLight('#ffab5e', 78, 48, 1.35);
   stage.scene.add(lampLight);
+
+  const inner = new THREE.PointLight('#ff9a4a', 26, 14, 1.6);
+  inner.position.set(0.2, 2.4, -14.9);
+  stage.scene.add(inner);
 
   // ---------------------------------------------------------------- banyan on the left
   const bark = new THREE.MeshStandardMaterial({ color: '#16130f', roughness: 1 });
@@ -158,7 +163,7 @@ export default async function (stage) {
   moon.position.copy(stage.shared.uSun.value);
   stage.scene.add(moon);
 
-  const fill = new THREE.DirectionalLight('#2b3550', 0.5);        // weak blue from the camera side
+  const fill = new THREE.DirectionalLight('#2b3550', 0.25);        // weak blue from the camera side
   fill.position.set(1, 3, 12);
   stage.scene.add(fill);
 
@@ -178,16 +183,16 @@ export default async function (stage) {
       lamp.position.set(3.15 + sway * 0.85, 3.05 + 0.10 * wave(t, 2, 1.0), -13.2 + sway * 0.22);
       chain.position.set(3.15 + sway * 0.42, 3.55, -13.2);
       lampLight.position.copy(lamp.position);
-      lampLight.intensity = 26 * flicker + 10 * strike(t);
+      lampLight.intensity = 72 * flicker + 12 * strike(t);
       flash.intensity = 4.2 * strike(t);
     },
     camera: (t) => {
       const k = t / SECONDS;
       const ease = k * k * (3 - 2 * k);
       return {
-        eye: V(1.25 - 0.40 * ease, 1.70 + 0.06 * ease, 9.0 - 4.6 * ease),
-        look: V(0.10, 4.15, -15.4),
-        fov: 44,
+        eye: V(1.25 - 0.40 * ease, 1.72 + 0.10 * ease, 10.0 - 3.4 * ease),
+        look: V(0.10, 5.05, -15.4),
+        fov: 46,
         blur: 0.012,
         roll: 0.005 * wave(t, 1, 0.2),
       };
