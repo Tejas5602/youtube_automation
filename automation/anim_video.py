@@ -21,7 +21,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 LOOKS = ["gate", "courtyard", "room", "stairs", "roof", "path", "door",
-         "mandir", "kabristan", "kuaan", "bazaar", "kothri", "pul"]
+         "mandir", "kabristan", "kuaan", "bazaar", "kothri", "pul",
+         "gaon", "khet", "angana"]
 
 LOOK_KW = {
     "gate": ["दरवाज़ा", "दरवाजा", "द्वार", "गेट", "फाटक", "दरवाज़े"],
@@ -29,12 +30,15 @@ LOOK_KW = {
     "room": ["कमरा", "कमरे", "कोठी", "बिस्तर", "चारपाई", "पलंग", "दीवार", "अलमारी", "संदूक"],
     "stairs": ["सीढ़ी", "सीढ़ियाँ", "ऊपर", "मंज़िल", "छज्जा"],
     "roof": ["छत", "छतर", "ऊपर से", "आसमान"],
-    "path": ["रास्ता", "रास्ते", "जंगल", "पगडंडी", "गाँव", "गांव", "सड़क", "बाहर"],
+    "path": ["रास्ता", "रास्ते", "जंगल", "पगडंडी", "सड़क", "बाहर", "भागता"],
     "door": ["ताला", "कुंडी", "दस्तक", "हाथ", "चाबी", "दरवाज़े के"],
     "mandir": ["मंदिर", "मन्दिर", "देवी", "देवता", "मूर्ति", "घंटी", "आरती", "पूजा", "माता", "मंदिर में"],
     "kabristan": ["कब्र", "क़ब्र", "कब्रिस्तान", "मुर्दा", "लाश", "दफ़न", "दफन", "श्मशान", "मरघट", "मिट्टी"],
     "kuaan": ["कुआँ", "कुएँ", "कुआं", "कुएं", "बाल्टी", "रस्सी", "गहरा"],
     "bazaar": ["बाज़ार", "बाजार", "दुकान", "गली", "बत्ती", "दुकानें", "बाज़ार में"],
+    "gaon": ["गाँव", "गांव", "गाँव वाले", "चौपाल", "गली", "सुबह", "दोपहर", "धूप", "सूरज", "मेला"],
+    "khet": ["खेत", "खेतों", "फसल", "गेहूँ", "गेहूं", "किसान", "बैल", "हल", "मेड़"],
+    "angana": ["आँगन", "आंगन", "अंगना", "चारपाई", "चक्की", "बरामदा", "बरामदे"],
     "kothri": ["तहखाना", "कोठरी", "पीपे", "ज़ंजीर", "जंजीर", "खून", "सीलन", "कालकोठरी"],
     "pul": ["पुल", "नदी", "नदिया", "पानी", "धारा", "बाढ़", "बरसात", "किनारे"],
 }
@@ -149,13 +153,21 @@ def assemble(clips_dir, scenes, durations, audio_path, out_path, fps=24, size=(1
         seg = os.path.join(tmp, f"seg_{i:03d}.mp4")
         # clip ko loop karo, scene ki lambai tak; shuruaat alag offset se taaki repeat na lage
         offset = round((i * 2.35) % 6.2, 2)
-        zoom = 1.0 + 0.05 * (i % 3)              # 1.00 / 1.05 / 1.10
+        # Coverage: har teesra shot close, beech wala medium. Reference film bhi
+        # ek hi drishya ko teen size mein kaatti hai. Crop asli resolution par hota
+        # hai (clips 1440p), isliye close-up bhi sharp rehta hai.
+        zoom = (1.0, 1.45, 1.25)[i % 3]
+        if zoom <= 1.001:
+            vf = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1"
+        else:
+            vf = (f"crop=iw/{zoom}:ih/{zoom}:(iw-iw/{zoom})/2:(ih-ih/{zoom})*0.30,"
+                  f"scale={W}:{H}:flags=lanczos,setsar=1")
+        vf += (f",fade=t=in:st=0:d=0.28"
+               f",fade=t=out:st={max(0, dur - 0.28):.3f}:d=0.28")
         ok = run([ff, "-y", "-v", "error",
                   "-ss", str(offset), "-stream_loop", "-1", "-i", clip,
                   "-t", f"{dur:.3f}", "-r", str(fps),
-                  "-vf", f"scale={int(W*zoom)}:{int(H*zoom)}:force_original_aspect_ratio=increase,"
-                         f"crop={W}:{H},setsar=1,fade=t=in:st=0:d=0.28"
-                         f",fade=t=out:st={max(0, dur - 0.28):.3f}:d=0.28",
+                  "-vf", vf,
                   "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
                   "-maxrate", "9M", "-bufsize", "18M", "-profile:v", "high", "-tune", "film",
                   "-pix_fmt", "yuv420p", "-g", "48", seg])
@@ -249,7 +261,7 @@ def build(clips_dir, out_dir, seed=100, publish_now=False, dry_run=False):
         ff = ffmpeg_exe()
         run([ff, "-y", "-v", "error", "-ss", "6", "-i", video, "-t", "80",
              "-c:v", "libx264", "-preset", "veryfast", "-crf", "27",
-             "-vf", "scale=960:540", "-c:a", "aac", "-b:a", "96k", preview])
+             "-vf", "scale=1280:720", "-c:a", "aac", "-b:a", "112k", preview])
         print(f"   🎧 preview: {preview}")
     except Exception as e:
         print("preview skip:", e)
