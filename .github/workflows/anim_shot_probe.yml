@@ -132,7 +132,7 @@ jobs:
           retention-days: 2
 
       - name: 💾 Commit stills
-        if: steps.s.outputs.run == 'yes' && inputs.mode == 'stills' && github.event_name != 'schedule'
+        if: always() && steps.s.outputs.run == 'yes' && inputs.mode == 'stills' && github.event_name != 'schedule'
         run: |
           git config user.name "Kahani Bot"
           git config user.email "bot@users.noreply.github.com"
