@@ -1,0 +1,121 @@
+name: 🎬 3D Animation Probe
+
+# Skill repo ko build ke waqt clone karta hai (uski files repo mein commit NAHI hoti —
+# licence kehta hai redistribute mat karo), example shot render karta hai,
+# aur naapta hai: ek picture kitni der leti hai.
+
+on:
+  workflow_dispatch:
+    inputs:
+      size:
+        description: "Resolution"
+        default: "640x360"
+      n:
+        description: "Sub-pictures (4 = quick, 16 = final quality)"
+        default: "4"
+      seconds_budget:
+        description: "Kitne second tak render karein (time budget)"
+        default: "420"
+      example:
+        description: "Kaun sa example"
+        default: "lighthouse"
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: ⬇️ Skill clone (runtime only, not committed)
+        run: |
+          git clone --depth 1 https://github.com/codesiddhant/3d-animator-lite _skill
+          cd _skill/skills/3d-animator-lite
+          npm install --no-audit --no-fund 2>&1 | tail -3
+
+      - name: 🌐 Chrome
+        run: |
+          if [ -x /usr/bin/google-chrome ]; then echo "chrome = /usr/bin/google-chrome"; else
+            cd _skill/skills/3d-animator-lite
+            npx @puppeteer/browsers install chrome@stable --path . 2>&1 | tail -3
+          fi
+          ffmpeg -version | head -1
+
+      - name: 🖼️ Stills (speed check)
+        run: |
+          cd _skill/skills/3d-animator-lite
+          S=$(date +%s)
+          node render.mjs --stills=0,2,4,6 --n=${{ inputs.n }} --size=${{ inputs.size }} \
+            examples/${{ inputs.example }} --out=/tmp/stills --keep || true
+          E=$(date +%s)
+          echo "STILLS_SECONDS=$((E-S))" >> $GITHUB_ENV
+          ls -l /tmp/stills | head
+
+      - name: 🎞️ Short video (rate check)
+        run: |
+          cd _skill/skills/3d-animator-lite
+          S=$(date +%s)
+          node render.mjs --video --n=${{ inputs.n }} --size=${{ inputs.size }} \
+            --for=${{ inputs.seconds_budget }} \
+            examples/${{ inputs.example }} --out=/tmp/vid --keep || true
+          E=$(date +%s)
+          echo "VIDEO_SECONDS=$((E-S))" >> $GITHUB_ENV
+          ls /tmp/vid/frames 2>/dev/null | wc -l | xargs echo "frames drawn:"
+
+      - name: 📊 Report
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          def count(d):
+              try: return len([f for f in os.listdir(d) if f.endswith(".png")])
+              except Exception: return 0
+          frames = count("/tmp/vid/frames")
+          stills = count("/tmp/stills")
+          vs = int(os.environ.get("VIDEO_SECONDS", "0") or 0)
+          ss = int(os.environ.get("STILLS_SECONDS", "0") or 0)
+          data = {
+            "size": "${{ inputs.size }}", "n": int("${{ inputs.n }}"),
+            "example": "${{ inputs.example }}",
+            "stills_seconds": ss, "stills_count": stills,
+            "video_seconds": vs, "frames": frames,
+            "seconds_per_frame": round(vs / frames, 2) if frames else None,
+            "sub_pictures_per_frame": int("${{ inputs.n }}"),
+            "seconds_per_subpicture": round(vs / (frames * int("${{ inputs.n }}")), 3) if frames else None,
+            "est_8s_clip_min": round((vs / frames) * 8 * 30 / 60, 1) if frames else None,
+          }
+          os.makedirs("state/anim_probe", exist_ok=True)
+          json.dump(data, open("state/anim_probe/probe.json", "w"), indent=2)
+          print(json.dumps(data, indent=2))
+          for src, dst in [("/tmp/stills/sheet.jpg", "state/anim_probe/sheet.jpg"),
+                           ("/tmp/vid/test.mp4", "state/anim_probe/test.mp4")]:
+              if os.path.exists(src):
+                  import shutil; shutil.copy(src, dst)
+          PY
+
+      - name: 💾 Commit
+        if: always()
+        run: |
+          git config user.name "Kahani Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -f state/anim_probe/ 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "🎬 3d animation probe"
+          for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && break || sleep 8; done
+
+      - name: 📊 Summary
+        if: always()
+        run: |
+          {
+            echo "## 🎬 3D probe"
+            echo '```json'
+            cat state/anim_probe/probe.json 2>/dev/null
+            echo '```'
+          } >> $GITHUB_STEP_SUMMARY
