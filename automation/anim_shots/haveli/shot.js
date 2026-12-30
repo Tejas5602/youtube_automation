@@ -18,7 +18,7 @@ export default async function (stage, q) {
   const frameIn = q && q.get('frame');
   const frameSel = (frameIn !== null && frameIn !== '') ? Number(frameIn) : v % 3;
   stage.sky(day ? {
-    sun: V(-0.55, 0.52, -0.38),
+    sun: V(0.52, 0.54, 0.46),
     zenith: [0.075, 0.20, 0.52],
     horizon: [0.66, 0.60, 0.50],
     glow: [1.10, 0.82, 0.52],
@@ -858,7 +858,11 @@ export default async function (stage, q) {
 
   // ---------------------------------------------------------------- din ki roshni
   // Sooraj ki seedhi roshni + asli parchhai. Bina parchhai din ka scene flat lagta hai.
-  const sunLight = (dir = [-0.55, 0.70, -0.34], color = '#fff1d6', intensity = 3.0) => {
+  const sunLight = (dir = [0.55, 0.70, 0.40], color = '#fff1d6', intensity = 3.0) => {
+    // aasman se thandi aur zameen se garam roshni — warna parchhai mein chehra kaala
+    // ho jaata hai
+    const fill = new THREE.HemisphereLight('#c2d8ff', '#d3a878', 0.75);
+    stage.scene.add(fill);
     const d = new THREE.DirectionalLight(color, intensity);
     d.position.set(dir[0] * 44, dir[1] * 44, dir[2] * 44);
     stage.scene.add(d);
@@ -1499,9 +1503,9 @@ export default async function (stage, q) {
 
     // dhoop mein udti dhool
     const dust = motes(90, 18, 6, 6, -16, '#f0d8ae', 2);
-    const sun = sunLight([-0.62, 0.66, -0.40], '#ffeecb', 1.95);
+    const sun = sunLight([0.62, 0.66, 0.42], '#ffeecb', 1.95);
     let sh = false;
-    look_set = { exposure: 0.74, contrast: 1.20, grain: 0.008, corner: 0.18, bloom: [0.22, 0.68, 0.96] };
+    look_set = { exposure: 0.76, contrast: 1.12, grain: 0.008, corner: 0.18, bloom: [0.22, 0.68, 0.96] };
 
     at = (t) => {
       if (!sh) { sh = true; shadowsOn(); }
@@ -1587,9 +1591,9 @@ export default async function (stage, q) {
     crow(-3.9, 1.98, -8.2, 2.1);
 
     const dust = motes(80, 20, 7, 6, -22, '#f3dcaa', 2);
-    const sun = sunLight([-0.68, 0.58, -0.44], '#fff0c9', 2.05);
+    const sun = sunLight([0.68, 0.58, 0.44], '#fff0c9', 2.05);
     let sh = false;
-    look_set = { exposure: 0.76, contrast: 1.18, grain: 0.007, corner: 0.17, bloom: [0.24, 0.70, 0.95] };
+    look_set = { exposure: 0.78, contrast: 1.11, grain: 0.007, corner: 0.17, bloom: [0.24, 0.70, 0.95] };
 
     at = (t) => {
       if (!sh) { sh = true; shadowsOn(); }
@@ -1659,9 +1663,9 @@ export default async function (stage, q) {
     box(0.85, 0.42, 0.85, woodM, -5.2, 0.21, -4.6);
 
     const dust = motes(70, 16, 5.5, 6, -12, '#f3e0bc', 2);
-    const sun = sunLight([-0.72, 0.62, -0.30], '#fff2d2', 1.90);
+    const sun = sunLight([0.72, 0.62, 0.30], '#fff2d2', 1.90);
     let sh = false;
-    look_set = { exposure: 0.76, contrast: 1.19, grain: 0.008, corner: 0.20, bloom: [0.22, 0.68, 0.95] };
+    look_set = { exposure: 0.78, contrast: 1.12, grain: 0.008, corner: 0.20, bloom: [0.22, 0.68, 0.95] };
 
     at = (t) => {
       if (!sh) { sh = true; shadowsOn(); }
