@@ -115,7 +115,8 @@ def assemble(clips_dir, scenes, durations, audio_path, out_path, fps=24, size=(1
                   "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,"
                          f"crop={W}:{H},setsar=1,fade=t=in:st=0:d=0.35"
                          f",fade=t=out:st={max(0, dur - 0.35):.3f}:d=0.35",
-                  "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                  "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "26",
+                  "-maxrate", "4M", "-bufsize", "8M",
                   "-pix_fmt", "yuv420p", "-g", "48", seg])
         if not ok:
             return False
@@ -183,6 +184,17 @@ def build(clips_dir, out_dir, seed=100, publish_now=False, dry_run=False):
     mb = os.path.getsize(video) / 1e6
     print(f"   ✅ video {video} ({vdur/60:.1f} min, {mb:.1f} MB)")
 
+    # 45 sec preview — poora file bhaari hota hai, isliye alag
+    preview = os.path.join(out_dir, "preview.mp4")
+    try:
+        ff = ffmpeg_exe()
+        run([ff, "-y", "-v", "error", "-ss", "8", "-i", video, "-t", "45",
+             "-c:v", "libx264", "-preset", "veryfast", "-crf", "27",
+             "-vf", "scale=960:540", "-an", preview])
+        print(f"   🎧 preview: {preview}")
+    except Exception as e:
+        print("preview skip:", e)
+
     title = AP.build_title(story, kind)
     spans = []
     t = 0.0
@@ -195,10 +207,19 @@ def build(clips_dir, out_dir, seed=100, publish_now=False, dry_run=False):
     video_id = ""
     if not dry_run:
         from youtube_uploader import upload_video
-        video_id = upload_video(video, title, desc, tags,
-                                privacy="public" if publish_now else "private",
-                                schedule="", made_for_kids=False)
-        print(f"   📤 video_id={video_id}")
+        try:
+            video_id = upload_video(video, title, desc, tags,
+                                    privacy="public" if publish_now else "private",
+                                    schedule="", made_for_kids=False)
+            print(f"   📤 video_id={video_id}")
+        except Exception as e:
+            msg = str(e)[:300]
+            print(f"   ❌ upload fail: {msg}")
+            if "uploadLimitExceeded" in msg:
+                print("   ⏳ YouTube ki daily upload limit — kal automatic retry hoga")
+            with open(os.path.join(ROOT, "state", "upload_error.txt"), "w",
+                      encoding="utf-8") as f:
+                f.write(msg)
 
     from datetime import date as _date
     entry = {
