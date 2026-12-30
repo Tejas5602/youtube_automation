@@ -1479,7 +1479,7 @@ export default async function (stage, q) {
     const dust = motes(90, 18, 6, 6, -16, '#f0d8ae', 2);
     const sun = sunLight([-0.62, 0.66, -0.40], '#ffeecb', 3.1);
     let sh = false;
-    look_set = { exposure: 1.0, contrast: 1.10, grain: 0.008, corner: 0.18, bloom: 0.32 };
+    look_set = { exposure: 1.0, contrast: 1.10, grain: 0.008, corner: 0.18, bloom: [0.30, 0.70, 0.92] };
 
     at = (t) => {
       if (!sh) { sh = true; shadowsOn(); }
@@ -1556,7 +1556,7 @@ export default async function (stage, q) {
     const dust = motes(80, 20, 7, 6, -22, '#f3dcaa', 2);
     const sun = sunLight([-0.68, 0.58, -0.44], '#fff0c9', 3.2);
     let sh = false;
-    look_set = { exposure: 1.02, contrast: 1.08, grain: 0.007, corner: 0.17, bloom: 0.34 };
+    look_set = { exposure: 1.02, contrast: 1.08, grain: 0.007, corner: 0.17, bloom: [0.34, 0.72, 0.90] };
 
     at = (t) => {
       if (!sh) { sh = true; shadowsOn(); }
@@ -1625,7 +1625,7 @@ export default async function (stage, q) {
     const dust = motes(70, 16, 5.5, 6, -12, '#f3e0bc', 2);
     const sun = sunLight([-0.72, 0.62, -0.30], '#fff2d2', 3.0);
     let sh = false;
-    look_set = { exposure: 1.02, contrast: 1.12, grain: 0.008, corner: 0.20, bloom: 0.30 };
+    look_set = { exposure: 1.02, contrast: 1.12, grain: 0.008, corner: 0.20, bloom: [0.28, 0.68, 0.94] };
 
     at = (t) => {
       if (!sh) { sh = true; shadowsOn(); }
