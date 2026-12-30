@@ -31,6 +31,9 @@ on:
       looks:
         description: "Space separated; khali chhodo = saare 8"
         default: ""
+      clips_run_id:
+        description: "Purane run ke clips use karo (khali = isi run ke)"
+        default: ""
 
 permissions:
   contents: write
@@ -145,12 +148,25 @@ jobs:
           python -m pip install --upgrade pip -q
           pip install -q -r requirements.txt imageio-ffmpeg
 
-      - name: ⬇️ Clips
+      - name: ⬇️ Clips (is run ke)
+        if: inputs.clips_run_id == ''
         uses: actions/download-artifact@v4
         with:
           pattern: clip-*
           path: out/clips
           merge-multiple: true
+
+      - name: ⬇️ Clips (purane run se)
+        if: inputs.clips_run_id != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p out/clips
+          for A in $(gh api "repos/${{ github.repository }}/actions/runs/${{ inputs.clips_run_id }}/artifacts" --jq '.artifacts[].id'); do
+            gh api "repos/${{ github.repository }}/actions/artifacts/$A/zip" > /tmp/a.zip
+            unzip -o -q /tmp/a.zip -d out/clips || true
+          done
+          find out/clips -type f | head -20
 
       - name: 🎬 Build + upload
         env:
@@ -166,7 +182,8 @@ jobs:
           ls -l out/clips | head -20
           ARGS=""
           if [ "$PUB" = "true" ]; then ARGS="--publish-now"; fi
-          python -u automation/anim_video.py --build --clips out/clips --out out --seed $SEED $ARGS 2>&1 | tee /tmp/build.log
+          python -u automation/anim_video.py --build \
+            --clips "$PWD/out/clips" --out "$PWD/out" --seed $SEED $ARGS 2>&1 | tee /tmp/build.log
 
       - name: 💾 State
         if: always()

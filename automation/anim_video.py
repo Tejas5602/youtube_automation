@@ -84,6 +84,16 @@ def run(cmd, timeout=3600):
     return r.returncode == 0
 
 
+def find_clip(clips_dir, look):
+    direct = os.path.join(clips_dir, f"{look}.mp4")
+    if os.path.exists(direct):
+        return direct
+    for root, _, files in os.walk(clips_dir):
+        if f"{look}.mp4" in files:
+            return os.path.join(root, f"{look}.mp4")
+    return ""
+
+
 def assemble(clips_dir, scenes, durations, audio_path, out_path, fps=24, size=(1280, 720)):
     """Har scene ka segment banao, phir jodo, phir audio mux."""
     ff = ffmpeg_exe()
@@ -92,8 +102,8 @@ def assemble(clips_dir, scenes, durations, audio_path, out_path, fps=24, size=(1
     segs = []
 
     for i, (sc, dur) in enumerate(zip(scenes, durations)):
-        clip = os.path.join(clips_dir, f"{sc['look']}.mp4")
-        if not os.path.exists(clip):
+        clip = find_clip(clips_dir, sc["look"])
+        if not clip or not os.path.exists(clip):
             print(f"   ❌ clip missing: {clip}")
             return False
         seg = os.path.join(tmp, f"seg_{i:03d}.mp4")
@@ -136,6 +146,8 @@ def build(clips_dir, out_dir, seed=100, publish_now=False, dry_run=False):
     from voice_cast import cast_story
     from dedupe import unique_story, remember as remember_story
 
+    out_dir = os.path.abspath(out_dir)
+    clips_dir = os.path.abspath(clips_dir)
     os.makedirs(out_dir, exist_ok=True)
     state = AP.load_state()
     kind = "long"
