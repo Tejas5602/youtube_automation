@@ -15,16 +15,16 @@ export default async function (stage, q) {
   const indoor = look === 'room' || look === 'stairs' || look === 'door' || look === 'kothri';
   const day = look === 'gaon' || look === 'khet' || look === 'angana';
   stage.sky(day ? {
-    sun: V(-0.55, 0.60, -0.38),
-    zenith: [0.10, 0.24, 0.58],
-    horizon: [0.86, 0.78, 0.62],
-    glow: [2.5, 1.90, 1.18],
-    disc: 5.5,
-    lit: [3.1, 2.85, 2.35],
-    shade: [0.30, 0.38, 0.52],
-    ground: [0.17, 0.14, 0.10],
-    cover: 0.46,
-    thick: 0.62,
+    sun: V(-0.55, 0.52, -0.38),
+    zenith: [0.075, 0.20, 0.52],
+    horizon: [0.66, 0.60, 0.50],
+    glow: [1.10, 0.82, 0.52],
+    disc: 3.0,
+    lit: [1.75, 1.62, 1.38],
+    shade: [0.26, 0.34, 0.46],
+    ground: [0.13, 0.11, 0.085],
+    cover: 0.42,
+    thick: 0.85,
     stars: 0,
     seed: 0.37 + 0.11 * v,
   } : {
@@ -42,7 +42,7 @@ export default async function (stage, q) {
     seed: 0.37 + 0.11 * v,
   });
 
-  stage.setAir({ haze: day ? [0.060, 6.5, 0.62] : indoor ? [0.014, 4.5, 0.55] : [0.026, 5.5, 0.86] });
+  stage.setAir({ haze: day ? [0.011, 6.0, 0.52] : indoor ? [0.014, 4.5, 0.55] : [0.026, 5.5, 0.86] });
 
   // ---------------------------------------------------------------- materials
   const stone = stage.weather(new THREE.MeshStandardMaterial({ color: '#3b352c', roughness: 0.98, metalness: 0 }), { mix: 0.45 });
@@ -1477,14 +1477,14 @@ export default async function (stage, q) {
 
     // dhoop mein udti dhool
     const dust = motes(90, 18, 6, 6, -16, '#f0d8ae', 2);
-    const sun = sunLight([-0.62, 0.66, -0.40], '#ffeecb', 3.1);
+    const sun = sunLight([-0.62, 0.66, -0.40], '#ffeecb', 1.95);
     let sh = false;
-    look_set = { exposure: 1.0, contrast: 1.10, grain: 0.008, corner: 0.18, bloom: [0.30, 0.70, 0.92] };
+    look_set = { exposure: 0.74, contrast: 1.20, grain: 0.008, corner: 0.18, bloom: [0.22, 0.68, 0.96] };
 
     at = (t) => {
       if (!sh) { sh = true; shadowsOn(); }
       driftMotes(dust, t, 6);
-      sun.intensity = 3.1 + 0.05 * wave(t, 3);
+      sun.intensity = 1.95 + 0.04 * wave(t, 3);
     };
 
     const f = v % 3;
@@ -1554,9 +1554,9 @@ export default async function (stage, q) {
     crow(-3.9, 1.98, -8.2, 2.1);
 
     const dust = motes(80, 20, 7, 6, -22, '#f3dcaa', 2);
-    const sun = sunLight([-0.68, 0.58, -0.44], '#fff0c9', 3.2);
+    const sun = sunLight([-0.68, 0.58, -0.44], '#fff0c9', 2.05);
     let sh = false;
-    look_set = { exposure: 1.02, contrast: 1.08, grain: 0.007, corner: 0.17, bloom: [0.34, 0.72, 0.90] };
+    look_set = { exposure: 0.76, contrast: 1.18, grain: 0.007, corner: 0.17, bloom: [0.24, 0.70, 0.95] };
 
     at = (t) => {
       if (!sh) { sh = true; shadowsOn(); }
@@ -1623,15 +1623,15 @@ export default async function (stage, q) {
     box(0.85, 0.42, 0.85, woodM, -5.2, 0.21, -4.6);
 
     const dust = motes(70, 16, 5.5, 6, -12, '#f3e0bc', 2);
-    const sun = sunLight([-0.72, 0.62, -0.30], '#fff2d2', 3.0);
+    const sun = sunLight([-0.72, 0.62, -0.30], '#fff2d2', 1.90);
     let sh = false;
-    look_set = { exposure: 1.02, contrast: 1.12, grain: 0.008, corner: 0.20, bloom: [0.28, 0.68, 0.94] };
+    look_set = { exposure: 0.76, contrast: 1.19, grain: 0.008, corner: 0.20, bloom: [0.22, 0.68, 0.95] };
 
     at = (t) => {
       if (!sh) { sh = true; shadowsOn(); }
       driftMotes(dust, t, 5.5);
       chakkiTop.rotation.y = 1.1 * wave(t, 2, 0);
-      sun.intensity = 3.0 + 0.04 * wave(t, 2, 1.2);
+      sun.intensity = 1.90 + 0.04 * wave(t, 2, 1.2);
     };
 
     const f = v % 3;
