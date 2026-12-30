@@ -1,0 +1,95 @@
+name: 🎬 Shot Probe (our shot)
+
+# Hamara apna shot (automation/anim_shots/<name>) render karke stills + timing deta hai.
+# Skill ka engine build ke waqt clone hota hai, commit nahi (licence).
+
+on:
+  workflow_dispatch:
+    inputs:
+      shot:
+        description: "Shot folder (automation/anim_shots/...) "
+        default: "haveli_gate"
+      size:
+        description: "Resolution"
+        default: "640x360"
+      n:
+        description: "Sub-pictures per frame (1 = fastest)"
+        default: "1"
+      times:
+        description: "Seconds for stills"
+        default: "0,2,4,6"
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: ⬇️ Engine clone (runtime only)
+        run: |
+          git clone --depth 1 https://github.com/codesiddhant/3d-animator-lite _skill
+          cd _skill/skills/3d-animator-lite
+          npm install --no-audit --no-fund 2>&1 | tail -3
+
+      - name: 🌐 Chrome
+        run: |
+          if [ -x /usr/bin/google-chrome ]; then echo "chrome = /usr/bin/google-chrome"; else
+            cd _skill/skills/3d-animator-lite
+            npx @puppeteer/browsers install chrome@stable --path . 2>&1 | tail -3
+          fi
+
+      - name: 🖼️ Render stills
+        run: |
+          cd _skill/skills/3d-animator-lite
+          mkdir -p /tmp/shot
+          S=$(date +%s)
+          node render.mjs --stills=${{ inputs.times }} --n=${{ inputs.n }} \
+            --size=${{ inputs.size }} \
+            "$GITHUB_WORKSPACE/automation/anim_shots/${{ inputs.shot }}" \
+            --out=/tmp/shot --keep 2>&1 | tee /tmp/render.log || true
+          E=$(date +%s)
+          echo "SECONDS=$((E-S))" >> $GITHUB_ENV
+          tail -25 /tmp/render.log
+
+      - name: 📊 Report
+        run: |
+          python3 - <<'PY'
+          import json, os, shutil, re
+          log = open("/tmp/render.log", encoding="utf-8", errors="ignore").read() if os.path.exists("/tmp/render.log") else ""
+          per = [float(m) for m in re.findall(r"still_\d+\.\d+\.png\s+([\d.]+) s", log)]
+          data = {
+            "shot": "${{ inputs.shot }}", "size": "${{ inputs.size }}",
+            "n": int("${{ inputs.n }}"),
+            "total_seconds": int(os.environ.get("SECONDS", "0") or 0),
+            "per_still_seconds": per,
+            "avg_still_seconds": round(sum(per) / len(per), 1) if per else None,
+            "errors": [l for l in log.splitlines() if "Error" in l or "does not run" in l][:6],
+          }
+          os.makedirs("state/anim_probe", exist_ok=True)
+          json.dump(data, open("state/anim_probe/shot.json", "w"), indent=2)
+          print(json.dumps(data, indent=2))
+          src = "/tmp/shot/sheet.jpg"
+          if os.path.exists(src):
+              shutil.copy(src, f"state/anim_probe/sheet_{data['shot']}.jpg")
+          if not per:
+              open("state/anim_probe/render_fail.txt","w").write(log[-4000:])
+          PY
+
+      - name: 💾 Commit
+        if: always()
+        run: |
+          git config user.name "Kahani Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -f state/anim_probe/ 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "🎬 shot probe: ${{ inputs.shot }}"
+          for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && break || sleep 8; done
