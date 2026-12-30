@@ -70,6 +70,23 @@
       },
       "tts_engine": "edge-tts",
       "publish_now": true
+    },
+    {
+      "date": "2026-12-30",
+      "kind": "long",
+      "title": "अमन और बंद कुआँ",
+      "video_id": "omxhJZ7THFY",
+      "duration": 667.3,
+      "seed": 106,
+      "images": {
+        "engine": "3d",
+        "clips": 36
+      },
+      "voices": {
+        "narrator": "hi-IN-MadhurNeural"
+      },
+      "tts_engine": "edge-tts",
+      "publish_now": true
     }
   ],
   "fingerprints": [
@@ -107,6 +124,13 @@
       "hash": "cfe33b470ec8371700e56da3",
       "simhash": 7893383724109224525,
       "title": "पुरानी हवेली की ग्यारहवीं रात"
+    },
+    {
+      "seed": 106,
+      "kind": "long",
+      "hash": "c74250d12fd287be0ca66e26",
+      "simhash": 8656672942430748205,
+      "title": "अमन और बंद कुआँ"
     }
   ]
 }
