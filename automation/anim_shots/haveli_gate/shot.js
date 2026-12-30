@@ -25,7 +25,7 @@ export default async function (stage) {
   });
 
   // Air only between near and far: dense at the courtyard, gone by the treeline.
-  stage.setAir({ haze: [0.017, 15, 0.82] });
+  stage.setAir({ haze: [0.026, 5.5, 0.86] });
 
   const stone = stage.weather(new THREE.MeshStandardMaterial({
     color: '#3b352c', roughness: 0.98, metalness: 0,
@@ -33,9 +33,10 @@ export default async function (stage) {
   const stoneDark = stage.weather(new THREE.MeshStandardMaterial({
     color: '#241f19', roughness: 1, metalness: 0,
   }));
+  // wet stone: the lamp has to leave a streak in it, that is what sells night
   const ground = stage.weather(new THREE.MeshStandardMaterial({
-    color: '#2a251d', roughness: 1, metalness: 0,
-  }));
+    color: '#211d17', roughness: 0.46, metalness: 0.14,
+  }), { mix: 0.35 });
   const black = new THREE.MeshBasicMaterial({ color: '#04050a' });
 
   const put = (mesh, x, y, z, ry = 0) => {
@@ -57,11 +58,11 @@ export default async function (stage) {
   stage.scene.add(path);
 
   // rubble near the camera: parallax, and a scale reference
-  for (let i = 0; i < 26; i++) {
-    const r = 0.18 + 0.5 * hash(i, 3);
-    const b = new THREE.Mesh(new THREE.BoxGeometry(r, r * 0.5, r * 1.3), stoneDark);
-    b.position.set(-9 + 18 * hash(i, 1), r * 0.2, 6 - 15 * hash(i, 2));
-    b.rotation.set(hash(i, 4), hash(i, 5) * TURN, hash(i, 6) * 0.4);
+  for (let i = 0; i < 34; i++) {
+    const r = 0.07 + 0.17 * hash(i, 3);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(r, r * 0.42, r * 1.25), stoneDark);
+    b.position.set(-6 + 12 * hash(i, 1), r * 0.16, 4 - 13 * hash(i, 2));
+    b.rotation.set(hash(i, 4) * 0.3, hash(i, 5) * TURN, hash(i, 6) * 0.25);
     stage.scene.add(b);
   }
 
@@ -73,6 +74,14 @@ export default async function (stage) {
   put(new THREE.Mesh(new THREE.BoxGeometry(1.7, 9.6, 11), stone), 15.4, 4.8, -10.5);   // right wing
   put(new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.7, 11.6), stone), -15.4, 9.7, -10.5);
   put(new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.7, 11.6), stone), 15.4, 9.7, -10.5);
+
+  // pilasters: vertical rhythm, so the wall is not one flat brown field
+  for (let i = 0; i < 9; i++) {
+    const x = -13.5 + i * 3.375;
+    if (Math.abs(x) < 2.3) continue;
+    put(new THREE.Mesh(new THREE.BoxGeometry(0.55, 9.4, 0.30), stoneDark), x, 5.6, -14.72);
+    put(new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.35, 0.5), stone), x, 0.72, -14.7);
+  }
 
   // battlements: small teeth along the roof, they read as trouble against the sky
   for (let i = 0; i < 15; i++) {
@@ -115,10 +124,12 @@ export default async function (stage) {
     put(new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.10, 0.16), stoneDark), x, y - 0.98, -14.46);
     put(new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.22, 0.42), stone), x, y - 1.16, -14.55);
   };
-  win(-11.4, 7.9, 0.55);
-  win(-8.1, 8.3, 0.38);
-  win(7.6, 7.7, 0.62);
-  win(11.0, 8.5, 0.30);
+  win(-11.4, 7.9, 1.45);
+  win(-8.1, 8.3, 0.95);
+  win(7.6, 7.7, 1.70);
+  win(11.0, 8.5, 0.75);
+  // one window on the upper storey, much dimmer, so the house feels lived in
+  win(2.2, 9.2, 0.45);
 
   // ---------------------------------------------------------------- the lamp at the gate
   const lamp = new THREE.Mesh(
@@ -174,7 +185,7 @@ export default async function (stage) {
       const k = t / SECONDS;
       const ease = k * k * (3 - 2 * k);
       return {
-        eye: V(1.30 - 0.45 * ease, 1.72 + 0.06 * ease, 10.5 - 5.6 * ease),
+        eye: V(1.25 - 0.40 * ease, 1.70 + 0.06 * ease, 9.0 - 4.6 * ease),
         look: V(0.10, 4.15, -15.4),
         fov: 44,
         blur: 0.012,
