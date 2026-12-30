@@ -23,5 +23,38 @@
   ⏱️  Attempt 3: 13.7 min (target 10.3-40.0 min)
    ✅ audio 13.7 min
    🎬 12 scenes, looks: path(60s), path(65s), gate(69s), room(75s), door(76s), room(64s), door(65s), courtyard(64s), path(61s), room(82s), path(78s), stairs(66s)
-   ❌ clip missing: 
-assembly fail
+   🎞️  scene 1/12 path       60.0s
+   🎞️  scene 2/12 path       65.0s
+   🎞️  scene 3/12 gate       69.2s
+   🎞️  scene 4/12 room       75.0s
+   🎞️  scene 5/12 door       76.0s
+   🎞️  scene 6/12 room       63.6s
+   🎞️  scene 7/12 door       65.1s
+   🎞️  scene 8/12 courtyard  64.1s
+   🎞️  scene 9/12 path       60.6s
+   🎞️  scene 10/12 room       82.0s
+   🎞️  scene 11/12 path       77.6s
+   🎞️  scene 12/12 stairs     65.6s
+   ✅ video /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (13.7 min, 1686.8 MB)
+🔑 Credentials env var (YOUTUBE_TOKEN_JSON) se load hue
+♻️  Token refresh ho gaya
+✅ Login ho gaya! token.json save ho gaya. Ab kabhi login nahi karna padega.
+   GitHub Actions ke liye: token.json ka poora text
+   YOUTUBE_TOKEN_JSON secret mein daal do.
+📤 Uploading: खंडहर बंगला का आख़िरी दरवाज़ा
+   File: /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (1608.7 MB)
+Traceback (most recent call last):
+  File "/home/runner/work/youtube_automation/youtube_automation/automation/anim_video.py", line 235, in <module>
+    build(a.clips, a.out, a.seed, a.publish_now, a.dry_run)
+  File "/home/runner/work/youtube_automation/youtube_automation/automation/anim_video.py", line 198, in build
+    video_id = upload_video(video, title, desc, tags,
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/youtube_automation/youtube_automation/automation/youtube_uploader.py", line 211, in upload_video
+    status, response = request.next_chunk()
+                       ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/googleapiclient/_helpers.py", line 130, in positional_wrapper
+    return wrapped(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/googleapiclient/http.py", line 1136, in next_chunk
+    raise ResumableUploadError(resp, content)
+googleapiclient.errors.ResumableUploadError: <HttpError 400 when requesting None returned "The user has exceeded the number of videos they may upload.". Details: "[{'message': 'The user has exceeded the number of videos they may upload.', 'domain': 'youtube.video', 'reason': 'uploadLimitExceeded'}]">
