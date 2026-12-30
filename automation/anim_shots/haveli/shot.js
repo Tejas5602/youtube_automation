@@ -778,8 +778,6 @@ export default async function (stage, q) {
       };
     };
     look_set = { exposure: 1.4, contrast: 1.25, grain: 0.022, corner: 0.36 };
-  }
-
   } else if (look === 'mandir') {
     plane(160, 160, mud, 0, 0, 0);
     // chabootra aur seedhiyan
@@ -1057,6 +1055,7 @@ export default async function (stage, q) {
       return { eye: V(-9.4 + 5.6 * e, 0.15 + 1.15 * e, 12.5 - 4.4 * e), look: V(1.0 + 1.2 * e, 1.5, -1.5), fov: 52, blur: 0.014 };
     };
     look_set = { exposure: 1.3, contrast: 1.28, grain: 0.018, corner: 0.32 };
+  }
 
   // ---------------------------------------------------------------- cast
   // Har look ka apna cast. Sab kuch halta hai: kadam, pallu, baal, aankhein.
