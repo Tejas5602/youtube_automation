@@ -153,13 +153,21 @@ def assemble(clips_dir, scenes, durations, audio_path, out_path, fps=24, size=(1
         seg = os.path.join(tmp, f"seg_{i:03d}.mp4")
         # clip ko loop karo, scene ki lambai tak; shuruaat alag offset se taaki repeat na lage
         offset = round((i * 2.35) % 6.2, 2)
-        zoom = 1.0 + 0.05 * (i % 3)              # 1.00 / 1.05 / 1.10
+        # Coverage: har teesra shot close, beech wala medium. Reference film bhi
+        # ek hi drishya ko teen size mein kaatti hai. Crop asli resolution par hota
+        # hai (clips 1440p), isliye close-up bhi sharp rehta hai.
+        zoom = (1.0, 1.45, 1.25)[i % 3]
+        if zoom <= 1.001:
+            vf = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1"
+        else:
+            vf = (f"crop=iw/{zoom}:ih/{zoom}:(iw-iw/{zoom})/2:(ih-ih/{zoom})*0.30,"
+                  f"scale={W}:{H}:flags=lanczos,setsar=1")
+        vf += (f",fade=t=in:st=0:d=0.28"
+               f",fade=t=out:st={max(0, dur - 0.28):.3f}:d=0.28")
         ok = run([ff, "-y", "-v", "error",
                   "-ss", str(offset), "-stream_loop", "-1", "-i", clip,
                   "-t", f"{dur:.3f}", "-r", str(fps),
-                  "-vf", f"scale={int(W*zoom)}:{int(H*zoom)}:force_original_aspect_ratio=increase,"
-                         f"crop={W}:{H},setsar=1,fade=t=in:st=0:d=0.28"
-                         f",fade=t=out:st={max(0, dur - 0.28):.3f}:d=0.28",
+                  "-vf", vf,
                   "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
                   "-maxrate", "9M", "-bufsize", "18M", "-profile:v", "high", "-tune", "film",
                   "-pix_fmt", "yuv420p", "-g", "48", seg])
@@ -253,7 +261,7 @@ def build(clips_dir, out_dir, seed=100, publish_now=False, dry_run=False):
         ff = ffmpeg_exe()
         run([ff, "-y", "-v", "error", "-ss", "6", "-i", video, "-t", "80",
              "-c:v", "libx264", "-preset", "veryfast", "-crf", "27",
-             "-vf", "scale=960:540", "-c:a", "aac", "-b:a", "96k", preview])
+             "-vf", "scale=1280:720", "-c:a", "aac", "-b:a", "112k", preview])
         print(f"   🎧 preview: {preview}")
     except Exception as e:
         print("preview skip:", e)
