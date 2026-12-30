@@ -19,6 +19,23 @@
       "video_id": "uii0EJcpw_4",
       "duration": 96,
       "scheduled_for": "2026-12-30T19:00:00+05:30"
+    },
+    {
+      "date": "2026-12-30",
+      "kind": "long",
+      "title": "झंडापुर की डरावनी रात",
+      "video_id": "H7jNy0DTl28",
+      "duration": 665.14,
+      "seed": 102,
+      "images": {
+        "engine": "3d",
+        "clips": 12
+      },
+      "voices": {
+        "narrator": "hi-IN-MadhurNeural"
+      },
+      "tts_engine": "edge-tts",
+      "publish_now": true
     }
   ],
   "fingerprints": [
@@ -35,6 +52,13 @@
       "hash": "7628de3c3440277ac8ee677a",
       "simhash": 9049121626360877960,
       "title": "अजय के साथ जो हुआ 😨"
+    },
+    {
+      "seed": 102,
+      "kind": "long",
+      "hash": "4ddeedd13b35aaffeb38c518",
+      "simhash": 7606204205871159911,
+      "title": "झंडापुर की डरावनी रात"
     }
   ]
 }
