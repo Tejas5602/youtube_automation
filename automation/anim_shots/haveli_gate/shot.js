@@ -25,7 +25,7 @@ export default async function (stage) {
   });
 
   // Air only between near and far: dense at the courtyard, gone by the treeline.
-  stage.setAir({ haze: [0.034, 11, 0.80] });
+  stage.setAir({ haze: [0.017, 15, 0.82] });
 
   const stone = stage.weather(new THREE.MeshStandardMaterial({
     color: '#3b352c', roughness: 0.98, metalness: 0,
@@ -160,7 +160,7 @@ export default async function (stage) {
 
   return {
     seconds: SECONDS,
-    look: { exposure: 1.15, contrast: 1.32, grain: 0.05, corner: 0.25 },
+    look: { exposure: 1.25, contrast: 1.28, grain: 0.045, corner: 0.30 },
     at: (t) => {
       const sway = 0.17 * wave(t, 2, 0.35);
       const flicker = 0.93 + 0.07 * wave(t, 9, 0) + 0.05 * wave(t, 23, 1.2);
@@ -174,9 +174,9 @@ export default async function (stage) {
       const k = t / SECONDS;
       const ease = k * k * (3 - 2 * k);
       return {
-        eye: V(1.15 - 0.5 * ease, 1.62 + 0.05 * ease, 3.2 - 6.0 * ease),
-        look: V(0.15, 3.05, -14.6),
-        fov: 39,
+        eye: V(1.30 - 0.45 * ease, 1.72 + 0.06 * ease, 10.5 - 5.6 * ease),
+        look: V(0.10, 4.15, -15.4),
+        fov: 44,
         blur: 0.012,
         roll: 0.005 * wave(t, 1, 0.2),
       };
