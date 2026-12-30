@@ -1,0 +1,14 @@
+{
+  "shot": "haveli_gate",
+  "size": "640x360",
+  "n": 1,
+  "total_seconds": 109,
+  "per_still_seconds": [
+    0.6,
+    0.3,
+    0.3,
+    0.3
+  ],
+  "avg_still_seconds": 0.4,
+  "errors": []
+}
