@@ -146,7 +146,7 @@ jobs:
             --fps ${{ inputs.fps }} --seconds ${{ inputs.seconds }} \
             --size ${{ inputs.size }} --n 1 \
             --out "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.mp4" \
-            --meta "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.json" 2>&1 | tee /tmp/clip.log | tail -12
+            --meta "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.json" 2>&1 | tee /tmp/clip.log | tail -12 || true
           if [ ! -s "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.mp4" ]; then
             mkdir -p "$GITHUB_WORKSPACE/state"
             { echo "look=${{ matrix.look }} q=[$Q]"; tail -c 6000 /tmp/clip.log 2>/dev/null; } \
