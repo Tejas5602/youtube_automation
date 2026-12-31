@@ -52,8 +52,25 @@ export default async function (stage, q) {
     return texCache[name];
   };
   const PHOTO_H = 1.74;
+  // pairon ke neeche halki parchhai — warna photo hawa mein chipki lagti hai
+  let shadowTex = null;
+  const blobShadow = () => {
+    if (shadowTex) return shadowTex;
+    if (typeof document === 'undefined') return null;
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g2 = c.getContext('2d');
+    const grd = g2.createRadialGradient(64, 64, 3, 64, 64, 62);
+    grd.addColorStop(0, 'rgba(0,0,0,0.90)');
+    grd.addColorStop(0.50, 'rgba(0,0,0,0.40)');
+    grd.addColorStop(1, 'rgba(0,0,0,0)');
+    g2.fillStyle = grd;
+    g2.fillRect(0, 0, 128, 128);
+    shadowTex = new THREE.CanvasTexture(c);
+    return shadowTex;
+  };
   const photoPerson = (root, name, { black = false, tint = null, opacity = 1,
-                                      strength = 0.11 } = {}) => {
+                                      strength = 0.11, shadow = true } = {}) => {
     const tex = peopleTex(name);
     const m = new THREE.MeshStandardMaterial({
       map: tex,
@@ -72,8 +89,17 @@ export default async function (stage, q) {
     plane.position.y = h / 2 - 0.02;
     const g = new THREE.Group();
     g.add(plane);
+    let shM = null;
+    if (shadow && blobShadow()) {
+      shM = new THREE.MeshBasicMaterial({ map: blobShadow(), transparent: true,
+                                          opacity: 0.58, depthWrite: false });
+      const sh = new THREE.Mesh(new THREE.PlaneGeometry(0.90, 0.62), shM);
+      sh.rotation.x = -Math.PI / 2;
+      sh.position.y = 0.014;
+      g.add(sh);
+    }
     root.add(g);
-    return { g, m };
+    return { g, m, shM };
   };
 
   const indoor = look === 'room' || look === 'stairs' || look === 'door' || look === 'kothri';
@@ -317,6 +343,7 @@ export default async function (stage, q) {
       : (scale < 0.82 ? 'girl' : ['man', 'young', 'man', 'old'][pi % 4]));
     const shot = photoPerson(root, photoName, { black, tint: photoTint });
     parts.push(shot.m);
+    if (shot.shM) parts.push(shot.shM);
 
     const limb = (len, r, mat, px, py) => {
       const g = new THREE.Group();
@@ -942,6 +969,7 @@ export default async function (stage, q) {
       tint: ghostKind === 3 ? '#0b0d13' : '#c9d7dd',
       opacity: 0.88,
       strength: ghostKind === 3 ? 0 : 0.34,
+      shadow: false,   // bhoot ki parchhai nahi hoti
     });
     const mats = [photo.m];
 
