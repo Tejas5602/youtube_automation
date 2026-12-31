@@ -58,7 +58,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        look: [gate, courtyard, room, stairs, well, roof, path, door, mandir, kabristan, kuaan, bazaar, kothri, pul, gaon, khet, angana]
+        look: [gate, courtyard, room, stairs, well, roof, path, door, mandir, kabristan, kuaan, bazaar, kothri, pul, gaon, khet, angana, jungle]
 
     steps:
       - uses: actions/checkout@v4
@@ -98,7 +98,10 @@ jobs:
         run: |
           cd _skill/skills/3d-animator-lite
           mkdir -p /tmp/out
-          Q="look=${{ matrix.look }}"
+          EV=$(python3 -c "import sys;sys.path.insert(0,'automation');import genre as G;g=G.today_genre();print(g,G.cast_seed(),G.ghost_kind(),G.ghost_mode(g))")
+          set -- $EV
+          echo "aaj: genre=$1 cast=$2 gkind=$3 gmode=$4"
+          Q="look=${{ matrix.look }}&cast=$2&gkind=$3&gmode=$4"
           if [ -n "${{ inputs.frame }}" ]; then Q="$Q&frame=${{ inputs.frame }}"; fi
           node render.mjs --stills=1,6 --n=1 --size=${{ inputs.size }} \
             --q="$Q" \
@@ -125,7 +128,13 @@ jobs:
           set -o pipefail
           pip install -q imageio-ffmpeg
           mkdir -p "$GITHUB_WORKSPACE/out/clips"
+          EV=$(python3 -c "import sys;sys.path.insert(0,'$GITHUB_WORKSPACE/automation');import genre as G;g=G.today_genre();print(g,G.cast_seed(),G.ghost_kind(),G.ghost_mode(g))")
+          set -- $EV
+          echo "aaj: genre=$1 cast=$2 gkind=$3 gmode=$4"
+          Q="cast=$2&gkind=$3&gmode=$4"
+          if [ -n "${{ inputs.frame }}" ]; then Q="$Q&frame=${{ inputs.frame }}"; fi
           python automation/render_anim.py \
+            --q "$Q" \
             --shot "automation/anim_shots/haveli/${{ matrix.look }}.js" \
             --fps ${{ inputs.fps }} --seconds ${{ inputs.seconds }} \
             --size ${{ inputs.size }} --n 1 \

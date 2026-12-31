@@ -22,7 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 LOOKS = ["gate", "courtyard", "room", "stairs", "roof", "path", "door",
          "mandir", "kabristan", "kuaan", "bazaar", "kothri", "pul",
-         "gaon", "khet", "angana"]
+         "gaon", "khet", "angana", "jungle"]
 
 LOOK_KW = {
     "gate": ["दरवाज़ा", "दरवाजा", "द्वार", "गेट", "फाटक", "दरवाज़े"],
@@ -36,6 +36,7 @@ LOOK_KW = {
     "kabristan": ["कब्र", "क़ब्र", "कब्रिस्तान", "मुर्दा", "लाश", "दफ़न", "दफन", "श्मशान", "मरघट", "मिट्टी"],
     "kuaan": ["कुआँ", "कुएँ", "कुआं", "कुएं", "बाल्टी", "रस्सी", "गहरा"],
     "bazaar": ["बाज़ार", "बाजार", "दुकान", "गली", "बत्ती", "दुकानें", "बाज़ार में"],
+    "jungle": ["जंगल", "जंगलों", "पेड़", "पेड़ों", "झाड़ी", "घने", "बरगद", "नीम", "बांस", "घास"],
     "gaon": ["गाँव", "गांव", "गाँव वाले", "चौपाल", "गली", "सुबह", "दोपहर", "धूप", "सूरज", "मेला"],
     "khet": ["खेत", "खेतों", "फसल", "गेहूँ", "गेहूं", "किसान", "बैल", "हल", "मेड़"],
     "angana": ["आँगन", "आंगन", "अंगना", "चारपाई", "चक्की", "बरामदा", "बरामदे"],
@@ -198,6 +199,7 @@ def assemble(clips_dir, scenes, durations, audio_path, out_path, fps=24, size=(1
 def build(clips_dir, out_dir, seed=100, publish_now=False, dry_run=False):
     import autopilot as AP
     from story_engine import make_story
+    import genre as GENRE
     from voice_cast import cast_story
     from dedupe import unique_story, remember as remember_story
 
@@ -208,7 +210,9 @@ def build(clips_dir, out_dir, seed=100, publish_now=False, dry_run=False):
     kind = "long"
 
     print("📖 kahani...")
-    story, seed = unique_story(make_story, kind, state, seed, None)
+    gnr = GENRE.today_genre()
+    print(f"   🎭 genre: {gnr}")
+    story, seed = unique_story(lambda s: make_story(s, genre=gnr), kind, state, seed, None)
     cast = cast_story(story, "male")
     story, result, cast = AP.fit_drama(kind, story, out_dir, cast)
     dur = result["duration"]

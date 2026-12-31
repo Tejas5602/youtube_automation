@@ -12,6 +12,26 @@ export default async function (stage, q) {
   const v = Number((q && q.get('v')) || 0);
 
   // ---------------------------------------------------------------- sky
+  // ------------------------------------------------ har kahani ke apne log
+  // cast seed har video ke saath badalta hai: kapde, rang, moochh, pagdi, bhoot ka
+  // prakar. Isliye har kahani mein naye log dikhte hain, same nahi.
+  const castSeed = Number((q && q.get('cast')) || 1) || 1;
+  const ghostKind = Number((q && q.get('gkind')) || 0) % 4;
+  const noGhost = q && q.get('gmode') === '0';
+  const rnd = (i) => {
+    const x = Math.sin(castSeed * 12.9898 + i * 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  const pick = (arr, i) => arr[Math.min(arr.length - 1, Math.floor(rnd(i) * arr.length))];
+  const KURTA = ['#3f5f92', '#7a2f28', '#2f6b4a', '#8a6a3c', '#5b4a6e', '#b0763a',
+                 '#3a5a52', '#6b2f3a', '#8f8a7a', '#2f4a6b', '#a25a2a', '#44536b'];
+  const SARI = ['#cfcabd', '#b8442f', '#c9a227', '#7a3b8a', '#3b6e8a', '#c46a8a', '#8a7a4a'];
+  const LOWER = ['#e8e1cf', '#ddd5bd', '#c9c2b0', '#b9b2a0', '#d8d0b8', '#c7bda6'];
+  const SKIN = ['#8a6446', '#7d5a40', '#96704c', '#6f4f38', '#a07a55', '#8f6b4a'];
+  const LEGACY = new Set(['#31323c', '#34353f', '#3a3b46', '#3b3c47', '#3c3d48',
+                          '#15161c', '#14151b', '#e4ddcb']);
+  let personN = 0;
+
   const indoor = look === 'room' || look === 'stairs' || look === 'door' || look === 'kothri';
   const day = look === 'gaon' || look === 'khet' || look === 'angana';
   // frame=0 poora drishya, 1 kamar se upar, 2 chehre ka close-up
@@ -82,13 +102,24 @@ export default async function (stage, q) {
     return { light: l, ball: s, base: new THREE.Vector3(x, y, z) };
   };
 
+  let _moon = null;
   const moonLight = () => {
-    const m = new THREE.DirectionalLight('#93a7d6', 1.5);
-    m.position.copy(stage.shared.uSun.value);
+    if (_moon) return _moon;
+    const m = new THREE.DirectionalLight('#93a7d6', 1.7);
+    m.position.copy(stage.shared.uSun.value).multiplyScalar(46);
+    m.castShadow = true;
+    m.shadow.mapSize.set(1024, 1024);
+    m.shadow.bias = -0.0016;
+    m.shadow.normalBias = 0.045;
+    const c = m.shadow.camera;
+    c.left = -22; c.right = 22; c.top = 22; c.bottom = -22; c.near = 1; c.far = 130;
+    c.updateProjectionMatrix();
     stage.scene.add(m);
-    const fill = new THREE.DirectionalLight('#2b3550', 0.25);
+    stage.scene.add(m.target);
+    const fill = new THREE.DirectionalLight('#2b3550', 0.30);
     fill.position.set(1, 3, 12);
     stage.scene.add(fill);
+    _moon = m;
     return m;
   };
 
@@ -201,22 +232,32 @@ export default async function (stage, q) {
   // ek aadmi ~1.75 m. root pairon par rakha hai, to position zameen se naapo.
   const person = ({ from, to = from, t0 = 0, t1 = SECONDS, ry = 0, scale = 1,
                     walk = true, steps = 2, sari = false, fade = true,
-                    body = '#31323c', skinTone = '#6d5541', black = false,
-                    win = null, phase = 0, talk = false, moustache = false,
-                    turban = false, blink = true, beard = false, lower = '#e4ddcb' }) => {
+                    body = null, skinTone = null, black = false,
+                    win = null, phase = 0, talk = false, moustache = null,
+                    turban = null, blink = true, beard = null, lower = null }) => {
     const root = new THREE.Group();
     stage.scene.add(root);
+
+    // is kahani ke is aadmi ka apna rang-roop
+    const pi = personN++;
+    const bodyC = body && !LEGACY.has(body) ? body : (sari ? pick(SARI, pi * 3 + 1) : pick(KURTA, pi * 3 + 1));
+    const lowerC = lower && !LEGACY.has(lower) ? lower : pick(LOWER, pi * 5 + 2);
+    const skinC = skinTone && !LEGACY.has(skinTone) ? skinTone : pick(SKIN, pi * 7 + 3);
+    const mous = moustache === null ? rnd(pi * 11 + 4) > 0.30 : moustache;
+    const turb = turban === null ? rnd(pi * 13 + 5) > 0.76 : turban;
+    const berd = beard === null ? rnd(pi * 17 + 6) > 0.80 : beard;
+    const tall = 0.94 + 0.12 * rnd(pi * 19 + 7);
 
     const cloth = black
       ? new THREE.MeshBasicMaterial({ color: '#030407', transparent: true, opacity: 1 })
       : new THREE.MeshStandardMaterial({
-          color: sari ? '#cfcabd' : body, roughness: 0.92, transparent: true, opacity: 1,
+          color: bodyC, roughness: 0.92, transparent: true, opacity: 1,
           side: sari ? THREE.DoubleSide : THREE.FrontSide,
           emissive: new THREE.Color(sari ? 0.05 : 0.016, sari ? 0.05 : 0.017, sari ? 0.045 : 0.022),
         });
     const skin = black
       ? new THREE.MeshBasicMaterial({ color: '#030407', transparent: true, opacity: 1 })
-      : new THREE.MeshStandardMaterial({ color: skinTone, roughness: 0.95, transparent: true, opacity: 1 });
+      : new THREE.MeshStandardMaterial({ color: skinC, roughness: 0.95, transparent: true, opacity: 1 });
     const hairM = black
       ? new THREE.MeshBasicMaterial({ color: '#030407', transparent: true, opacity: 1 })
       : new THREE.MeshStandardMaterial({ color: '#0a0908', roughness: 1, transparent: true, opacity: 1 });
@@ -236,7 +277,7 @@ export default async function (stage, q) {
     // khambha lagta hai
     const lowerM = black
       ? new THREE.MeshBasicMaterial({ color: '#030407', transparent: true, opacity: 1 })
-      : new THREE.MeshStandardMaterial({ color: lower, roughness: 0.94, transparent: true, opacity: 1 });
+      : new THREE.MeshStandardMaterial({ color: lowerC, roughness: 0.94, transparent: true, opacity: 1 });
     parts.push(lowerM);
 
     const legL = limb(0.92, 0.105, lowerM, -0.11, 0.92);
@@ -362,7 +403,7 @@ export default async function (stage, q) {
     headG.add(lipL);
 
     // moochh — hont ke theek upar, patli
-    if (moustache && !sari) {
+    if (mous && !sari) {
       for (const sx of [-1, 1]) {
         const mo = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.009, 0.012), hairM);
         mo.position.set(0.017 * sx, -0.036, 0.120);
@@ -373,7 +414,7 @@ export default async function (stage, q) {
     }
 
     // dadhi
-    if (beard && !sari) {
+    if (berd && !sari) {
       const bd = new THREE.Mesh(new THREE.SphereGeometry(0.118, 12, 10, 0, Math.PI * 2, Math.PI * 0.44, Math.PI * 0.36), hairM);
       bd.position.set(0, -0.026, 0.030);
       bd.scale.set(0.94, 1.02, 0.92);
@@ -381,7 +422,7 @@ export default async function (stage, q) {
     }
 
     // pagdi
-    if (turban) {
+    if (turb) {
       const padgi = new THREE.Mesh(new THREE.CylinderGeometry(0.152, 0.142, 0.088, 16), cloth);
       padgi.position.set(0, 0.108, 0);
       headG.add(padgi);
@@ -430,6 +471,7 @@ export default async function (stage, q) {
       root.add(plait);
     }
 
+    root.scale.setScalar(scale * tall);
     const tick = (t) => {
       const k = Math.min(1, Math.max(0, (t - t0) / Math.max(0.001, t1 - t0)));
       const x = from[0] + (to[0] - from[0]) * k;
@@ -482,6 +524,14 @@ export default async function (stage, q) {
   const ghost = ({ from, to = from, t0 = 0, t1 = SECONDS, ry = 0, scale = 1,
                    appear = 0.4, vanish = 6.9, reach = 1.15, eye = 2.6,
                    inTime = 0.95, outTime = 0.85, tint = [0.46, 0.52, 0.64] }) => {
+    // Jasoosi/mystery kahani: bhoot nahi, ek aadmi — saamne khada, chehra andhere
+    // mein. Isse dar kam nahi hota, sawaal badhta hai.
+    if (noGhost) {
+      return person({ from: [from[0], 0, from[2]], to: [to[0], 0, to[2]], ry,
+                      walk: false, fade: false,
+                      win: [Math.max(0.25, appear), vanish + outTime],
+                      scale: scale * 0.96, body: '#22242c', lower: '#2a2c34' });
+    }
     const root = new THREE.Group();
     stage.scene.add(root);
 
@@ -551,8 +601,11 @@ export default async function (stage, q) {
       strands.push({ h, x0: x, len });
     }
 
-    // aankhein: baalon ke beech se jalti hui
-    const eyeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(eye, eye * 0.94, eye * 0.82) });
+    // aankhein: baalon ke beech se jalti hui. Chotha prakar kaala saaya hai —
+    // uski aankhein laal.
+    const eyeRGB = ghostKind === 3 ? [eye * 0.92, eye * 0.13, eye * 0.10]
+                                   : [eye, eye * 0.94, eye * 0.82];
+    const eyeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(eyeRGB[0], eyeRGB[1], eyeRGB[2]) });
     const eyes = [];
     for (const sx of [-1, 1]) {
       const e = new THREE.Mesh(new THREE.SphereGeometry(0.023, 10, 8), eyeMat);
@@ -567,6 +620,34 @@ export default async function (stage, q) {
     mouth.scale.set(1.0, 1.35, 0.3);
     mouth.position.set(0, 1.975, 0.104);
     root.add(mouth);
+
+    // ------------------------------------------------ bhoot ke chaar prakar
+    if (ghostKind === 1) {
+      // chhoti ladki — safed frock, lambe baal, ghutno tak
+      root.scale.setScalar(0.70);
+    } else if (ghostKind === 2) {
+      // budha aadmi — jhuka hua, dadhi, lathi
+      root.rotation.x = 0.17;
+      cap.visible = false;
+      const bd = new THREE.Mesh(
+        new THREE.SphereGeometry(0.104, 12, 10, 0, Math.PI * 2, Math.PI * 0.40, Math.PI * 0.46), hairM);
+      bd.position.set(0, 1.945, 0.055);
+      bd.scale.set(0.96, 1.30, 0.90);
+      root.add(bd);
+      const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.020, 1.55, 6), hairM);
+      stick.position.set(0.33, 0.86, 0.20);
+      stick.rotation.z = 0.12;
+      root.add(stick);
+    } else if (ghostKind === 3) {
+      // lamba kaala saaya — chehra nahi, sirf do laal aankhein
+      root.scale.set(0.98, 1.32, 0.98);
+      clothM.color.setRGB(0.028, 0.028, 0.036);
+      clothM.emissive.setRGB(0.004, 0.004, 0.006);
+      paleM.color.setRGB(0.055, 0.055, 0.065);
+      paleM.emissive.setRGB(0.003, 0.003, 0.004);
+      hairM.color.setRGB(0.010, 0.010, 0.014);
+      for (const { h } of strands) h.scale.set(1.25, 1.35, 1.2);
+    }
 
     // haath kandhon se latakte hue
     const arms = [];
@@ -616,7 +697,7 @@ export default async function (stage, q) {
       }
       glowLight.intensity = 1.9 * op;
       const flick = 0.78 + 0.30 * Math.abs(wave(t, 4, 0.6));
-      eyeMat.color.setRGB(eye * flick, eye * 0.94 * flick, eye * 0.82 * flick);
+      eyeMat.color.setRGB(eyeRGB[0] * flick, eyeRGB[1] * flick, eyeRGB[2] * flick);
       for (const e of eyes) e.scale.setScalar(1 + 0.12 * wave(t, 4, 1.2));
       mouth.scale.y = 1.35 + 0.55 * Math.max(0, wave(t, 3, 0.4));
     };
@@ -938,12 +1019,12 @@ export default async function (stage, q) {
   };
 
   // ped: tana + teen guchhe patte
-  const tree = (x, z, s = 1) => {
+  const tree = (x, z, s = 1, leafCol = '#4f8030') => {
     const g = new THREE.Group();
     g.position.set(x, 0, z);
     g.scale.setScalar(s);
     const barkM = new THREE.MeshStandardMaterial({ color: '#4a3524', roughness: 1 });
-    const leaf = new THREE.MeshStandardMaterial({ color: '#4f8030', roughness: 0.92 });
+    const leaf = new THREE.MeshStandardMaterial({ color: leafCol, roughness: 0.92 });
     const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.46, 4.4, 10), barkM);
     trunk.position.y = 2.2;
     g.add(trunk);
@@ -959,6 +1040,7 @@ export default async function (stage, q) {
 
   // ---------------------------------------------------------------- looks
   const chars = [];
+  let _shadows = false;
   let camera, at = () => {}, look_set = { exposure: 1.30, contrast: 1.24, grain: 0.015, corner: 0.28 };
 
   if (look === 'gate') {
@@ -1712,6 +1794,66 @@ export default async function (stage, q) {
       return { eye: V(2.60 - 0.5 * e, 3.35, 6.2 - 2.4 * e), look: V(-1.20, 1.85, -9.20), fov: 46, blur: 0.011 };
     };
 
+  } else if (look === 'jungle') {
+    // ghana jungle: raasta, dono taraf ped, jhadiyan, jugnu
+    const soil = stage.weather(new THREE.MeshStandardMaterial({ color: '#201a14', roughness: 0.98 }), { mix: 0.42 });
+    const pathM = stage.weather(new THREE.MeshStandardMaterial({ color: '#3a2f22', roughness: 0.96 }), { mix: 0.32 });
+    const bushM = new THREE.MeshStandardMaterial({ color: '#1b2a16', roughness: 0.95 });
+    const grassM = new THREE.MeshStandardMaterial({ color: '#33291c', roughness: 1 });
+
+    plane(320, 320, soil, 0, 0, 0);
+    plane(2.8, 130, pathM, 0, 0.02, -26);
+
+    // ped: paas ke bade, door ke chhote
+    for (let i = 0; i < 30; i++) {
+      const z = 7 - i * 3.9;
+      const jitter = Math.sin(i * 2.7) * 1.2;
+      const xL = -3.9 - 2.6 * Math.abs(Math.sin(i * 1.33)) + jitter * 0.3;
+      const xR = 3.9 + 2.6 * Math.abs(Math.cos(i * 1.71)) - jitter * 0.3;
+      tree(xL, z, 0.95 + 0.55 * Math.abs(Math.sin(i * 0.83)), i % 3 ? '#24361b' : '#1d2c16');
+      tree(xR, z - 1.9, 1.05 + 0.55 * Math.abs(Math.cos(i * 1.07)), i % 3 ? '#22331a' : '#1b2a15');
+    }
+    // jhadiyan raaste ke kinare
+    for (let i = 0; i < 34; i++) {
+      const z = 5 - i * 2.4;
+      for (const sx of [-1, 1]) {
+        const b = new THREE.Mesh(new THREE.SphereGeometry(0.55 + 0.3 * Math.abs(Math.sin(i * 3.1)), 10, 8), bushM);
+        b.position.set(sx * (2.5 + 0.7 * Math.abs(Math.cos(i * 2.2))), 0.42, z + 0.8 * Math.sin(i));
+        b.scale.set(1.3, 0.8, 1.2);
+        stage.scene.add(b);
+      }
+    }
+    // sookhi ghaas
+    for (let i = 0; i < 70; i++) {
+      const g = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.42 + 0.2 * Math.abs(Math.sin(i)), 5), grassM);
+      g.position.set((i % 2 ? 1 : -1) * (1.9 + 1.5 * Math.abs(Math.cos(i * 1.9))), 0.2, 4 - i * 0.85);
+      g.rotation.z = 0.18 * Math.sin(i * 2.3);
+      stage.scene.add(g);
+    }
+
+    moonLight();
+    const jugnu = motes(120, 16, 5.5, 8, -26, '#c8e07a', 2);
+    const dust = motes(60, 14, 6, 4, -18, '#8fa0b8', 2);
+    let shj = false;
+
+    at = (t) => {
+      if (!shj) { shj = true; shadowsOn(); }
+      driftMotes(jugnu, t, 5.5);
+      driftMotes(dust, t, 6);
+    };
+
+    const f = frameSel;
+    camera = (t) => {
+      const k = t / SECONDS, e = k * k * (3 - 2 * k);
+      if (f === 2) {
+        return { eye: V(0.55, 1.58, 3.9 - 0.5 * e), look: V(0.0, 1.56, 0.2), fov: 34, blur: 0.006 };
+      }
+      if (f === 1) {
+        return { eye: V(0.9 - 0.2 * e, 1.72, 6.6 - 1.1 * e), look: V(-0.1, 1.62, -2.0), fov: 42, blur: 0.009 };
+      }
+      return { eye: V(1.15 - 0.25 * e, 1.85, 11.5 - 3.4 * e), look: V(-0.05, 2.30, -17.0), fov: 48, blur: 0.013 };
+    };
+
   } else if (look === 'pul') {
     plane(300, 300, mud, 0, -3.4, 0);
     const water = new THREE.Mesh(new THREE.PlaneGeometry(300, 140),
@@ -1811,6 +1953,10 @@ export default async function (stage, q) {
     // baramde se aata aadmi
     person({ from: [1.60, 0.45, -12.1], to: [1.40, 0, -8.6], ry: 0.05, steps: 2,
              moustache: true, body: '#3f5f92', lower: '#d9d2be' });
+  } else if (look === 'jungle') {
+    karaal({ from: [2.6, 0, -9.5], to: [1.1, 0, -6.4], ry: 0.35, scale: 1.12, walk: true, steps: 1, win: [1.2, 6.9] });
+    person({ from: [-0.55, 0, 2.8], to: [-0.35, 0, -4.6], ry: Math.PI, steps: 3 });
+    ghost({ from: [1.9, 0.15, -14.0], to: [1.2, 1.10, -9.0], appear: 2.4, vanish: 6.8, scale: 1.35 });
   } else {  // pul
     karaal({ from: [-3.5, 1.10, 2.0], to: [-1.6, 1.10, 1.6], ry: 1.5, scale: 1.05, walk: true, steps: 1, win: [1.2, 6.9] });
     // pul par khadi aurat, paani se bhoot nikalta hai
@@ -1821,7 +1967,11 @@ export default async function (stage, q) {
   return {
     seconds: SECONDS,
     look: look_set,
-    at: (t) => { at(t); for (const c of chars) c(t); },
+    at: (t) => {
+      if (!_shadows) { _shadows = true; shadowsOn(); }
+      at(t);
+      for (const c of chars) c(t);
+    },
     camera,
   };
 }
