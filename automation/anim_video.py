@@ -212,7 +212,7 @@ def build(clips_dir, out_dir, seed=100, publish_now=False, dry_run=False):
     print("📖 kahani...")
     gnr = GENRE.today_genre()
     print(f"   🎭 genre: {gnr}")
-    story, seed = unique_story(lambda s: make_story(s, genre=gnr), kind, state, seed, None)
+    story, seed = unique_story(lambda s, k: make_story(s, k, genre=gnr), kind, state, seed, None)
     cast = cast_story(story, "male")
     story, result, cast = AP.fit_drama(kind, story, out_dir, cast)
     dur = result["duration"]
