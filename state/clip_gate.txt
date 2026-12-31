@@ -1,0 +1,7 @@
+look=gate
+q=[cast=27379308&gkind=1&gmode=0]
+  🎬 rendering 60 pictures (2.0s @ 30fps, 960x540, n=1)
+❌ koi picture nahi bani (0)
+node: bad option: --q=cast=27379308&gkind=1&gmode=0
+
+exit=1

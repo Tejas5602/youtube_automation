@@ -58,7 +58,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        look: [gate, courtyard, room, stairs, well, roof, path, door, mandir, kabristan, kuaan, bazaar, kothri, pul, gaon, khet, angana]
+        look: [gate, courtyard, room, stairs, well, roof, path, door, mandir, kabristan, kuaan, bazaar, kothri, pul, gaon, khet, angana, jungle]
 
     steps:
       - uses: actions/checkout@v4
@@ -93,12 +93,22 @@ jobs:
             npx @puppeteer/browsers install chrome@stable --path . 2>&1 | tail -2
           fi
 
+      - name: 🎲 Aaj ka cast
+        id: cast
+        if: steps.s.outputs.run == 'yes'
+        run: |
+          EV=$(python3 -c "import sys;sys.path.insert(0,'$GITHUB_WORKSPACE/automation');import genre as G;g=G.today_genre();print(g,G.cast_seed(),G.ghost_kind(),G.ghost_mode(g))")
+          set -- $EV
+          echo "genre=$1" >> "$GITHUB_OUTPUT"
+          echo "q=cast=$2&gkind=$3&gmode=$4" >> "$GITHUB_OUTPUT"
+          echo "aaj ka cast: $EV"
+
       - name: 🖼️ Stills
         if: steps.s.outputs.run == 'yes' && inputs.mode == 'stills' && github.event_name != 'schedule'
         run: |
           cd _skill/skills/3d-animator-lite
           mkdir -p /tmp/out
-          Q="look=${{ matrix.look }}"
+          Q="look=${{ matrix.look }}&${{ steps.cast.outputs.q }}"
           if [ -n "${{ inputs.frame }}" ]; then Q="$Q&frame=${{ inputs.frame }}"; fi
           node render.mjs --stills=1,6 --n=1 --size=${{ inputs.size }} \
             --q="$Q" \
@@ -115,22 +125,31 @@ jobs:
           if ! ls /tmp/out/still_*.png >/dev/null 2>&1; then
             mkdir -p "$GITHUB_WORKSPACE/state"
             printf '%s\n' "look=${{ matrix.look }} size=${{ inputs.size }}" > "$GITHUB_WORKSPACE/state/still_error.txt"
-            tail -c 6000 /tmp/still.log >> "$GITHUB_WORKSPACE/state/still_error.txt"
+            { echo "--- log ---"; tail -c 8000 /tmp/still.log; } >> "$GITHUB_WORKSPACE/state/still_error.txt"
             echo "❌ still render nahi hua"; exit 1
           fi
 
       - name: 🎞️ Clip
         if: steps.s.outputs.run == 'yes' && (github.event_name == 'schedule' || inputs.mode == 'clips' || inputs.mode == 'all')
         run: |
-          set -o pipefail
-          pip install -q imageio-ffmpeg
-          mkdir -p "$GITHUB_WORKSPACE/out/clips"
-          python automation/render_anim.py \
+          mkdir -p "$GITHUB_WORKSPACE/out/clips" "$GITHUB_WORKSPACE/state"
+          pip install -q imageio-ffmpeg || true
+          Q="${{ steps.cast.outputs.q }}"
+          if [ -n "${{ inputs.frame }}" ]; then Q="$Q&frame=${{ inputs.frame }}"; fi
+          { echo "look=${{ matrix.look }}"; echo "q=[$Q]"; } > /tmp/clip.log
+          EXTRA=()
+          if [ -n "$Q" ]; then EXTRA=(--q "$Q"); fi
+          python automation/render_anim.py "${EXTRA[@]}" \
             --shot "automation/anim_shots/haveli/${{ matrix.look }}.js" \
             --fps ${{ inputs.fps }} --seconds ${{ inputs.seconds }} \
             --size ${{ inputs.size }} --n 1 \
             --out "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.mp4" \
-            --meta "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.json" 2>&1 | tail -12
+            --meta "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.json" >> /tmp/clip.log 2>&1 || echo "exit=$?" >> /tmp/clip.log
+          tail -14 /tmp/clip.log
+          cp /tmp/clip.log "$GITHUB_WORKSPACE/state/clip_${{ matrix.look }}.txt"
+          git -C "$GITHUB_WORKSPACE" add -f "state/clip_${{ matrix.look }}.txt" 2>/dev/null || true
+          git -C "$GITHUB_WORKSPACE" -c user.name=ci -c user.email=ci@local commit -q -m "clip log ${{ matrix.look }}" 2>/dev/null || true
+          for i in 1 2 3 4 5; do git -C "$GITHUB_WORKSPACE" pull --rebase --autostash -q && git -C "$GITHUB_WORKSPACE" push -q && break || sleep 6; done || true
           test -s "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.mp4"
 
       - name: ⬆️ Artifact
@@ -146,7 +165,7 @@ jobs:
         run: |
           git config user.name "Kahani Bot"
           git config user.email "bot@users.noreply.github.com"
-          git add -f state/anim_looks/ state/still_error.txt 2>/dev/null || true
+          git add -f state/ 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -m "🎬 look stills"
           for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && break || sleep 8; done

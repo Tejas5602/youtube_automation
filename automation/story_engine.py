@@ -13,6 +13,7 @@ Isliye "kabhi khatam nahi hone wala" content bank banta hai.
 import random
 import re
 
+import genre as GENRE
 from content_bank import (
     SLOTS, FLAVOR_AMBIENT, FLAVOR_DREAD, DREAD_BEATS, AMBIENT_BEATS,
     LONG_BEATS, SHORT_BEATS,
@@ -99,9 +100,25 @@ def _word_count(paragraphs):
     return sum(len(p["text"].split()) for p in paragraphs)
 
 
-def _build(kind, seed):
+GHOST_SWAP = [("भूत-प्रेत", "साया-परछाई"), ("भूत", "साया"), ("आत्मा", "परछाई"),
+              ("प्रेत", "कोई"), ("चुड़ैल", "कोई"), ("डरावनी", "अजीब")]
+
+
+def _soften(text):
+    """Bhoot wale shabd hatao — mystery/suspense mein wahi cheez insaan nikalti hai."""
+    for a, b in GHOST_SWAP:
+        text = text.replace(a, b)
+    return text
+
+
+def _build(kind, seed, genre=None):
     rng = random.Random(seed)
     sticky = _make_slots(rng)
+
+    # genre ke hisaab se jagah badlo
+    pool = GENRE.places(genre) if genre else None
+    if pool:
+        sticky["gplace"] = _pick(rng, pool)
 
     beats = list(_beats_for(kind))
     if kind == "long":
@@ -123,6 +140,15 @@ def _build(kind, seed):
         paragraphs = _fit_length_long(paragraphs, rng, sticky, seed, used_flavors)
     else:
         paragraphs = _fit_length_short(paragraphs, rng, sticky, used_flavors)
+
+    if genre and genre != "horror":
+        for p in paragraphs:
+            p["text"] = _soften(p["text"])
+        line = GENRE.REVEAL.get(genre)
+        if line:
+            txt = _SLOT_RE.sub(lambda m: str(sticky.get(m.group(1), "")), line)
+            paragraphs.insert(max(1, len(paragraphs) - 1),
+                              {"beat": "reveal", "text": txt})
 
     return sticky, paragraphs
 
@@ -228,7 +254,8 @@ def _tags(title, sticky, kind):
     return out[:18]
 
 
-def make_story(seed: int, kind: str = "long", min_words=None, max_words=None) -> dict:
+def make_story(seed: int, kind: str = "long", min_words=None, max_words=None,
+               genre: str = None) -> dict:
     """
     Ek nayi kahani banao.
     min_words/max_words se lambai control kar sakte hain (10+ min video ke liye).
@@ -240,12 +267,15 @@ def make_story(seed: int, kind: str = "long", min_words=None, max_words=None) ->
     if max_words:
         LONG_MAX_WORDS = int(max_words)
     try:
-        sticky, paragraphs = _build(kind, seed)
+        sticky, paragraphs = _build(kind, seed, genre)
     finally:
         LONG_MIN_WORDS, LONG_MAX_WORDS = old_min, old_max
     rng = random.Random(seed ^ 0x5EED)
 
     title = _title(kind, sticky, rng)
+    if genre in GENRE.TITLES:
+        pat = _pick(rng, GENRE.TITLES[genre])
+        title = _SLOT_RE.sub(lambda m: str(sticky.get(m.group(1), "")), pat)
     plain = "\n\n".join(p["text"] for p in paragraphs)
 
     visuals = []
@@ -260,7 +290,8 @@ def make_story(seed: int, kind: str = "long", min_words=None, max_words=None) ->
         "seed": seed,
         "kind": kind,
         "title": title,
-        "category": "horror",
+        "category": genre or "horror",
+        "genre": genre or "horror",
         "slots": {k: v for k, v in sticky.items()},
         "paragraphs": paragraphs,
         "visuals": visuals,
