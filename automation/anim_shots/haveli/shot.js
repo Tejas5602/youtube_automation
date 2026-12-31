@@ -120,7 +120,7 @@ export default async function (stage, q) {
     fill.position.set(1, 3, 12);
     stage.scene.add(fill);
     // aasman-zameen ki halki roshni — bina iske ped aur log kaale dhabbe lagte hain
-    const hemi = new THREE.HemisphereLight('#3a4a70', '#241c14', 0.62);
+    const hemi = new THREE.HemisphereLight('#3f5480', '#2a2018', 0.85);
     stage.scene.add(hemi);
     _moon = m;
     return m;
@@ -1028,7 +1028,10 @@ export default async function (stage, q) {
     g.position.set(x, 0, z);
     g.scale.setScalar(s);
     const barkM = new THREE.MeshStandardMaterial({ color: '#5b4530', roughness: 1 });
-    const leaf = new THREE.MeshStandardMaterial({ color: leafCol, roughness: 0.9 });
+    const leaf = new THREE.MeshStandardMaterial({
+      color: leafCol, roughness: 0.9,
+      emissive: new THREE.Color(0.035, 0.048, 0.026),
+    });
     const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.44, 6.2, 10), barkM);
     trunk.position.y = 3.1;
     g.add(trunk);
@@ -1818,10 +1821,10 @@ export default async function (stage, q) {
 
     // ped: paas ke bade, door ke chhote
     for (let i = 0; i < 30; i++) {
-      const z = 7 - i * 3.9;
-      const jitter = Math.sin(i * 2.7) * 1.2;
-      const xL = -3.9 - 2.6 * Math.abs(Math.sin(i * 1.33)) + jitter * 0.3;
-      const xR = 3.9 + 2.6 * Math.abs(Math.cos(i * 1.71)) - jitter * 0.3;
+      const z = 7 - i * 3.9 + Math.sin(i * 4.1) * 1.6;
+      const jitter = Math.sin(i * 2.7) * 2.4;
+      const xL = -3.9 - 3.4 * Math.abs(Math.sin(i * 1.33)) + jitter;
+      const xR = 3.9 + 3.4 * Math.abs(Math.cos(i * 1.71)) + jitter * 0.7;
       tree(xL, z, 0.95 + 0.55 * Math.abs(Math.sin(i * 0.83)), i % 3 ? '#33501f' : '#2b4419');
       tree(xR, z - 1.9, 1.05 + 0.55 * Math.abs(Math.cos(i * 1.07)), i % 3 ? '#2f4a1e' : '#274018');
     }
