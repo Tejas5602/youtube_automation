@@ -301,11 +301,13 @@ export default async function (stage, q) {
     }
 
     // seene aur kamar alag — ek seedha dabba mannequin lagta hai
-    const chest = new THREE.Mesh(new THREE.BoxGeometry(0.395, 0.36, 0.215), cloth);
+    const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.208, 0.188, 0.365, 16), cloth);
     chest.position.y = 1.28;
+    chest.scale.set(1, 1, 0.86);
     root.add(chest);
-    const belly = new THREE.Mesh(new THREE.BoxGeometry(0.345, 0.30, 0.200), cloth);
+    const belly = new THREE.Mesh(new THREE.CylinderGeometry(0.186, 0.174, 0.305, 16), cloth);
     belly.position.y = 1.00;
+    belly.scale.set(1, 1, 0.84);
     root.add(belly);
     // kandhe gol
     for (const sx of [-1, 1]) {
@@ -448,15 +450,6 @@ export default async function (stage, q) {
     hair.position.set(0, 0.004, -0.002);
     hair.scale.set(1.00, 1.10, 1.02);
     headG.add(hair);
-    // chehre ke dono taraf thoda baal aage — maatha poora ganja nahi lagta
-    for (const sx of [-1, 1]) {
-      const bAng = new THREE.Mesh(
-        new THREE.SphereGeometry(0.130, 16, 12, Math.PI * 0.5 - 0.86 + (sx > 0 ? 0 : Math.PI - 0.42), 0.42, 0, Math.PI * 0.46),
-        hairM);
-      bAng.position.set(0, 0.004, -0.002);
-      bAng.scale.set(1.00, 1.10, 1.02);
-      headG.add(bAng);
-    }
     const back = new THREE.Mesh(new THREE.SphereGeometry(0.110, 14, 10), hairM);
     back.position.set(0, 0.006, -0.058);
     back.scale.set(0.98, 1.02, 0.72);
@@ -502,8 +495,9 @@ export default async function (stage, q) {
     root.add(neck);
 
     // kurta ka gala aur buttons
-    const collar = new THREE.Mesh(new THREE.BoxGeometry(0.170, 0.052, 0.215), cloth);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.108, 0.128, 0.070, 14), cloth);
     collar.position.set(0, 1.452, 0.004);
+    collar.scale.set(1.25, 1, 1.02);
     root.add(collar);
     const btnM = mk('#d9cfb6', 0.5, 0.05);
     parts.push(btnM);
@@ -515,8 +509,8 @@ export default async function (stage, q) {
 
     // chehre ke saamne chhoti roshni — warna raat ke scene mein muh andhere mein
     // doob jaata hai aur chehra dikhta hi nahi
-    const faceLight = new THREE.PointLight('#ffd7b0', 0, 3.4, 2);
-    faceLight.position.set(0, 1.60, 0.62);
+    const faceLight = new THREE.PointLight('#ffd9b6', 0, 3.2, 2);
+    faceLight.position.set(0, 1.66, 0.56);
     root.add(faceLight);
 
     // paon
@@ -585,7 +579,7 @@ export default async function (stage, q) {
         for (const m of parts) m.opacity = op;
         root.visible = op > 0.02;
       }
-      faceLight.intensity = 3.6 * op;
+      faceLight.intensity = 2.6 * op;
     };
     chars.push(tick);
     return root;
