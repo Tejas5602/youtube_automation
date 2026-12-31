@@ -86,6 +86,8 @@ export default async function (stage, q) {
     });
     const h = PHOTO_H, w = h * (PEOPLE[name] || 0.30);
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+    // kabhi mirror — dono aadmi bilkul ek jaise khade na lagein
+    plane.scale.x = (rnd(personN * 31 + 5) > 0.5) ? -1 : 1;
     plane.position.y = h / 2 - 0.02;
     const g = new THREE.Group();
     g.add(plane);
