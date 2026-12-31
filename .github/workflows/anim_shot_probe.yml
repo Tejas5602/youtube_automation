@@ -93,15 +93,22 @@ jobs:
             npx @puppeteer/browsers install chrome@stable --path . 2>&1 | tail -2
           fi
 
+      - name: 🎲 Aaj ka cast
+        id: cast
+        if: steps.s.outputs.run == 'yes'
+        run: |
+          EV=$(python3 -c "import sys;sys.path.insert(0,'$GITHUB_WORKSPACE/automation');import genre as G;g=G.today_genre();print(g,G.cast_seed(),G.ghost_kind(),G.ghost_mode(g))")
+          set -- $EV
+          echo "genre=$1" >> "$GITHUB_OUTPUT"
+          echo "q=cast=$2&gkind=$3&gmode=$4" >> "$GITHUB_OUTPUT"
+          echo "aaj ka cast: $EV"
+
       - name: 🖼️ Stills
         if: steps.s.outputs.run == 'yes' && inputs.mode == 'stills' && github.event_name != 'schedule'
         run: |
           cd _skill/skills/3d-animator-lite
           mkdir -p /tmp/out
-          EV=$(python3 -c "import sys;sys.path.insert(0,'automation');import genre as G;g=G.today_genre();print(g,G.cast_seed(),G.ghost_kind(),G.ghost_mode(g))")
-          set -- $EV
-          echo "aaj: genre=$1 cast=$2 gkind=$3 gmode=$4"
-          Q="look=${{ matrix.look }}&cast=$2&gkind=$3&gmode=$4"
+          Q="look=${{ matrix.look }}&${{ steps.cast.outputs.q }}"
           if [ -n "${{ inputs.frame }}" ]; then Q="$Q&frame=${{ inputs.frame }}"; fi
           node render.mjs --stills=1,6 --n=1 --size=${{ inputs.size }} \
             --q="$Q" \
@@ -118,7 +125,7 @@ jobs:
           if ! ls /tmp/out/still_*.png >/dev/null 2>&1; then
             mkdir -p "$GITHUB_WORKSPACE/state"
             printf '%s\n' "look=${{ matrix.look }} size=${{ inputs.size }}" > "$GITHUB_WORKSPACE/state/still_error.txt"
-            tail -c 6000 /tmp/still.log >> "$GITHUB_WORKSPACE/state/still_error.txt"
+            { echo "--- log ---"; tail -c 8000 /tmp/still.log; } >> "$GITHUB_WORKSPACE/state/still_error.txt"
             echo "❌ still render nahi hua"; exit 1
           fi
 
@@ -128,10 +135,7 @@ jobs:
           set -o pipefail
           pip install -q imageio-ffmpeg
           mkdir -p "$GITHUB_WORKSPACE/out/clips"
-          EV=$(python3 -c "import sys;sys.path.insert(0,'$GITHUB_WORKSPACE/automation');import genre as G;g=G.today_genre();print(g,G.cast_seed(),G.ghost_kind(),G.ghost_mode(g))")
-          set -- $EV
-          echo "aaj: genre=$1 cast=$2 gkind=$3 gmode=$4"
-          Q="cast=$2&gkind=$3&gmode=$4"
+          Q="${{ steps.cast.outputs.q }}"
           if [ -n "${{ inputs.frame }}" ]; then Q="$Q&frame=${{ inputs.frame }}"; fi
           python automation/render_anim.py \
             --q "$Q" \
