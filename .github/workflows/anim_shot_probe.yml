@@ -22,6 +22,9 @@ on:
       seconds:
         description: "Clip length (seconds)"
         default: "8"
+      n:
+        description: "Sub-pictures (1 = tez, 2 = saaf kinare, 4 = best par 4x time)"
+        default: "2"
       fps:
         type: number
         default: 30
@@ -133,9 +136,10 @@ jobs:
         if: steps.s.outputs.run == 'yes' && (github.event_name == 'schedule' || inputs.mode == 'clips' || inputs.mode == 'all')
         env:
           # schedule par inputs khaali aate hain — isi wajah se 18 clip jobs fail ho rahe the
-          SIZE: ${{ inputs.size || '2560x1440' }}
+          SIZE: ${{ inputs.size || '1920x1080' }}
           FPS: ${{ inputs.fps || '30' }}
           SECS: ${{ inputs.seconds || '8' }}
+          NSUB: ${{ inputs.n || '2' }}
         run: |
           mkdir -p "$GITHUB_WORKSPACE/out/clips" "$GITHUB_WORKSPACE/state"
           pip install -q imageio-ffmpeg || true
@@ -147,7 +151,7 @@ jobs:
           python automation/render_anim.py "${EXTRA[@]}" \
             --shot "automation/anim_shots/haveli/${{ matrix.look }}.js" \
             --fps "$FPS" --seconds "$SECS" \
-            --size "$SIZE" --n 1 \
+            --size "$SIZE" --n "$NSUB" \
             --out "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.mp4" \
             --meta "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.json" >> /tmp/clip.log 2>&1 || echo "exit=$?" >> /tmp/clip.log
           tail -14 /tmp/clip.log
