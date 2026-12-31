@@ -1035,7 +1035,7 @@ export default async function (stage, q) {
     stage.scene.add(d);
     stage.scene.add(d.target);
     d.castShadow = true;
-    d.shadow.mapSize.set(1536, 1536);
+    d.shadow.mapSize.set(2048, 2048);
     d.shadow.bias = -0.0012;
     d.shadow.normalBias = 0.035;
     const c = d.shadow.camera;
