@@ -60,7 +60,9 @@ def render(shot: str, fps: int, seconds: float, size: str, n: int,
     cmd = ["node", "render.mjs", f"--stills={stamp}", f"--n={n}", f"--size={size}",
            shot_target, f"--out={work}", "--keep"]
     if q:
-        cmd.insert(1, f"--q={q}")
+        # node ke baad, render.mjs se pehle — index 1 par daalne se node ise apna
+        # option samajh leta hai ("bad option: --q=...")
+        cmd.insert(cmd.index("render.mjs") + 1, f"--q={q}")
     print(f"  🎬 rendering {total} pictures ({seconds}s @ {fps}fps, {size}, n={n})")
     t0 = time.time()
     r = subprocess.run(cmd, cwd=SKILL, capture_output=True, text=True, timeout=7200)
