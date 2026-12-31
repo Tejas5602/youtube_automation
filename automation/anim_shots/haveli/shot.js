@@ -53,7 +53,7 @@ export default async function (stage, q) {
   };
   const PHOTO_H = 1.74;
   const photoPerson = (root, name, { black = false, tint = null, opacity = 1,
-                                      strength = 0.26 } = {}) => {
+                                      strength = 0.11 } = {}) => {
     const tex = peopleTex(name);
     const m = new THREE.MeshStandardMaterial({
       map: tex,
@@ -560,8 +560,8 @@ export default async function (stage, q) {
 
     // chehre ke saamne chhoti roshni — warna raat ke scene mein muh andhere mein
     // doob jaata hai aur chehra dikhta hi nahi
-    const faceLight = new THREE.PointLight('#ffd9b6', 0, 3.2, 2);
-    faceLight.position.set(0, 1.66, 0.56);
+    const faceLight = new THREE.PointLight('#ffd9b6', 0, 4.2, 2);
+    faceLight.position.set(0, 1.68, 0.92);
     root.add(faceLight);
 
     // paon
@@ -636,7 +636,7 @@ export default async function (stage, q) {
         for (const m of parts) m.opacity = op;
         root.visible = op > 0.02;
       }
-      faceLight.intensity = 2.6 * op;
+      faceLight.intensity = 1.35 * op;
     };
     chars.push(tick);
     return root;
