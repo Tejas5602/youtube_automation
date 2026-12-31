@@ -581,6 +581,23 @@
       },
       "tts_engine": "edge-tts",
       "publish_now": true
+    },
+    {
+      "date": "2026-12-31",
+      "kind": "long",
+      "title": "सूनी हवेली में कौन था?",
+      "video_id": "5CnBRiu97jI",
+      "duration": 664.99,
+      "seed": 222,
+      "images": {
+        "engine": "3d",
+        "clips": 60
+      },
+      "voices": {
+        "narrator": "hi-IN-MadhurNeural"
+      },
+      "tts_engine": "edge-tts",
+      "publish_now": true
     }
   ]
 }

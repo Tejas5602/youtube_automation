@@ -73,12 +73,22 @@
    🎞️  scene 60/60 mandir     10.8s
    ✅ video /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (11.1 min, 172.1 MB)
    🎧 preview: /home/runner/work/youtube_automation/youtube_automation/out/preview.mp4
-   ⏭️  upload skip (SKIP_UPLOAD=1)
+🔑 Credentials env var (YOUTUBE_TOKEN_JSON) se load hue
+♻️  Token refresh ho gaya
+✅ Login ho gaya! token.json save ho gaya. Ab kabhi login nahi karna padega.
+   GitHub Actions ke liye: token.json ka poora text
+   YOUTUBE_TOKEN_JSON secret mein daal do.
+📤 Uploading: सूनी हवेली में कौन था?
+   File: /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (164.2 MB)
+
+✅ Upload ho gaya! Video ID: 5CnBRiu97jI
+   URL: https://www.youtube.com/watch?v=5CnBRiu97jI
+   📤 video_id=5CnBRiu97jI
 {
   "date": "2026-12-31",
   "kind": "long",
   "title": "सूनी हवेली में कौन था?",
-  "video_id": "",
+  "video_id": "5CnBRiu97jI",
   "duration": 664.99,
   "seed": 222,
   "images": {
@@ -89,5 +99,5 @@
     "narrator": "hi-IN-MadhurNeural"
   },
   "tts_engine": "edge-tts",
-  "publish_now": false
+  "publish_now": true
 }

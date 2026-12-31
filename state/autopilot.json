@@ -104,6 +104,23 @@
       },
       "tts_engine": "edge-tts",
       "publish_now": true
+    },
+    {
+      "date": "2026-12-31",
+      "kind": "long",
+      "title": "सूनी हवेली में कौन था?",
+      "video_id": "5CnBRiu97jI",
+      "duration": 664.99,
+      "seed": 222,
+      "images": {
+        "engine": "3d",
+        "clips": 60
+      },
+      "voices": {
+        "narrator": "hi-IN-MadhurNeural"
+      },
+      "tts_engine": "edge-tts",
+      "publish_now": true
     }
   ],
   "fingerprints": [
@@ -155,6 +172,13 @@
       "hash": "edc03d8af9e49f5155da73ef",
       "simhash": 8946099651632790348,
       "title": "झंडापुर: सुनसान बस स्टैंड की कहानी"
+    },
+    {
+      "seed": 222,
+      "kind": "long",
+      "hash": "27484f5877f4ae2fd5641956",
+      "simhash": 7602828431646022149,
+      "title": "सूनी हवेली में कौन था?"
     }
   ]
 }
