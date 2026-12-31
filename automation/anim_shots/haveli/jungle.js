@@ -1,4 +1,5 @@
-// Wrapper: renders this look only. Query ke baaki params (frame, v, cast) aage bhejta hai.
+// Wrapper: is look ko akela render karta hai. Query ke baaki params (cast, gkind,
+// gmode, frame, v) aage bhejta hai — warna har video mein wahi log, wahi bhoot.
 import build from './shot.js';
 export default (stage, q) => {
   const Q = new URLSearchParams(q ? q.toString() : '');

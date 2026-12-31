@@ -1,4 +1,8 @@
-// Wrapper: renders this look only (render.mjs takes one q per call).
+// Wrapper: is look ko akela render karta hai. Query ke baaki params (cast, gkind,
+// gmode, frame, v) aage bhejta hai — warna har video mein wahi log, wahi bhoot.
 import build from './shot.js';
-const Q = new URLSearchParams('look=stairs');
-export default (stage) => build(stage, Q);
+export default (stage, q) => {
+  const Q = new URLSearchParams(q ? q.toString() : '');
+  Q.set('look', 'stairs');
+  return build(stage, Q);
+};
