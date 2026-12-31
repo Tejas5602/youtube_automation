@@ -132,27 +132,25 @@ jobs:
       - name: 🎞️ Clip
         if: steps.s.outputs.run == 'yes' && (github.event_name == 'schedule' || inputs.mode == 'clips' || inputs.mode == 'all')
         run: |
-          set -o pipefail
-          pip install -q imageio-ffmpeg
-          mkdir -p "$GITHUB_WORKSPACE/out/clips"
+          mkdir -p "$GITHUB_WORKSPACE/out/clips" "$GITHUB_WORKSPACE/state"
+          pip install -q imageio-ffmpeg || true
           Q="${{ steps.cast.outputs.q }}"
           if [ -n "${{ inputs.frame }}" ]; then Q="$Q&frame=${{ inputs.frame }}"; fi
-          echo "clip q=[$Q]"
+          { echo "look=${{ matrix.look }}"; echo "q=[$Q]"; } > /tmp/clip.log
           EXTRA=()
           if [ -n "$Q" ]; then EXTRA=(--q "$Q"); fi
-          python automation/render_anim.py \
-            "${EXTRA[@]}" \
+          python automation/render_anim.py "${EXTRA[@]}" \
             --shot "automation/anim_shots/haveli/${{ matrix.look }}.js" \
             --fps ${{ inputs.fps }} --seconds ${{ inputs.seconds }} \
             --size ${{ inputs.size }} --n 1 \
             --out "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.mp4" \
-            --meta "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.json" 2>&1 | tee /tmp/clip.log | tail -12 || true
-          if [ ! -s "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.mp4" ]; then
-            mkdir -p "$GITHUB_WORKSPACE/state"
-            { echo "look=${{ matrix.look }} q=[$Q]"; tail -c 6000 /tmp/clip.log 2>/dev/null; } \
-              > "$GITHUB_WORKSPACE/state/clip_error.txt"
-            exit 1
-          fi
+            --meta "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.json" >> /tmp/clip.log 2>&1 || echo "exit=$?" >> /tmp/clip.log
+          tail -14 /tmp/clip.log
+          cp /tmp/clip.log "$GITHUB_WORKSPACE/state/clip_${{ matrix.look }}.txt"
+          git -C "$GITHUB_WORKSPACE" add -f "state/clip_${{ matrix.look }}.txt" 2>/dev/null || true
+          git -C "$GITHUB_WORKSPACE" -c user.name=ci -c user.email=ci@local commit -q -m "clip log ${{ matrix.look }}" 2>/dev/null || true
+          for i in 1 2 3 4 5; do git -C "$GITHUB_WORKSPACE" pull --rebase --autostash -q && git -C "$GITHUB_WORKSPACE" push -q && break || sleep 6; done || true
+          test -s "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.mp4"
 
       - name: ⬆️ Artifact
         if: steps.s.outputs.run == 'yes' && (github.event_name == 'schedule' || inputs.mode == 'clips' || inputs.mode == 'all')
