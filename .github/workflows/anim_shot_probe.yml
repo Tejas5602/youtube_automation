@@ -137,14 +137,22 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/out/clips"
           Q="${{ steps.cast.outputs.q }}"
           if [ -n "${{ inputs.frame }}" ]; then Q="$Q&frame=${{ inputs.frame }}"; fi
+          echo "clip q=[$Q]"
+          EXTRA=()
+          if [ -n "$Q" ]; then EXTRA=(--q "$Q"); fi
           python automation/render_anim.py \
-            --q "$Q" \
+            "${EXTRA[@]}" \
             --shot "automation/anim_shots/haveli/${{ matrix.look }}.js" \
             --fps ${{ inputs.fps }} --seconds ${{ inputs.seconds }} \
             --size ${{ inputs.size }} --n 1 \
             --out "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.mp4" \
-            --meta "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.json" 2>&1 | tail -12
-          test -s "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.mp4"
+            --meta "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.json" 2>&1 | tee /tmp/clip.log | tail -12
+          if [ ! -s "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.mp4" ]; then
+            mkdir -p "$GITHUB_WORKSPACE/state"
+            { echo "look=${{ matrix.look }} q=[$Q]"; tail -c 6000 /tmp/clip.log 2>/dev/null; } \
+              > "$GITHUB_WORKSPACE/state/clip_error.txt"
+            exit 1
+          fi
 
       - name: ⬆️ Artifact
         if: steps.s.outputs.run == 'yes' && (github.event_name == 'schedule' || inputs.mode == 'clips' || inputs.mode == 'all')
