@@ -23,10 +23,10 @@ export default async function (stage, q) {
     return x - Math.floor(x);
   };
   const pick = (arr, i) => arr[Math.min(arr.length - 1, Math.floor(rnd(i) * arr.length))];
-  const KURTA = ['#3f5f92', '#7a2f28', '#2f6b4a', '#8a6a3c', '#5b4a6e', '#b0763a',
-                 '#3a5a52', '#6b2f3a', '#8f8a7a', '#2f4a6b', '#a25a2a', '#44536b'];
-  const SARI = ['#cfcabd', '#b8442f', '#c9a227', '#7a3b8a', '#3b6e8a', '#c46a8a', '#8a7a4a'];
-  const LOWER = ['#e8e1cf', '#ddd5bd', '#c9c2b0', '#b9b2a0', '#d8d0b8', '#c7bda6'];
+  const KURTA = ['#4a5a72', '#6b4a3a', '#3f4f3e', '#7a6752', '#5a5560', '#8a7458',
+                 '#46564f', '#6b4a44', '#8f8a7c', '#3f4d63', '#7d6247', '#4d5566'];
+  const SARI = ['#cfcabd', '#9c4a3a', '#b09048', '#6a4a70', '#456a7c', '#a86a78', '#7c7050'];
+  const LOWER = ['#ddd6c4', '#cfc8b6', '#c2bba8', '#b6ae9c', '#cbc3b0', '#bfb7a4'];
   const SKIN = ['#8a6446', '#7d5a40', '#96704c', '#6f4f38', '#a07a55', '#8f6b4a'];
   const LEGACY = new Set(['#31323c', '#34353f', '#3a3b46', '#3b3c47', '#3c3d48',
                           '#15161c', '#14151b', '#e4ddcb']);
@@ -2052,7 +2052,7 @@ export default async function (stage, q) {
     dir.normalize();
     const k = frameSel === 2 ? 1
             : frameSel === 1 ? 0.66
-            : 0.30 + 0.46 * smooth(0.15, 0.92, t / SECONDS);
+            : 0.25 + 0.66 * smooth(0.10, 0.90, t / SECONDS);
     const near = head.clone().add(dir.multiplyScalar(1.10 + 1.30 * (1 - k)));
     return {
       ...b,
