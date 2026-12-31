@@ -136,7 +136,7 @@ jobs:
         if: steps.s.outputs.run == 'yes' && (github.event_name == 'schedule' || inputs.mode == 'clips' || inputs.mode == 'all')
         env:
           # schedule par inputs khaali aate hain — isi wajah se 18 clip jobs fail ho rahe the
-          SIZE: ${{ inputs.size || '2560x1440' }}
+          SIZE: ${{ inputs.size || '1920x1080' }}
           FPS: ${{ inputs.fps || '30' }}
           SECS: ${{ inputs.seconds || '8' }}
           NSUB: ${{ inputs.n || '2' }}
