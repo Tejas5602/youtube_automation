@@ -110,7 +110,7 @@ jobs:
           mkdir -p /tmp/out
           Q="look=${{ matrix.look }}&${{ steps.cast.outputs.q }}"
           if [ -n "${{ inputs.frame }}" ]; then Q="$Q&frame=${{ inputs.frame }}"; fi
-          node render.mjs --stills=1,6 --n=1 --size=${{ inputs.size }} \
+          node render.mjs --stills=1,6 --n=1 --size=${{ inputs.size || '1920x1080' }} \
             --q="$Q" \
             "$GITHUB_WORKSPACE/automation/anim_shots/haveli" \
             --out=/tmp/out > /tmp/still.log 2>&1 || true
@@ -124,13 +124,18 @@ jobs:
           # koi still na bane to error commit karo aur step fail karo (warna chupchaap pass ho jaata hai)
           if ! ls /tmp/out/still_*.png >/dev/null 2>&1; then
             mkdir -p "$GITHUB_WORKSPACE/state"
-            printf '%s\n' "look=${{ matrix.look }} size=${{ inputs.size }}" > "$GITHUB_WORKSPACE/state/still_error.txt"
+            printf '%s\n' "look=${{ matrix.look }} size=${{ inputs.size || '1920x1080' }}" > "$GITHUB_WORKSPACE/state/still_error.txt"
             { echo "--- log ---"; tail -c 8000 /tmp/still.log; } >> "$GITHUB_WORKSPACE/state/still_error.txt"
             echo "❌ still render nahi hua"; exit 1
           fi
 
       - name: 🎞️ Clip
         if: steps.s.outputs.run == 'yes' && (github.event_name == 'schedule' || inputs.mode == 'clips' || inputs.mode == 'all')
+        env:
+          # schedule par inputs khaali aate hain — isi wajah se 18 clip jobs fail ho rahe the
+          SIZE: ${{ inputs.size || '2560x1440' }}
+          FPS: ${{ inputs.fps || '30' }}
+          SECS: ${{ inputs.seconds || '8' }}
         run: |
           mkdir -p "$GITHUB_WORKSPACE/out/clips" "$GITHUB_WORKSPACE/state"
           pip install -q imageio-ffmpeg || true
@@ -141,8 +146,8 @@ jobs:
           if [ -n "$Q" ]; then EXTRA=(--q "$Q"); fi
           python automation/render_anim.py "${EXTRA[@]}" \
             --shot "automation/anim_shots/haveli/${{ matrix.look }}.js" \
-            --fps ${{ inputs.fps }} --seconds ${{ inputs.seconds }} \
-            --size ${{ inputs.size }} --n 1 \
+            --fps "$FPS" --seconds "$SECS" \
+            --size "$SIZE" --n 1 \
             --out "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.mp4" \
             --meta "$GITHUB_WORKSPACE/out/clips/${{ matrix.look }}.json" >> /tmp/clip.log 2>&1 || echo "exit=$?" >> /tmp/clip.log
           tail -14 /tmp/clip.log
@@ -223,6 +228,8 @@ jobs:
           ls -l out/clips | head -20
           ARGS=""
           if [ "$PUB" = "true" ]; then ARGS="--publish-now"; fi
+          # schedule par seed khaali aata hai — din se seed banao
+          SEED=${SEED:-$(date +%Y%m%d)}
           python -u automation/anim_video.py --build \
             --clips "$PWD/out/clips" --out "$PWD/out" --seed $SEED $ARGS 2>&1 | tee /tmp/build.log
 
