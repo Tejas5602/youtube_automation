@@ -1,3 +1,95 @@
-usage: anim_video.py [-h] [--build] [--clips CLIPS] [--out OUT] [--seed SEED]
-                     [--publish-now] [--dry-run]
-anim_video.py: error: argument --seed: expected one argument
+📖 kahani...
+   🎭 genre: mystery
+   ✅ unique kahani (seed 111, try 1)
+  🎭 1 voice segments
+  🎙️  TTS: 7103 chars, voice=hi-IN-MadhurNeural, rate=+0%, pitch=+0Hz
+  ✅ Audio: 683s (11.4 min), 1578 words, engine=edge-tts
+   🔊 loudness normalized (-16 LUFS)
+  ✅ Drama audio: 11.4 min | voices: narrator=hi-IN-MadhurNeural
+  ⏱️  Attempt 1: 11.4 min (target 10.3-40.0 min)
+   ✅ audio 11.4 min
+   🎬 62 scenes, looks: room(12s), gate(12s), path(12s), bazaar(9s), roof(14s), courtyard(10s), gaon(12s), bazaar(12s), path(13s), gaon(14s), stairs(13s), pul(9s), kuaan(12s), roof(14s), gate(9s), room(9s), door(8s), khet(11s), room(9s), mandir(17s), door(13s), kabristan(13s), gate(8s), kothri(12s), gaon(11s), door(13s), angana(10s), jungle(8s), mandir(13s), path(15s), khet(13s), courtyard(10s), stairs(8s), door(11s), kabristan(11s), kuaan(9s), room(11s), kothri(12s), pul(10s), angana(9s), gate(11s), jungle(10s), courtyard(10s), stairs(9s), roof(12s), mandir(8s), kabristan(13s), kuaan(10s), bazaar(11s), kothri(8s), room(9s), pul(8s), gaon(14s), khet(9s), angana(15s), gate(10s), jungle(8s), gaon(13s), courtyard(14s), stairs(9s), roof(11s), bazaar(8s)
+   🎵 bed: 70 cues, 11.4 min
+   🎵 music + sound effects mix ho gaye
+   🎞️  scene 1/62 room       12.4s
+   🎞️  scene 2/62 gate       12.0s
+   🎞️  scene 3/62 path       11.6s
+   🎞️  scene 4/62 bazaar      9.0s
+   🎞️  scene 5/62 roof       14.0s
+   🎞️  scene 6/62 courtyard  10.0s
+   🎞️  scene 7/62 gaon       12.1s
+   🎞️  scene 8/62 bazaar     12.1s
+   🎞️  scene 9/62 path       12.9s
+   🎞️  scene 10/62 gaon       14.5s
+   🎞️  scene 11/62 stairs     13.3s
+   🎞️  scene 12/62 pul         9.3s
+   🎞️  scene 13/62 kuaan      11.8s
+   🎞️  scene 14/62 roof       14.1s
+   🎞️  scene 15/62 gate        8.7s
+   🎞️  scene 16/62 room        9.2s
+   🎞️  scene 17/62 door        8.4s
+   🎞️  scene 18/62 khet       11.4s
+   🎞️  scene 19/62 room        8.9s
+   🎞️  scene 20/62 mandir     16.6s
+   🎞️  scene 21/62 door       12.9s
+   🎞️  scene 22/62 kabristan  12.9s
+   🎞️  scene 23/62 gate        8.4s
+   🎞️  scene 24/62 kothri     12.5s
+   🎞️  scene 25/62 gaon       10.7s
+   🎞️  scene 26/62 door       12.7s
+   🎞️  scene 27/62 angana     10.1s
+   🎞️  scene 28/62 jungle      8.1s
+   🎞️  scene 29/62 mandir     12.9s
+   🎞️  scene 30/62 path       14.7s
+   🎞️  scene 31/62 khet       13.1s
+   🎞️  scene 32/62 courtyard   9.6s
+   🎞️  scene 33/62 stairs      8.0s
+   🎞️  scene 34/62 door       10.9s
+   🎞️  scene 35/62 kabristan  10.7s
+   🎞️  scene 36/62 kuaan       9.2s
+   🎞️  scene 37/62 room       10.7s
+   🎞️  scene 38/62 kothri     11.8s
+   🎞️  scene 39/62 pul        10.2s
+   🎞️  scene 40/62 angana      9.1s
+   🎞️  scene 41/62 gate       11.1s
+   🎞️  scene 42/62 jungle      9.6s
+   🎞️  scene 43/62 courtyard   9.9s
+   🎞️  scene 44/62 stairs      8.8s
+   🎞️  scene 45/62 roof       11.9s
+   🎞️  scene 46/62 mandir      8.3s
+   🎞️  scene 47/62 kabristan  12.6s
+   🎞️  scene 48/62 kuaan      10.1s
+   🎞️  scene 49/62 bazaar     10.5s
+   🎞️  scene 50/62 kothri      8.2s
+   🎞️  scene 51/62 room        9.3s
+   🎞️  scene 52/62 pul         8.4s
+   🎞️  scene 53/62 gaon       14.1s
+   🎞️  scene 54/62 khet        9.3s
+   🎞️  scene 55/62 angana     15.2s
+   🎞️  scene 56/62 gate       10.1s
+   🎞️  scene 57/62 jungle      8.4s
+   🎞️  scene 58/62 gaon       13.4s
+   🎞️  scene 59/62 courtyard  13.8s
+   🎞️  scene 60/62 stairs      9.4s
+   🎞️  scene 61/62 roof       11.2s
+   🎞️  scene 62/62 bazaar      7.6s
+   ✅ video /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (11.4 min, 190.5 MB)
+   🎧 preview: /home/runner/work/youtube_automation/youtube_automation/out/preview.mp4
+   ⏭️  upload skip (SKIP_UPLOAD=1)
+{
+  "date": "2026-12-31",
+  "kind": "long",
+  "title": "बंद कारखाना का राज़",
+  "video_id": "",
+  "duration": 682.75,
+  "seed": 111,
+  "images": {
+    "engine": "3d",
+    "clips": 62
+  },
+  "voices": {
+    "narrator": "hi-IN-MadhurNeural"
+  },
+  "tts_engine": "edge-tts",
+  "publish_now": false
+}
