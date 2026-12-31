@@ -142,8 +142,11 @@ export default async function (stage, q) {
   // ---------------------------------------------------------------- materials
   const stone = stage.weather(new THREE.MeshStandardMaterial({ color: '#3b352c', roughness: 0.98, metalness: 0 }), { mix: 0.45 });
   const stoneDark = stage.weather(new THREE.MeshStandardMaterial({ color: '#241f19', roughness: 1, metalness: 0 }), { mix: 0.45 });
-  const ground = stage.weather(new THREE.MeshStandardMaterial({ color: '#211d17', roughness: 0.95, metalness: 0.0 }), { mix: 0.35 });
-  const mud = stage.weather(new THREE.MeshStandardMaterial({ color: '#2a2118', roughness: 0.9, metalness: 0.02 }), { mix: 0.5 });
+  // Sukhi mitti: weather ka mix kam, warna roughness gir ke zameen paani jaisi
+  // chamakti hai aur har scene mein baadh jaisa lagta hai.
+  const ground = stage.weather(new THREE.MeshStandardMaterial({ color: '#211d17', roughness: 0.97, metalness: 0.0 }),
+    { mix: 0.10, bump: 0.22, size: 3.0 });
+  const mud = stage.weather(new THREE.MeshStandardMaterial({ color: '#2a2118', roughness: 0.95, metalness: 0.0 }), { mix: 0.18, bump: 0.25, size: 2.0 });
   const bark = new THREE.MeshStandardMaterial({ color: '#16130f', roughness: 1 });
   const black = new THREE.MeshBasicMaterial({ color: '#04050a' });
   const glow = (r, g, b) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b) });
@@ -1927,7 +1930,7 @@ export default async function (stage, q) {
     water.rotation.x = -Math.PI / 2;
     water.position.set(0, -2.5, -8);
     stage.scene.add(water);
-    box(30, 1.1, 7.5, stone, 0, 0.55, 0);
+    box(30, 1.1, 7.5, stone, 0, -0.55, 0);   // pul ka upar = y 0, log theek khade hon
     for (const px of [-11, -3.7, 3.7, 11]) box(2.2, 3.6, 7.9, stoneDark, px, -1.8, 0);
     for (let i = 0; i < 12; i++) box(0.5, 0.9, 0.5, stone, -13 + i * 2.36, 1.5, 3.4);
     box(28, 0.22, 0.7, stone, 0, 2.0, 3.4);
