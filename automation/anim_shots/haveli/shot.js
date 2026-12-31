@@ -1129,7 +1129,7 @@ export default async function (stage, q) {
   let camera, at = () => {}, look_set = { exposure: 1.30, contrast: 1.24, grain: 0.015, corner: 0.28 };
 
   if (look === 'gate') {
-    plane(220, 220, ground, 0, 0, 0);
+    plane(620, 620, ground, 0, 0, 0);
     plane(3.4, 26, stoneDark, 0.4, 0.012, -1);
     facade();
     gateAt();
@@ -1154,7 +1154,7 @@ export default async function (stage, q) {
       return { eye: V(1.25 - 0.4 * e, 1.72 + 0.1 * e, 10.0 - 3.4 * e), look: V(0.1, 5.05, -15.4), fov: 46, blur: 0.012 };
     };
   } else if (look === 'courtyard') {
-    plane(220, 220, ground, 0, 0, 0);
+    plane(620, 620, ground, 0, 0, 0);
     facade(-19);
     banyan(-13, -4);
     banyan(13.5, -3);
@@ -1271,7 +1271,7 @@ export default async function (stage, q) {
     };
     look_set = { exposure: 1.35, contrast: 1.30, grain: 0.018, corner: 0.32 };
   } else if (look === 'well') {
-    plane(120, 120, ground, 0, 0, 0);
+    plane(620, 620, ground, 0, 0, 0);
     // looking down: a stone rim, water far below with one light in it
     const rim = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.62, 1.1, 30, 1, true), stone);
     rim.position.set(0, 0.55, 0);
@@ -1305,7 +1305,7 @@ export default async function (stage, q) {
     };
     look_set = { exposure: 1.3, contrast: 1.30, grain: 0.018, corner: 0.32 };
   } else if (look === 'roof') {
-    plane(220, 220, ground, 0, 0, 0);
+    plane(620, 620, ground, 0, 0, 0);
     // we stand on the roof: battlements in the foreground, courtyard far below
     box(30, 0.5, 14, stone, 0, 0, -2);
     for (let i = 0; i < 13; i++) box(0.8, 0.85, 0.9, stone, -14.4 + i * 2.4, 0.65, 4.8);
@@ -1328,7 +1328,7 @@ export default async function (stage, q) {
       };
     };
   } else if (look === 'path') {
-    plane(300, 300, mud, 0, 0, 0);
+    plane(620, 620, mud, 0, 0, 0);
     plane(3.6, 90, stage.weather(new THREE.MeshStandardMaterial({ color: '#332a20', roughness: 0.85 }), { mix: 0.4 }), 0, 0.015, -18);
     banyan(-7.5, -6);
     banyan(8.2, -14);
@@ -1473,7 +1473,7 @@ export default async function (stage, q) {
     };
     look_set = { exposure: 1.32, contrast: 1.28, grain: 0.016, corner: 0.30 };
   } else if (look === 'kabristan') {
-    plane(240, 240, stage.weather(new THREE.MeshStandardMaterial({ color: '#2a2119', roughness: 0.97, metalness: 0 }), { mix: 0.3 }), 0, 0, 0);
+    plane(620, 620, stage.weather(new THREE.MeshStandardMaterial({ color: '#2a2119', roughness: 0.97, metalness: 0 }), { mix: 0.3, glsl: grain(0.24, 2.4) }), 0, 0, 0);
     for (let i = 0; i < 18; i++) {
       const x = -13 + 26 * hash(i, 31);
       const z = -3 - 30 * hash(i, 32);
@@ -1514,7 +1514,7 @@ export default async function (stage, q) {
     };
     look_set = { exposure: 1.28, contrast: 1.30, grain: 0.02, corner: 0.34 };
   } else if (look === 'kuaan') {
-    plane(200, 200, mud, 0, 0, 0);
+    plane(620, 620, mud, 0, 0, 0);
     const rim = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.63, 1.15, 30, 1, true), stone);
     rim.position.set(0, 0.57, -2.0);
     stage.scene.add(rim);
@@ -1660,7 +1660,7 @@ export default async function (stage, q) {
     const woodM = new THREE.MeshStandardMaterial({ color: '#4a3320', roughness: 0.9 });
     const clothM = new THREE.MeshStandardMaterial({ color: '#b8442f', roughness: 0.95 });
 
-    plane(260, 260, dirt, 0, 0, 0);
+    plane(620, 620, dirt, 0, 0, 0);
     plane(5.0, 110, laneM, 0, 0.02, -22);
 
     // dono or ke ghar
@@ -1732,7 +1732,7 @@ export default async function (stage, q) {
     const ragM = new THREE.MeshStandardMaterial({ color: '#b8b0a0', roughness: 0.96 });
     const farM = new THREE.MeshStandardMaterial({ color: '#7a6242', roughness: 0.95 });
 
-    plane(300, 300, soil, 0, 0, 0);
+    plane(620, 620, soil, 0, 0, 0);
     plane(3.4, 120, pathM, 0, 0.02, -24);
 
     for (let i = 0; i < 26; i++) {
@@ -1817,7 +1817,7 @@ export default async function (stage, q) {
     const thatchM = new THREE.MeshStandardMaterial({ color: '#8a6a3a', roughness: 1 });
     const stoneM = new THREE.MeshStandardMaterial({ color: '#8e8778', roughness: 0.96 });
 
-    plane(240, 240, floorM, 0, 0, 0);
+    plane(620, 620, floorM, 0, 0, 0);
 
     // teen taraf deewar — aangan band
     box(26, 6.2, 0.7, wallM, 0, 3.1, -13.0);
@@ -1889,7 +1889,7 @@ export default async function (stage, q) {
     const bushM = new THREE.MeshStandardMaterial({ color: '#26381b', roughness: 0.95 });
     const grassM = new THREE.MeshStandardMaterial({ color: '#33291c', roughness: 1 });
 
-    plane(320, 320, soil, 0, 0, 0);
+    plane(620, 620, soil, 0, 0, 0);
     plane(2.8, 130, pathM, 0, 0.02, -26);
 
     // ped: paas ke bade, door ke chhote
@@ -1943,7 +1943,7 @@ export default async function (stage, q) {
     };
 
   } else if (look === 'pul') {
-    plane(300, 300, mud, 0, -3.4, 0);
+    plane(620, 620, mud, 0, -3.4, 0);
     const water = new THREE.Mesh(new THREE.PlaneGeometry(300, 140),
       new THREE.MeshStandardMaterial({ color: '#0a1218', roughness: 0.16, metalness: 0.62 }));
     water.rotation.x = -Math.PI / 2;
@@ -2058,8 +2058,8 @@ export default async function (stage, q) {
   if (!indoor) {
     // door ke ped: tana + gol patte. InstancedMesh — 400 alag mesh render ko
     // bahut slow kar dete the, ab sirf 2 draw call.
-    const leafC = day ? '#3f4c38' : '#0d1016';
-    const trunkC = day ? '#2a231a' : '#0a0c11';
+    const leafC = day ? '#2f3c2a' : '#0b0e13';
+    const trunkC = day ? '#1e1a13' : '#090b0f';
     const leafM = new THREE.MeshBasicMaterial({ color: leafC, transparent: true, opacity: day ? 0.92 : 0.96 });
     const trunkM = new THREE.MeshBasicMaterial({ color: trunkC, transparent: true, opacity: 0.95 });
     const spots = [];
