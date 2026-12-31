@@ -240,6 +240,7 @@ export default async function (stage, q) {
                     turban = null, blink = true, beard = null, lower = null }) => {
     const root = new THREE.Group();
     stage.scene.add(root);
+    people.push(root);
 
     // is kahani ke is aadmi ka apna rang-roop
     const pi = personN++;
@@ -260,7 +261,7 @@ export default async function (stage, q) {
         });
     const skin = black
       ? new THREE.MeshBasicMaterial({ color: '#030407', transparent: true, opacity: 1 })
-      : new THREE.MeshStandardMaterial({ color: skinC, roughness: 0.95, transparent: true, opacity: 1 });
+      : new THREE.MeshStandardMaterial({ color: skinC, roughness: 0.66, metalness: 0.02, transparent: true, opacity: 1 });
     const hairM = black
       ? new THREE.MeshBasicMaterial({ color: '#030407', transparent: true, opacity: 1 })
       : new THREE.MeshStandardMaterial({ color: '#0a0908', roughness: 1, transparent: true, opacity: 1 });
@@ -339,12 +340,36 @@ export default async function (stage, q) {
     const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.150, 0.075, 0.150), skin);
     jaw.position.set(0, -0.075, 0.012);
     headG.add(jaw);
+    // thuddi
+    const chin = new THREE.Mesh(new THREE.SphereGeometry(0.040, 10, 9), skin);
+    chin.position.set(0, -0.112, 0.062);
+    chin.scale.set(1.05, 0.85, 0.75);
+    headG.add(chin);
+    // gaal
+    for (const sx of [-1, 1]) {
+      const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 9), skin);
+      cheek.position.set(0.056 * sx, -0.028, 0.078);
+      cheek.scale.set(0.95, 0.78, 0.62);
+      headG.add(cheek);
+    }
 
     const hair = new THREE.Mesh(
       new THREE.SphereGeometry(0.140, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.44), hairM);
     hair.position.set(0, 0.004, -0.010);
     hair.scale.set(1.03, 1.14, 1.03);   // sar thoda lamba hai, baal uske bahar baithein
     headG.add(hair);
+    // baalon ka rang: jawaan ke kaale, budhon ke safed
+    const grey = rnd(pi * 23 + 8) > 0.74;
+    if (grey && !black) {
+      hairM.color.setRGB(0.62, 0.60, 0.55);
+    }
+    if (sari) {
+      // aurat ka juda, gardan ke peeche
+      const bun = new THREE.Mesh(new THREE.SphereGeometry(0.072, 10, 9), hairM);
+      bun.position.set(0, -0.055, -0.115);
+      bun.scale.set(1, 0.85, 0.8);
+      headG.add(bun);
+    }
     // maathe par baalon ki chhoti lahar — warna baal helmet jaise lagte hain
     for (let i = -2; i <= 2; i++) {
       const fr = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.030, 0.020), hairM);
@@ -373,6 +398,15 @@ export default async function (stage, q) {
       iris.position.set(0.0015 * sx, -0.0005, 0.013);
       iris.scale.set(1, 1, 0.5);
       eg.add(iris);
+      // aankh mein halki chamak — bina iske aankh murda lagti hai
+      const spark = new THREE.Mesh(new THREE.SphereGeometry(0.0035, 6, 5), eyeWhiteM);
+      spark.position.set(0.004 * sx, 0.005, 0.020);
+      eg.add(spark);
+      // upar ki palak
+      const lid = new THREE.Mesh(new THREE.BoxGeometry(0.050, 0.012, 0.020), skin);
+      lid.position.set(0.0005 * sx, 0.016, 0.004);
+      lid.rotation.z = 0.10 * sx;
+      eg.add(lid);
       headG.add(eg);
       eyes.push(eg);
     }
@@ -452,6 +486,12 @@ export default async function (stage, q) {
       root.add(btn);
     }
 
+    // chehre ke saamne chhoti roshni — warna raat ke scene mein muh andhere mein
+    // doob jaata hai aur chehra dikhta hi nahi
+    const faceLight = new THREE.PointLight('#ffd7b0', 0, 3.4, 2);
+    faceLight.position.set(0, 1.60, 0.62);
+    root.add(faceLight);
+
     // paon
     for (const sx of [-1, 1]) {
       const foot = new THREE.Mesh(new THREE.BoxGeometry(0.100, 0.055, 0.205), skin);
@@ -515,6 +555,7 @@ export default async function (stage, q) {
         for (const m of parts) m.opacity = op;
         root.visible = op > 0.02;
       }
+      faceLight.intensity = 3.6 * op;
     };
     chars.push(tick);
     return root;
@@ -1062,6 +1103,7 @@ export default async function (stage, q) {
 
   // ---------------------------------------------------------------- looks
   const chars = [];
+  const people = [];   // har aadmi ka root — camera chehre par le jaane ke liye
   let _shadows = false;
   let camera, at = () => {}, look_set = { exposure: 1.30, contrast: 1.24, grain: 0.015, corner: 0.28 };
 
@@ -1985,6 +2027,41 @@ export default async function (stage, q) {
     person({ from: [2.6, 1.10, 2.4], ry: 0.15, sari: true, walk: false, fade: false });
     ghost({ from: [1.0, -2.8, 6.2], to: [0.8, 1.15, 4.8], appear: 2.0, vanish: 6.8, scale: 1.6 });
   }
+
+  // ---------------------------------------------------------------- camera chehre par
+  // Har clip drishya se shuru hoti hai aur chehre par khatam — isliye har scene
+  // mein insaan ka muh saaf dikhta hai. Pehle camera ko pata hi nahi tha ki
+  // aadmi kahan khada hai.
+  const camRaw = camera;
+  camera = (t) => {
+    const b = camRaw(t);
+    if (!people.length) return b;
+    const eye0 = V(b.eye.x, b.eye.y, b.eye.z);
+    const look0 = V(b.look.x, b.look.y, b.look.z);
+    let best = null, bd = Infinity;
+    for (const r of people) {
+      if (r.visible === false) continue;
+      const d = r.position.distanceTo(look0);
+      if (d < bd) { bd = d; best = r; }
+    }
+    if (!best) return b;
+    const sy = best.scale.y || 1;
+    const head = V(best.position.x, best.position.y + 1.60 * sy, best.position.z);
+    const dir = eye0.clone().sub(head);
+    if (dir.length() < 0.08) return b;
+    dir.normalize();
+    const k = frameSel === 2 ? 1
+            : frameSel === 1 ? 0.66
+            : 0.30 + 0.46 * smooth(0.15, 0.92, t / SECONDS);
+    const near = head.clone().add(dir.multiplyScalar(1.10 + 1.30 * (1 - k)));
+    return {
+      ...b,
+      eye: eye0.clone().lerp(near, k),
+      look: look0.clone().lerp(head, Math.min(1, k * 1.10)),
+      fov: b.fov + (33 - b.fov) * k,
+      blur: (b.blur || 0.010) * (1 - 0.35 * k),
+    };
+  };
 
   return {
     seconds: SECONDS,
