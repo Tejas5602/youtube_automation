@@ -332,9 +332,9 @@ export default async function (stage, q) {
     const mk = (c, r = 0.6, m = 0.05) => black
       ? new THREE.MeshBasicMaterial({ color: '#030407', transparent: true, opacity: 1 })
       : new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, transparent: true, opacity: 1 });
-    const eyeWhiteM = mk('#ded7c9', 0.35, 0.02);
+    const eyeWhiteM = mk('#cbc2b1', 0.52, 0.02);
     const irisM = mk('#20130f', 0.22, 0.10);
-    const lipM = mk('#7a4638', 0.58, 0.02);
+    const lipM = mk('#7d5a4c', 0.66, 0.02);
     const mouthM = mk('#180b09', 0.90, 0.0);
     const teethM = mk('#ded8c6', 0.40, 0.02);
     const socketM = black ? mk('#030407', 1, 0)
@@ -366,24 +366,24 @@ export default async function (stage, q) {
     // aankh: socket, safed, putli, palak
     const eyes = [];
     for (const sx of [-1, 1]) {
-      blob(socketM, 0.048 * sx, 0.014, 0.100, 0.040, 0, 0, 1.05, 0.80, 0.38);
+      blob(socketM, 0.048 * sx, 0.016, 0.096, 0.040, 0, 0, 1.02, 0.86, 0.34);
       const eg = new THREE.Group();
-      eg.position.set(0.048 * sx, 0.016, 0.109);
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.021, 12, 10), eyeWhiteM);
-      ball.scale.set(1.12, 0.94, 0.60);
+      eg.position.set(0.048 * sx, 0.016, 0.107);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.020, 12, 10), eyeWhiteM);
+      ball.scale.set(1.05, 0.88, 0.42);
       eg.add(ball);
       const iris = new THREE.Mesh(new THREE.SphereGeometry(0.0088, 10, 8), irisM);
-      iris.position.set(0.0012 * sx, -0.0008, 0.010);
-      iris.scale.set(1, 1, 0.42);
+      iris.position.set(0.0012 * sx, -0.0008, 0.0072);
+      iris.scale.set(1, 1, 0.34);
       eg.add(iris);
-      const spark = new THREE.Mesh(new THREE.SphereGeometry(0.0026, 6, 5), eyeWhiteM);
-      spark.position.set(0.0034 * sx, 0.0044, 0.015);
+      const spark = new THREE.Mesh(new THREE.SphereGeometry(0.0022, 6, 5), eyeWhiteM);
+      spark.position.set(0.0032 * sx, 0.0040, 0.0112);
       eg.add(spark);
       const lid = new THREE.Mesh(
         new THREE.SphereGeometry(0.020, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.52), skin);
       lid.position.set(0, 0.004, 0.002);
       lid.rotation.x = -0.75;
-      lid.scale.set(1.12, 0.95, 0.66);
+      lid.scale.set(1.10, 0.92, 0.50);
       eg.add(lid);
       headG.add(eg);
       eyes.push({ g: eg, lid });
@@ -411,11 +411,11 @@ export default async function (stage, q) {
     headG.add(mouth);
     const lipU = new THREE.Mesh(new THREE.SphereGeometry(0.027, 12, 8), lipM);
     lipU.position.set(0, -0.054, 0.115);
-    lipU.scale.set(1.00, 0.34, 0.42);
+    lipU.scale.set(0.94, 0.28, 0.36);
     headG.add(lipU);
     const lipL = new THREE.Mesh(new THREE.SphereGeometry(0.025, 12, 8), lipM);
     lipL.position.set(0, -0.072, 0.112);
-    lipL.scale.set(1.02, 0.40, 0.42);
+    lipL.scale.set(0.96, 0.34, 0.36);
     headG.add(lipL);
     const teeth = new THREE.Mesh(new THREE.SphereGeometry(0.021, 10, 8), teethM);
     teeth.position.set(0, -0.060, 0.117);
@@ -443,10 +443,20 @@ export default async function (stage, q) {
 
     // baal: khopdi ke ooper aur peeche, maatha khula
     const hair = new THREE.Mesh(
-      new THREE.SphereGeometry(0.128, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.33), hairM);
-    hair.position.set(0, 0.008, -0.010);
-    hair.scale.set(1.00, 1.12, 1.02);
+      new THREE.SphereGeometry(0.130, 20, 14, Math.PI * 0.5 + 0.86, Math.PI * 2 - 1.72, 0, Math.PI * 0.56),
+      hairM);
+    hair.position.set(0, 0.004, -0.002);
+    hair.scale.set(1.00, 1.10, 1.02);
     headG.add(hair);
+    // chehre ke dono taraf thoda baal aage — maatha poora ganja nahi lagta
+    for (const sx of [-1, 1]) {
+      const bAng = new THREE.Mesh(
+        new THREE.SphereGeometry(0.130, 16, 12, Math.PI * 0.5 - 0.86 + (sx > 0 ? 0 : Math.PI - 0.42), 0.42, 0, Math.PI * 0.46),
+        hairM);
+      bAng.position.set(0, 0.004, -0.002);
+      bAng.scale.set(1.00, 1.10, 1.02);
+      headG.add(bAng);
+    }
     const back = new THREE.Mesh(new THREE.SphereGeometry(0.110, 14, 10), hairM);
     back.position.set(0, 0.006, -0.058);
     back.scale.set(0.98, 1.02, 0.72);
@@ -2073,7 +2083,7 @@ export default async function (stage, q) {
     const k = frameSel === 2 ? 1
             : frameSel === 1 ? 0.66
             : 0.25 + 0.66 * smooth(0.10, 0.90, t / SECONDS);
-    const near = head.clone().add(dir.multiplyScalar(1.10 + 1.30 * (1 - k)));
+    const near = head.clone().add(dir.multiplyScalar(1.62 + 1.15 * (1 - k)));
     return {
       ...b,
       eye: eye0.clone().lerp(near, k),
