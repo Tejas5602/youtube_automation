@@ -282,7 +282,7 @@ export default async function (stage, q) {
                     body = null, skinTone = null, black = false,
                     win = null, phase = 0, talk = false, moustache = null,
                     turban = null, blink = true, beard = null, lower = null,
-                    photo = null }) => {
+                    photo = null, photoTint = null }) => {
     const root = new THREE.Group();
     stage.scene.add(root);
     people.push(root);
@@ -315,7 +315,7 @@ export default async function (stage, q) {
     // kaun sa asli chehra — sari wali aurat, chhoti ladki, ya aadmi
     const photoName = photo || (sari ? 'woman'
       : (scale < 0.82 ? 'girl' : ['man', 'young', 'man', 'old'][pi % 4]));
-    const shot = photoPerson(root, photoName, { black });
+    const shot = photoPerson(root, photoName, { black, tint: photoTint });
     parts.push(shot.m);
 
     const limb = (len, r, mat, px, py) => {
@@ -923,7 +923,8 @@ export default async function (stage, q) {
     if (noGhost) {
       return person({ from: [from[0], from[1] || 0, from[2]], to: [to[0], to[1] || 0, to[2]],
                       ry, walk, steps, fade: false, win,
-                      scale: scale * 1.02, body: '#1e2026', lower: '#22242a' });
+                      scale: scale * 1.02, body: '#1e2026', lower: '#22242a',
+                      photo: 'man', photoTint: '#6d7385' });
     }
     const root = new THREE.Group();
     root.position.set(from[0], from[1], from[2]);
@@ -931,156 +932,42 @@ export default async function (stage, q) {
     root.scale.setScalar(scale);
     stage.scene.add(root);
 
-    const skin = new THREE.MeshStandardMaterial({ color: '#666b5e', roughness: 0.9, transparent: true, opacity: 1 });
-    const dark = new THREE.MeshStandardMaterial({ color: '#33362d', roughness: 0.95, transparent: true, opacity: 1 });
-    const boneM = new THREE.MeshStandardMaterial({ color: '#cdc5ac', roughness: 0.85, transparent: true, opacity: 1 });
-    const mats = [skin, dark, boneM];
+    // Bhoot ka chehra bhi asli photo — pehle pasliyaan aur red googly aankhon wala
+    // cartoon tha jo darr ke bajaay hansi laata tha.
+    const ghostFace = ghostKind === 1 ? 'girl' : (ghostKind === 2 ? 'old' : 'ghost');
+    const photo = photoPerson(root, ghostFace, {
+      black: ghostKind === 3,
+      tint: ghostKind === 3 ? '#0b0d13' : '#c9d7dd',
+      opacity: 0.88,
+      strength: ghostKind === 3 ? 0 : 0.34,
+    });
+    const mats = [photo.m];
 
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.20, 1.25, 10), skin);
-    torso.position.set(0, 1.62, 0);
-    torso.rotation.x = lean;
-    root.add(torso);
-
-    const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), dark);
-    pelvis.position.y = 1.02;
-    root.add(pelvis);
-
-    for (let i = 0; i < 4; i++) {
-      const rib = new THREE.Mesh(new THREE.TorusGeometry(0.235 - i * 0.02, 0.028, 6, 12), boneM);
-      rib.rotation.x = Math.PI / 2;
-      rib.position.set(0, 1.36 + i * 0.20, 0.03);
-      root.add(rib);
-    }
-
-    const shoulders = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.16, 0.26), skin);
-    shoulders.position.y = 2.18;
-    root.add(shoulders);
-
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.10, 0.30, 8), skin);
-    neck.position.set(0, 2.34, 0.04);
-    root.add(neck);
-
-    const headPivot = new THREE.Group();
-    headPivot.position.set(0, 2.40, 0.10);
-    headPivot.rotation.x = 0.16;
-    root.add(headPivot);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.20, 14, 12), skin);
-    head.scale.set(1, 0.92, 1.25);
-    head.position.set(0, 0.08, 0.06);
-    headPivot.add(head);
-
-    const mouthMat = new THREE.MeshBasicMaterial({ color: '#05060a', transparent: true, opacity: 1 });
-    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.075, 0.12), mouthMat);
-    mouth.position.set(0, 0.01, 0.24);
-    headPivot.add(mouth);
-    for (let i = 0; i < 6; i++) {
-      const th = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.06, 4), boneM);
-      th.position.set(-0.09 + i * 0.036, 0.035, 0.275);
-      th.rotation.x = Math.PI;
-      headPivot.add(th);
-    }
-
-    const eyeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(4.2, 0.5, 0.22) });
-    const haloMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 0.16, 0.07), transparent: true, opacity: 0.30, depthWrite: false });
-    for (const ex of [-0.072, 0.072]) {
-      const halo = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), haloMat);
-      halo.position.set(ex, 0.115, 0.215);
-      headPivot.add(halo);
-      const e = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), eyeMat);
-      e.position.set(ex, 0.12, 0.243);
-      headPivot.add(e);
-    }
-    // jabda, taaki muh chehra lagे
-    const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.055, 0.14), dark);
-    jaw.position.set(0, -0.06, 0.20);
-    headPivot.add(jaw);
-
-    for (let i = 0; i < 5; i++) {
-      const sp = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.16 + 0.03 * i, 5), boneM);
-      sp.position.set(0, 1.50 + i * 0.18, -0.15);
-      sp.rotation.x = -0.5;
-      root.add(sp);
-    }
-
-    const arm = (side) => {
-      const g = new THREE.Group();
-      g.position.set(side * 0.33, 2.16, 0);
-      const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.06, 0.72, 8), skin);
-      upper.position.y = -0.36;
-      g.add(upper);
-      const elbow = new THREE.Group();
-      elbow.position.y = -0.72;
-      const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.045, 0.68, 8), skin);
-      fore.position.y = -0.34;
-      elbow.add(fore);
-      for (let f = 0; f < 3; f++) {
-        const finger = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.010, 0.26, 5), dark);
-        finger.position.set((f - 1) * 0.045, -0.80, 0);
-        finger.rotation.z = (f - 1) * 0.12;
-        elbow.add(finger);
-      }
-      g.add(elbow);
-      root.add(g);
-      return { g, elbow };
-    };
-    const armL = arm(-1), armR = arm(1);
-
-    const leg = (side) => {
-      const g = new THREE.Group();
-      g.position.set(side * 0.16, 1.02, 0);
-      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.085, 0.55, 8), dark);
-      thigh.position.y = -0.275;
-      g.add(thigh);
-      const knee = new THREE.Group();
-      knee.position.y = -0.55;
-      const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.06, 0.50, 8), dark);
-      shin.position.y = -0.25;
-      knee.add(shin);
-      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.07, 0.30), dark);
-      foot.position.set(0, -0.52, 0.09);
-      knee.add(foot);
-      g.add(knee);
-      root.add(g);
-      return { g, knee };
-    };
-    const legL = leg(-1), legR = leg(1);
-
-    const rim = new THREE.PointLight('#93a6c8', 3.2, 5.5, 1.9);
-    rim.position.set(0, 2.0, -0.75);
+    const rim = new THREE.PointLight('#93a6c8', 2.4, 6.5, 1.9);
+    rim.position.set(0, 2.0, -0.85);
     root.add(rim);
 
     chars.push((t) => {
       const k = Math.min(1, Math.max(0, (t - win[0]) / Math.max(0.001, win[1] - win[0])));
       const op = smooth(win[0], win[0] + 0.45, t) * (1 - smooth(win[1], win[1] + 0.45, t));
       root.visible = op > 0.02;
-      rim.intensity = 3.2 * op;
-      for (const m of mats) m.opacity = op;
-      mouthMat.opacity = op;
+      rim.intensity = 2.4 * op;
       root.position.set(
         from[0] + (to[0] - from[0]) * k,
         from[1] + (to[1] - from[1]) * k,
         from[2] + (to[2] - from[2]) * k);
       const sw = Math.sin((t / SECONDS) * TURN * steps);
-      if (walk) {
-        root.position.y += 0.05 * Math.abs(sw);
-        legL.g.rotation.x = 0.50 * sw;
-        legR.g.rotation.x = -0.50 * sw;
-        legL.knee.rotation.x = Math.max(0, 0.75 * sw);
-        legR.knee.rotation.x = Math.max(0, -0.75 * sw);
-        armL.g.rotation.x = -0.30 * sw;
-        armR.g.rotation.x = 0.30 * sw;
-      } else {
-        root.position.y += 0.03 * wave(t, 2);
-      }
-      armL.elbow.rotation.x = 0.30 + 0.16 * wave(t, 2, 0.4);
-      armR.elbow.rotation.x = 0.30 + 0.16 * wave(t, 2, 2.2);
-      headPivot.rotation.z = 0.13 * wave(t, 3, 0.6);
-      headPivot.rotation.y = 0.12 * wave(t, 1, 1.3);
-      torso.rotation.x = lean + 0.03 * wave(t, 2, 0.2);
-      const pulse = 0.55 + 0.45 * Math.abs(wave(t, 5, 0.3));
-      eyeMat.color.setRGB(4.2 * pulse, 0.5 * pulse, 0.22 * pulse);
-      haloMat.opacity = 0.30 * op * (0.6 + 0.4 * pulse);
-      mouth.scale.y = 1 + 0.9 * Math.max(0, wave(t, 4, 1.1));
+      root.position.y += walk ? 0.05 * Math.abs(sw) : 0.03 * wave(t, 2);
+      // chehra camera ki taraf
+      const cp2 = stage.camera.position;
+      photo.g.rotation.y = Math.atan2(cp2.x - root.position.x, cp2.z - root.position.z) - root.rotation.y;
+      photo.g.rotation.z = 0.022 * wave(t, 1, 0.4);
+      // bhoot kabhi poori, kabhi aadhi — yahi darr paida karta hai
+      const flick = 0.62 + 0.38 * Math.abs(wave(t, 6, 0.9));
+      for (const m of mats) m.opacity = 0.88 * op * flick;
+      // halka aage jhukna, jaise hawa mein tair raha ho
+      photo.g.rotation.x = 0.05 * wave(t, 2, 1.1);
+      photo.g.position.y = 0.05 * wave(t, 2, 0.2);
     });
     return root;
   };
