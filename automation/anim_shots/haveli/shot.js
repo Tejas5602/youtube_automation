@@ -32,6 +32,50 @@ export default async function (stage, q) {
                           '#15161c', '#14151b', '#e4ddcb']);
   let personN = 0;
 
+  // ------------------------------------------------ asli photo wale log
+  // Engine shot folder ko /shot/ par serve karta hai, isliye PNG wahin se aata
+  // hai. Yeh asli insaan ki photo hai (background kaata hua), gol tukdon se bana
+  // mannequin nahi — chehra asli lagta hai.
+  const PEOPLE = {
+    man: 0.3322, young: 0.2944, woman: 0.3100,
+    old: 0.3511, girl: 0.2822, ghost: 0.2878,
+  };
+  const texCache = (stage.__peopleTex = stage.__peopleTex || {});
+  const peopleTex = (name) => {
+    if (!texCache[name]) {
+      const t = new THREE.TextureLoader().load('/shot/people/' + name + '.png');
+      if ('SRGBColorSpace' in THREE) t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 4;
+      t.minFilter = THREE.LinearMipmapLinearFilter;
+      texCache[name] = t;
+    }
+    return texCache[name];
+  };
+  const PHOTO_H = 1.74;
+  const photoPerson = (root, name, { black = false, tint = null, opacity = 1,
+                                      strength = 0.26 } = {}) => {
+    const tex = peopleTex(name);
+    const m = new THREE.MeshStandardMaterial({
+      map: tex,
+      color: black ? new THREE.Color('#0a0b12') : new THREE.Color(tint || '#ffffff'),
+      roughness: 0.95, metalness: 0,
+      transparent: true, opacity,
+      alphaTest: 0.32,
+      side: THREE.DoubleSide,
+      depthWrite: true,
+      emissive: black ? new THREE.Color('#000000') : new THREE.Color('#ffffff'),
+      emissiveMap: black ? null : tex,
+      emissiveIntensity: black ? 0 : strength,
+    });
+    const h = PHOTO_H, w = h * (PEOPLE[name] || 0.30);
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+    plane.position.y = h / 2 - 0.02;
+    const g = new THREE.Group();
+    g.add(plane);
+    root.add(g);
+    return { g, m };
+  };
+
   const indoor = look === 'room' || look === 'stairs' || look === 'door' || look === 'kothri';
   const day = look === 'gaon' || look === 'khet' || look === 'angana';
   // frame=0 poora drishya, 1 kamar se upar, 2 chehre ka close-up
@@ -237,7 +281,8 @@ export default async function (stage, q) {
                     walk = true, steps = 2, sari = false, fade = true,
                     body = null, skinTone = null, black = false,
                     win = null, phase = 0, talk = false, moustache = null,
-                    turban = null, blink = true, beard = null, lower = null }) => {
+                    turban = null, blink = true, beard = null, lower = null,
+                    photo = null }) => {
     const root = new THREE.Group();
     stage.scene.add(root);
     people.push(root);
@@ -266,6 +311,12 @@ export default async function (stage, q) {
       ? new THREE.MeshBasicMaterial({ color: '#030407', transparent: true, opacity: 1 })
       : new THREE.MeshStandardMaterial({ color: '#0a0908', roughness: 1, transparent: true, opacity: 1 });
     const parts = [cloth, skin, hairM];
+
+    // kaun sa asli chehra — sari wali aurat, chhoti ladki, ya aadmi
+    const photoName = photo || (sari ? 'woman'
+      : (scale < 0.82 ? 'girl' : ['man', 'young', 'man', 'old'][pi % 4]));
+    const shot = photoPerson(root, photoName, { black });
+    parts.push(shot.m);
 
     const limb = (len, r, mat, px, py) => {
       const g = new THREE.Group();
@@ -535,6 +586,9 @@ export default async function (stage, q) {
       root.add(plait);
     }
 
+    // photo hi asli character hai — gol tukdon ka mannequin hata do
+    for (const c of root.children.slice()) if (c !== shot.g && c !== faceLight) root.remove(c);
+
     root.scale.setScalar(scale * tall);
     const tick = (t) => {
       const k = Math.min(1, Math.max(0, (t - t0) / Math.max(0.001, t1 - t0)));
@@ -544,6 +598,9 @@ export default async function (stage, q) {
       const sw = Math.sin((t / SECONDS) * TURN * steps + phase);
       root.position.set(x, y + (walk ? 0.028 * Math.abs(sw) : 0.008 * wave(t, 2)), z);
       root.rotation.y = ry + (walk ? 0 : 0.045 * wave(t, 1, 0.6));
+      // photo hamesha camera ki taraf — warna side se patli laki dikhti hai
+      const cp = stage.camera.position;
+      shot.g.rotation.y = Math.atan2(cp.x - x, cp.z - z) - root.rotation.y;
       const sw2 = walk ? 1 : 0.10;
       legL.rotation.x = 0.42 * sw * sw2;
       legR.rotation.x = -0.42 * sw * sw2;
