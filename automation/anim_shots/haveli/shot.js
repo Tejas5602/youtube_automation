@@ -2056,37 +2056,46 @@ export default async function (stage, q) {
   // Zameen ka kinara aasman se mil kar "jheel" jaisa dikhta tha. Har bahar ke
   // look ke peeche door ped/pahadi ki kataar daal do — gehrai bhi badhti hai.
   if (!indoor) {
-    // door ke ped: tana + gol patte. Seedhe cone "tambu" jaise lagte the.
+    // door ke ped: tana + gol patte. InstancedMesh — 400 alag mesh render ko
+    // bahut slow kar dete the, ab sirf 2 draw call.
     const leafC = day ? '#3f4c38' : '#0d1016';
     const trunkC = day ? '#2a231a' : '#0a0c11';
     const leafM = new THREE.MeshBasicMaterial({ color: leafC, transparent: true, opacity: day ? 0.92 : 0.96 });
     const trunkM = new THREE.MeshBasicMaterial({ color: trunkC, transparent: true, opacity: 0.95 });
-    const farTree = (x, z, sc) => {
-      const h = 5.5 * sc;
-      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * sc, 0.26 * sc, h, 5), trunkM);
-      tr.position.set(x, h / 2, z);
-      stage.scene.add(tr);
-      for (let k = 0; k < 3; k++) {
-        const r = (1.5 + 0.55 * hash(x * 3 + k, 41)) * sc;
-        const ball = new THREE.Mesh(new THREE.SphereGeometry(r, 7, 6), leafM);
-        ball.position.set(
-          x + (hash(x + k * 7, 43) - 0.5) * 1.5 * sc,
-          h + (k - 0.6) * 0.85 * sc,
-          z + (hash(z + k * 5, 47) - 0.5) * 1.5 * sc);
-        ball.scale.set(1, 0.82, 1);
-        stage.scene.add(ball);
-      }
-    };
+    const spots = [];
     for (let i = 0; i < 64; i++) {
       const a = (i / 64) * Math.PI * 2 + hash(i, 7) * 0.06;
       const r = 58 + 46 * hash(i, 11);
-      farTree(Math.cos(a) * r, Math.sin(a) * r, 1.1 + 1.5 * hash(i, 13));
+      spots.push([Math.cos(a) * r, Math.sin(a) * r, 1.1 + 1.5 * hash(i, 13)]);
     }
     for (let i = 0; i < 14; i++) {
       const a = (i / 14) * Math.PI * 2 + hash(i, 29) * 0.3;
       const r = 24 + 10 * hash(i, 31);
-      farTree(Math.cos(a) * r, Math.sin(a) * r, 0.85 + 0.5 * hash(i, 37));
+      spots.push([Math.cos(a) * r, Math.sin(a) * r, 0.85 + 0.5 * hash(i, 37)]);
     }
+    const trunkGeo = new THREE.CylinderGeometry(0.16, 0.26, 1, 5);
+    trunkGeo.translate(0, 0.5, 0);
+    const leafGeo = new THREE.SphereGeometry(1, 7, 6);
+    const trunks = new THREE.InstancedMesh(trunkGeo, trunkM, spots.length);
+    const leaves = new THREE.InstancedMesh(leafGeo, leafM, spots.length * 3);
+    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3();
+    spots.forEach(([x, z, sc], i) => {
+      const h = 5.5 * sc;
+      M.compose(P.set(x, 0, z), Q.identity(), S.set(sc, h, sc));
+      trunks.setMatrixAt(i, M);
+      for (let k = 0; k < 3; k++) {
+        const r = (1.5 + 0.55 * hash(x * 3 + k, 41)) * sc;
+        M.compose(
+          P.set(x + (hash(x + k * 7, 43) - 0.5) * 1.5 * sc,
+                h + (k - 0.6) * 0.85 * sc,
+                z + (hash(z + k * 5, 47) - 0.5) * 1.5 * sc),
+          Q.identity(), S.set(r, r * 0.82, r));
+        leaves.setMatrixAt(i * 3 + k, M);
+      }
+    });
+    trunks.instanceMatrix.needsUpdate = true;
+    leaves.instanceMatrix.needsUpdate = true;
+    stage.scene.add(trunks, leaves);
   }
 
   // ---------------------------------------------------------------- camera chehre par
