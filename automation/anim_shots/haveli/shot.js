@@ -288,8 +288,8 @@ export default async function (stage, q) {
     const legR = limb(0.92, 0.105, lowerM, 0.11, 0.92);
 
     // haath: kandhe se kohni tak basta, uske aage nangi baah
-    const armL = limb(0.34, 0.078, cloth, -0.285, 1.40);
-    const armR = limb(0.34, 0.078, cloth, 0.285, 1.40);
+    const armL = limb(0.34, 0.072, cloth, -0.252, 1.395);
+    const armR = limb(0.34, 0.072, cloth, 0.252, 1.395);
     for (const [a, sx] of [[armL, -1], [armR, 1]]) {
       const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.056, 0.32, 8), skin);
       fore.position.y = -0.45;
@@ -300,14 +300,18 @@ export default async function (stage, q) {
       a.add(hand);
     }
 
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.37, 0.58, 0.21), cloth);
-    torso.position.y = 1.18;
-    root.add(torso);
-    // kandhe
+    // seene aur kamar alag — ek seedha dabba mannequin lagta hai
+    const chest = new THREE.Mesh(new THREE.BoxGeometry(0.395, 0.36, 0.215), cloth);
+    chest.position.y = 1.28;
+    root.add(chest);
+    const belly = new THREE.Mesh(new THREE.BoxGeometry(0.345, 0.30, 0.200), cloth);
+    belly.position.y = 1.00;
+    root.add(belly);
+    // kandhe gol
     for (const sx of [-1, 1]) {
-      const sh = new THREE.Mesh(new THREE.SphereGeometry(0.074, 8, 7), cloth);
-      sh.position.set(0.172 * sx, 1.408, 0);
-      sh.scale.set(1, 0.9, 0.95);
+      const sh = new THREE.Mesh(new THREE.SphereGeometry(0.084, 10, 8), cloth);
+      sh.position.set(0.190 * sx, 1.400, 0);
+      sh.scale.set(1.05, 0.92, 0.95);
       root.add(sh);
     }
     // dhoti ka ghumaav
@@ -317,7 +321,10 @@ export default async function (stage, q) {
       root.add(dhoti);
     }
 
-    // ------------------------------------------------ sar aur chehra
+    // ------------------------------------------------ sar aur chehra (v3)
+    // Pehla version mannequin lagta tha: baal aankhon par gir jaate the, aankh
+    // gol googly, naak blob, hoth dabba. Ab khopdi lambi, maatha khula, aankh
+    // andar dhundhi, naak nukili, hoth patle.
     const headG = new THREE.Group();
     headG.position.y = 1.60;
     root.add(headG);
@@ -325,146 +332,166 @@ export default async function (stage, q) {
     const mk = (c, r = 0.6, m = 0.05) => black
       ? new THREE.MeshBasicMaterial({ color: '#030407', transparent: true, opacity: 1 })
       : new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, transparent: true, opacity: 1 });
-    const eyeWhiteM = mk('#e6dfd2', 0.42, 0.02);
-    const irisM = mk('#2a1a14', 0.26, 0.12);
-    const lipM = mk('#8a5442', 0.72, 0.02);
-    const mouthM = mk('#2a1110', 0.92, 0.0);
-    const teethM = mk('#e8e2d2', 0.45, 0.02);
-    parts.push(eyeWhiteM, irisM, lipM, mouthM, teethM);
+    const eyeWhiteM = mk('#e6dfd2', 0.40, 0.02);
+    const irisM = mk('#241611', 0.24, 0.10);
+    const lipM = mk('#7d4b3c', 0.62, 0.02);
+    const mouthM = mk('#1d0d0b', 0.90, 0.0);
+    const teethM = mk('#e2dccb', 0.42, 0.02);
+    const socketM = black ? mk('#030407', 1, 0) : new THREE.MeshStandardMaterial({
+      color: new THREE.Color(skinC).multiplyScalar(0.62), roughness: 0.85,
+      transparent: true, opacity: 1,
+    });
+    parts.push(eyeWhiteM, irisM, lipM, mouthM, teethM, socketM);
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.134, 16, 13), skin);
-    head.scale.set(1, 1.10, 0.96);
+    // khopdi: thodi lambi, aage-peeche se dabbi hui
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.125, 18, 14), skin);
+    head.scale.set(0.94, 1.12, 1.00);
     headG.add(head);
-
-    // jaw thodi badi, taaki chehra gol ball na lage
-    const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.150, 0.075, 0.150), skin);
-    jaw.position.set(0, -0.075, 0.012);
+    // maatha
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.150, 0.030, 0.055), skin);
+    brow.position.set(0, 0.050, 0.078);
+    headG.add(brow);
+    // jabda: neeche ki taraf patla hota hua
+    const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.128, 0.085, 0.120), skin);
+    jaw.position.set(0, -0.080, 0.020);
     headG.add(jaw);
-    // thuddi
-    const chin = new THREE.Mesh(new THREE.SphereGeometry(0.040, 10, 9), skin);
-    chin.position.set(0, -0.112, 0.062);
-    chin.scale.set(1.05, 0.85, 0.75);
+    const chin = new THREE.Mesh(new THREE.SphereGeometry(0.038, 12, 10), skin);
+    chin.position.set(0, -0.118, 0.062);
+    chin.scale.set(1.1, 0.8, 0.8);
     headG.add(chin);
-    // gaal
-    for (const sx of [-1, 1]) {
-      const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 9), skin);
-      cheek.position.set(0.056 * sx, -0.028, 0.078);
-      cheek.scale.set(0.95, 0.78, 0.62);
-      headG.add(cheek);
-    }
 
+    // baal: sirf khopdi ke ooper aur peeche — maatha khula rehta hai
     const hair = new THREE.Mesh(
-      new THREE.SphereGeometry(0.140, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.44), hairM);
-    hair.position.set(0, 0.004, -0.010);
-    hair.scale.set(1.03, 1.14, 1.03);   // sar thoda lamba hai, baal uske bahar baithein
+      new THREE.SphereGeometry(0.129, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.34), hairM);
+    hair.position.set(0, 0.006, -0.006);
+    hair.scale.set(1.00, 1.14, 1.02);
     headG.add(hair);
-    // baalon ka rang: jawaan ke kaale, budhon ke safed
+    // khopdi ke peeche baalon ka guchha
+    const back = new THREE.Mesh(new THREE.SphereGeometry(0.108, 14, 10), hairM);
+    back.position.set(0, 0.010, -0.062);
+    back.scale.set(0.98, 1.05, 0.75);
+    headG.add(back);
+    // sideburns
+    for (const sx of [-1, 1]) {
+      const sb = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.070, 0.050), hairM);
+      sb.position.set(0.108 * sx, -0.010, 0.010);
+      headG.add(sb);
+    }
+    // budhon ke safed baal
     const grey = rnd(pi * 23 + 8) > 0.74;
-    if (grey && !black) {
-      hairM.color.setRGB(0.62, 0.60, 0.55);
-    }
+    if (grey && !black) hairM.color.setRGB(0.60, 0.58, 0.53);
+    // aurat ka juda
     if (sari) {
-      // aurat ka juda, gardan ke peeche
-      const bun = new THREE.Mesh(new THREE.SphereGeometry(0.072, 10, 9), hairM);
-      bun.position.set(0, -0.055, -0.115);
-      bun.scale.set(1, 0.85, 0.8);
+      const bun = new THREE.Mesh(new THREE.SphereGeometry(0.070, 12, 10), hairM);
+      bun.position.set(0, -0.045, -0.120);
+      bun.scale.set(1, 0.9, 0.8);
       headG.add(bun);
-    }
-    // maathe par baalon ki chhoti lahar — warna baal helmet jaise lagte hain
-    for (let i = -2; i <= 2; i++) {
-      const fr = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.030, 0.020), hairM);
-      fr.position.set(0.030 * i, 0.088 - 0.004 * Math.abs(i), 0.112 - 0.004 * Math.abs(i));
-      fr.rotation.z = 0.16 * i;
-      headG.add(fr);
     }
 
     // kaan
     for (const sx of [-1, 1]) {
-      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.030, 8, 7), skin);
-      ear.position.set(0.122 * sx, 0.002, 0.004);
-      ear.scale.set(0.45, 1, 0.78);
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.030, 10, 8), skin);
+      ear.position.set(0.118 * sx, -0.004, 0.004);
+      ear.scale.set(0.42, 1.05, 0.72);
       headG.add(ear);
     }
 
-    // aankh: safed, kaali putli, aur palak jo jhapakti hai
+    // aankh: andar dhundhi hui (socket), chhoti putli, upar palak
     const eyes = [];
     for (const sx of [-1, 1]) {
+      const sock = new THREE.Mesh(new THREE.SphereGeometry(0.040, 10, 8), socketM);
+      sock.position.set(0.050 * sx, 0.014, 0.070);
+      sock.scale.set(1.05, 0.85, 0.45);
+      headG.add(sock);
+
       const eg = new THREE.Group();
-      eg.position.set(0.050 * sx, 0.020, 0.100);
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.023, 12, 10), eyeWhiteM);
-      ball.scale.set(1.05, 0.86, 0.55);
+      eg.position.set(0.050 * sx, 0.016, 0.090);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.020, 12, 10), eyeWhiteM);
+      ball.scale.set(1.15, 0.92, 0.62);
       eg.add(ball);
-      const iris = new THREE.Mesh(new THREE.SphereGeometry(0.0105, 10, 8), irisM);
-      iris.position.set(0.0015 * sx, -0.0005, 0.013);
-      iris.scale.set(1, 1, 0.5);
+      const iris = new THREE.Mesh(new THREE.SphereGeometry(0.0092, 10, 8), irisM);
+      iris.position.set(0.001 * sx, -0.0005, 0.011);
+      iris.scale.set(1, 1, 0.45);
       eg.add(iris);
-      // aankh mein halki chamak — bina iske aankh murda lagti hai
-      const spark = new THREE.Mesh(new THREE.SphereGeometry(0.0035, 6, 5), eyeWhiteM);
-      spark.position.set(0.004 * sx, 0.005, 0.020);
+      const spark = new THREE.Mesh(new THREE.SphereGeometry(0.0028, 6, 5), eyeWhiteM);
+      spark.position.set(0.0035 * sx, 0.0045, 0.016);
       eg.add(spark);
-      // upar ki palak
-      const lid = new THREE.Mesh(new THREE.BoxGeometry(0.050, 0.012, 0.020), skin);
-      lid.position.set(0.0005 * sx, 0.016, 0.004);
-      lid.rotation.z = 0.10 * sx;
+      // upar ki palak — aankh ke ooper ek patli dhaal
+      const lid = new THREE.Mesh(
+        new THREE.SphereGeometry(0.0215, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), skin);
+      lid.position.set(0, 0.001, 0.001);
+      lid.rotation.x = -0.55;
+      lid.scale.set(1.15, 1.0, 0.72);
       eg.add(lid);
       headG.add(eg);
-      eyes.push(eg);
+      eyes.push({ g: eg, lid });
     }
 
     // bhaunh
     for (const sx of [-1, 1]) {
-      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.050, 0.011, 0.014), hairM);
-      brow.position.set(0.050 * sx, 0.052, 0.106);
-      brow.rotation.z = -0.12 * sx;
-      headG.add(brow);
+      const eb = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.010, 0.016), hairM);
+      eb.position.set(0.049 * sx, 0.048, 0.088);
+      eb.rotation.z = -0.10 * sx;
+      eb.rotation.x = -0.12;
+      headG.add(eb);
     }
 
-    // naak — gol, dabba nahi
-    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 9), skin);
-    nose.position.set(0, -0.012, 0.116);
-    nose.scale.set(0.85, 1.35, 0.95);
-    headG.add(nose);
+    // naak: nukili, upar se neeche chaudi
+    const noseBridge = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.070, 0.030), skin);
+    noseBridge.position.set(0, 0.010, 0.098);
+    noseBridge.rotation.x = 0.10;
+    headG.add(noseBridge);
+    const noseTip = new THREE.Mesh(new THREE.SphereGeometry(0.021, 10, 9), skin);
+    noseTip.position.set(0, -0.022, 0.108);
+    noseTip.scale.set(1.15, 0.85, 0.9);
+    headG.add(noseTip);
+    for (const sx of [-1, 1]) {
+      const nostril = new THREE.Mesh(new THREE.SphereGeometry(0.013, 8, 7), skin);
+      nostril.position.set(0.019 * sx, -0.028, 0.100);
+      nostril.scale.set(1, 0.8, 0.9);
+      headG.add(nostril);
+    }
 
-    // muh
-    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.012, 0.016), mouthM);
-    mouth.position.set(0, -0.058, 0.114);
+    // hoth: patle, beech mein kaali laki
+    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.050, 0.007, 0.014), mouthM);
+    mouth.position.set(0, -0.062, 0.096);
     headG.add(mouth);
-    const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.008, 0.010), teethM);
-    teeth.position.set(0, -0.052, 0.116);
+    const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.006, 0.010), teethM);
+    teeth.position.set(0, -0.058, 0.097);
     headG.add(teeth);
-    const lipU = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.009, 0.012), lipM);
-    lipU.position.set(0, -0.046, 0.116);
+    const lipU = new THREE.Mesh(new THREE.BoxGeometry(0.054, 0.011, 0.012), lipM);
+    lipU.position.set(0, -0.053, 0.098);
     headG.add(lipU);
-    const lipL = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.010, 0.012), lipM);
-    lipL.position.set(0, -0.068, 0.114);
+    const lipL = new THREE.Mesh(new THREE.BoxGeometry(0.050, 0.013, 0.012), lipM);
+    lipL.position.set(0, -0.072, 0.095);
     headG.add(lipL);
 
-    // moochh — hont ke theek upar, patli
+    // moochh
     if (mous && !sari) {
       for (const sx of [-1, 1]) {
-        const mo = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.009, 0.012), hairM);
-        mo.position.set(0.017 * sx, -0.036, 0.120);
-        mo.rotation.z = 0.30 * sx;
-        mo.rotation.y = -0.14 * sx;
+        const mo = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.008, 0.010), hairM);
+        mo.position.set(0.016 * sx, -0.044, 0.100);
+        mo.rotation.z = 0.34 * sx;
+        mo.rotation.y = -0.18 * sx;
         headG.add(mo);
       }
     }
 
     // dadhi
     if (berd && !sari) {
-      const bd = new THREE.Mesh(new THREE.SphereGeometry(0.118, 12, 10, 0, Math.PI * 2, Math.PI * 0.44, Math.PI * 0.36), hairM);
-      bd.position.set(0, -0.026, 0.030);
-      bd.scale.set(0.94, 1.02, 0.92);
+      const bd = new THREE.Mesh(new THREE.SphereGeometry(0.112, 14, 10, 0, Math.PI * 2, Math.PI * 0.46, Math.PI * 0.34), hairM);
+      bd.position.set(0, -0.030, 0.026);
+      bd.scale.set(0.94, 1.02, 0.94);
       headG.add(bd);
     }
 
     // pagdi
     if (turb) {
-      const padgi = new THREE.Mesh(new THREE.CylinderGeometry(0.152, 0.142, 0.088, 16), cloth);
-      padgi.position.set(0, 0.108, 0);
+      const padgi = new THREE.Mesh(new THREE.CylinderGeometry(0.140, 0.132, 0.082, 18), cloth);
+      padgi.position.set(0, 0.088, 0);
       headG.add(padgi);
-      const knot = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.11, 0.035), cloth);
-      knot.position.set(0.105, 0.086, 0.095);
+      const knot = new THREE.Mesh(new THREE.BoxGeometry(0.050, 0.100, 0.032), cloth);
+      knot.position.set(0.098, 0.070, 0.086);
       knot.rotation.z = 0.42;
       headG.add(knot);
     }
@@ -533,17 +560,20 @@ export default async function (stage, q) {
         const sp = Math.max(0.0, Math.sin(t * 12.5 + phase * 2.1));
         const op = 0.9 + 5.2 * sp * sp;
         mouth.scale.y = op;
-        mouth.position.y = -0.062 - 0.0035 * (op - 1);
-        teeth.position.y = -0.055 - 0.0016 * (op - 1);
-        lipL.position.y = -0.073 - 0.0050 * (op - 1);
+        mouth.position.y = -0.062 - 0.0030 * (op - 1);
+        teeth.position.y = -0.058 - 0.0014 * (op - 1);
+        lipL.position.y = -0.072 - 0.0042 * (op - 1);
         headG.rotation.x = -0.035 * sp;
         headG.rotation.y = 0.055 * Math.sin(t * 1.35 + phase);
         armR.rotation.x -= 0.16 * sp;
       }
       if (blink) {
         const b = Math.sin(t * 1.55 + phase * 3.7);
-        const shut = smooth(0.955, 0.998, Math.abs(b));
-        for (const e of eyes) e.scale.y = 1 - 0.86 * shut;
+        const shut = smooth(0.950, 0.998, Math.abs(b));
+        for (const e of eyes) {
+          e.g.scale.y = 1 - 0.80 * shut;
+          e.lid.rotation.x = -0.55 - 1.05 * shut;
+        }
       }
       let op = 1;
       if (win) {
