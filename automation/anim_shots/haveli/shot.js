@@ -599,8 +599,10 @@ export default async function (stage, q) {
       root.position.set(x, y + (walk ? 0.028 * Math.abs(sw) : 0.008 * wave(t, 2)), z);
       root.rotation.y = ry + (walk ? 0 : 0.045 * wave(t, 1, 0.6));
       // photo hamesha camera ki taraf — warna side se patli laki dikhti hai
-      const cp = stage.camera.position;
-      shot.g.rotation.y = Math.atan2(cp.x - x, cp.z - z) - root.rotation.y;
+      if (stage.camera) {
+        const cp = stage.camera.position;
+        shot.g.rotation.y = Math.atan2(cp.x - x, cp.z - z) - root.rotation.y;
+      }
       const sw2 = walk ? 1 : 0.10;
       legL.rotation.x = 0.42 * sw * sw2;
       legR.rotation.x = -0.42 * sw * sw2;
@@ -959,8 +961,10 @@ export default async function (stage, q) {
       const sw = Math.sin((t / SECONDS) * TURN * steps);
       root.position.y += walk ? 0.05 * Math.abs(sw) : 0.03 * wave(t, 2);
       // chehra camera ki taraf
-      const cp2 = stage.camera.position;
-      photo.g.rotation.y = Math.atan2(cp2.x - root.position.x, cp2.z - root.position.z) - root.rotation.y;
+      if (stage.camera) {
+        const cp2 = stage.camera.position;
+        photo.g.rotation.y = Math.atan2(cp2.x - root.position.x, cp2.z - root.position.z) - root.rotation.y;
+      }
       photo.g.rotation.z = 0.022 * wave(t, 1, 0.4);
       // bhoot kabhi poori, kabhi aadhi — yahi darr paida karta hai
       const flick = 0.62 + 0.38 * Math.abs(wave(t, 6, 0.9));
@@ -2018,13 +2022,24 @@ export default async function (stage, q) {
     const dir = eye0.clone().sub(head);
     if (dir.length() < 0.08) return b;
     dir.normalize();
-    const k = frameSel === 2 ? 1
+    // Camera ki doori se seema: bahut door khada aadmi close-up nahi maangta.
+    // Warna camera 20 meter udd kar paani ke upar pahunch jaata tha (kabristan).
+    const camDist = eye0.distanceTo(head);
+    const kFar = 1 - smooth(6.5, 11.5, camDist);
+    const kBase = frameSel === 2 ? 1
             : frameSel === 1 ? 0.66
             : 0.25 + 0.66 * smooth(0.10, 0.90, t / SECONDS);
+    const k = kBase * kFar;
+    if (k < 0.02) return b;
     const near = head.clone().add(dir.multiplyScalar(1.62 + 1.15 * (1 - k)));
+    let eye = eye0.clone().lerp(near, k);
+    // original jagah se 3 meter se zyada nahi — drishya wahi rehna chahiye
+    const off = eye.clone().sub(eye0);
+    const L = off.length();
+    if (L > 3.0) eye = eye0.clone().add(off.multiplyScalar(3.0 / L));
     return {
       ...b,
-      eye: eye0.clone().lerp(near, k),
+      eye,
       look: look0.clone().lerp(head, Math.min(1, k * 1.10)),
       fov: b.fov + (33 - b.fov) * k,
       blur: (b.blur || 0.010) * (1 - 0.35 * k),
