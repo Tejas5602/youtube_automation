@@ -2058,10 +2058,14 @@ export default async function (stage, q) {
   if (!indoor) {
     // door ke ped: tana + gol patte. InstancedMesh — 400 alag mesh render ko
     // bahut slow kar dete the, ab sirf 2 draw call.
-    const leafC = day ? '#2f3c2a' : '#0b0e13';
-    const trunkC = day ? '#1e1a13' : '#090b0f';
-    const leafM = new THREE.MeshBasicMaterial({ color: leafC, transparent: true, opacity: day ? 0.92 : 0.96 });
-    const trunkM = new THREE.MeshBasicMaterial({ color: trunkC, transparent: true, opacity: 0.95 });
+    const leafC = day ? '#3a4a30' : '#101722';
+    const trunkC = day ? '#241d14' : '#0b0d12';
+    // Basic material roshni nahi leta — ped flat cutout lagte the. Standard se
+    // dhoop/chandramaa se shading aati hai.
+    const leafM = new THREE.MeshStandardMaterial({ color: leafC, roughness: 0.95, metalness: 0,
+                                                   transparent: true, opacity: day ? 0.94 : 0.97 });
+    const trunkM = new THREE.MeshStandardMaterial({ color: trunkC, roughness: 1, metalness: 0,
+                                                    transparent: true, opacity: 0.96 });
     const spots = [];
     for (let i = 0; i < 64; i++) {
       const a = (i / 64) * Math.PI * 2 + hash(i, 7) * 0.06;
