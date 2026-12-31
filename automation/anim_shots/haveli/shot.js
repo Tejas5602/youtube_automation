@@ -454,6 +454,10 @@ export default async function (stage, q) {
     back.position.set(0, 0.006, -0.058);
     back.scale.set(0.98, 1.02, 0.72);
     headG.add(back);
+    // hairline ke kinare gol tukdon se — warna cap ka sakht kinara dikhta hai
+    blob(hairM, 0, 0.062, 0.062, 0.052, 0, 0, 1.35, 0.62, 0.90);
+    blob(hairM, -0.092, 0.040, 0.040, 0.044, 0, 0, 0.85, 1.30, 0.95);
+    blob(hairM, 0.092, 0.040, 0.040, 0.044, 0, 0, 0.85, 1.30, 0.95);
     for (const sx of [-1, 1]) {
       const sb = new THREE.Mesh(new THREE.SphereGeometry(0.030, 10, 8), hairM);
       sb.position.set(0.106 * sx, -0.006, 0.006);
