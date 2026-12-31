@@ -346,7 +346,11 @@ export default async function (stage, q) {
     // kaun sa asli chehra — sari wali aurat, chhoti ladki, ya aadmi
     const photoName = photo || (sari ? 'woman'
       : (scale < 0.82 ? 'girl' : ['man', 'young', 'man', 'old'][pi % 4]));
-    const shot = photoPerson(root, photoName, { black, tint: photoTint });
+    // din ki roshni mein photo ko khud se chamakna nahi chahiye, raat mein thoda
+    const blend = black ? 0 : (day ? 0.04 : indoor ? 0.10 : 0.15);
+    const shot = photoPerson(root, photoName, {
+      black, tint: photoTint || (day ? null : '#e6ebf5'), strength: blend,
+    });
     parts.push(shot.m);
     if (shot.shM) parts.push(shot.shM);
 
@@ -2031,6 +2035,32 @@ export default async function (stage, q) {
     // pul par khadi aurat, paani se bhoot nikalta hai
     person({ from: [2.6, 1.10, 2.4], ry: 0.15, sari: true, walk: false, fade: false });
     ghost({ from: [1.0, -2.8, 6.2], to: [0.8, 1.15, 4.8], appear: 2.0, vanish: 6.8, scale: 1.6 });
+  }
+
+  // ---------------------------------------------------------------- door ki kataar
+  // Zameen ka kinara aasman se mil kar "jheel" jaisa dikhta tha. Har bahar ke
+  // look ke peeche door ped/pahadi ki kataar daal do — gehrai bhi badhti hai.
+  if (!indoor) {
+    const ringC = day ? '#6f7d66' : (look === 'kabristan' ? '#151a20' : '#0e1118');
+    const ringM = new THREE.MeshBasicMaterial({ color: ringC, transparent: true, opacity: day ? 0.85 : 0.95 });
+    for (let i = 0; i < 96; i++) {
+      const a = (i / 96) * Math.PI * 2 + hash(i, 7) * 0.05;
+      const r = 62 + 34 * hash(i, 11);
+      const tall = (day ? 11 : 13) * (0.5 + 0.95 * hash(i, 13));
+      const tree = new THREE.Mesh(new THREE.ConeGeometry(tall * 0.26, tall, 6), ringM);
+      tree.position.set(Math.cos(a) * r, tall / 2 - 0.6, Math.sin(a) * r);
+      tree.rotation.y = hash(i, 17) * 3.1;
+      stage.scene.add(tree);
+    }
+    // paas ka ped-kaata (thoda bada, gehrai ke liye)
+    for (let i = 0; i < 22; i++) {
+      const a = (i / 22) * Math.PI * 2 + hash(i, 29) * 0.2;
+      const r = 26 + 12 * hash(i, 31);
+      const tall = 7 + 6 * hash(i, 37);
+      const tree = new THREE.Mesh(new THREE.ConeGeometry(tall * 0.30, tall, 7), ringM);
+      tree.position.set(Math.cos(a) * r, tall / 2 - 0.4, Math.sin(a) * r);
+      stage.scene.add(tree);
+    }
   }
 
   // ---------------------------------------------------------------- camera chehre par
