@@ -1,12 +1,95 @@
 📖 kahani...
    🎭 genre: mystery
-Traceback (most recent call last):
-  File "/home/runner/work/youtube_automation/youtube_automation/automation/anim_video.py", line 335, in <module>
-    build(a.clips, a.out, a.seed, a.publish_now, a.dry_run)
-  File "/home/runner/work/youtube_automation/youtube_automation/automation/anim_video.py", line 215, in build
-    story, seed = unique_story(lambda s: make_story(s, genre=gnr), kind, state, seed, None)
-                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/youtube_automation/youtube_automation/automation/dedupe.py", line 140, in unique_story
-    story = make_story(seed, kind)
-            ^^^^^^^^^^^^^^^^^^^^^^
-TypeError: build.<locals>.<lambda>() takes 1 positional argument but 2 were given
+   ✅ unique kahani (seed 100, try 1)
+  🎭 1 voice segments
+  🎙️  TTS: 6854 chars, voice=hi-IN-MadhurNeural, rate=+0%, pitch=+0Hz
+  ✅ Audio: 655s (10.9 min), 1519 words, engine=edge-tts
+   🔊 loudness normalized (-16 LUFS)
+  ✅ Drama audio: 10.9 min | voices: narrator=hi-IN-MadhurNeural
+  ⏱️  Attempt 1: 10.9 min (target 10.3-40.0 min)
+   ✅ audio 10.9 min
+   🎬 62 scenes, looks: gate(10s), door(17s), courtyard(11s), gaon(10s), jungle(11s), room(10s), stairs(12s), bazaar(12s), door(9s), path(13s), roof(9s), mandir(13s), pul(9s), kabristan(9s), path(11s), gate(8s), room(9s), kuaan(8s), kabristan(11s), gate(10s), room(13s), kothri(8s), khet(12s), path(9s), angana(11s), gaon(10s), door(13s), courtyard(10s), gaon(11s), stairs(11s), roof(9s), khet(8s), mandir(9s), gaon(15s), door(11s), kuaan(10s), bazaar(9s), room(11s), kothri(8s), pul(9s), angana(10s), jungle(9s), courtyard(9s), door(13s), stairs(12s), roof(8s), mandir(12s), kabristan(11s), kuaan(12s), bazaar(9s), room(10s), courtyard(11s), kothri(9s), khet(12s), pul(10s), mandir(12s), angana(10s), gaon(13s), jungle(14s), gate(9s), bazaar(10s), stairs(6s)
+   🎵 bed: 70 cues, 10.9 min
+   🎵 music + sound effects mix ho gaye
+   🎞️  scene 1/62 gate       10.2s
+   🎞️  scene 2/62 door       17.0s
+   🎞️  scene 3/62 courtyard  10.8s
+   🎞️  scene 4/62 gaon       10.0s
+   🎞️  scene 5/62 jungle     11.3s
+   🎞️  scene 6/62 room       10.0s
+   🎞️  scene 7/62 stairs     11.6s
+   🎞️  scene 8/62 bazaar     12.0s
+   🎞️  scene 9/62 door        8.8s
+   🎞️  scene 10/62 path       12.7s
+   🎞️  scene 11/62 roof        9.3s
+   🎞️  scene 12/62 mandir     13.1s
+   🎞️  scene 13/62 pul         9.2s
+   🎞️  scene 14/62 kabristan   8.9s
+   🎞️  scene 15/62 path       11.4s
+   🎞️  scene 16/62 gate        8.5s
+   🎞️  scene 17/62 room        9.1s
+   🎞️  scene 18/62 kuaan       8.2s
+   🎞️  scene 19/62 kabristan  11.4s
+   🎞️  scene 20/62 gate        9.9s
+   🎞️  scene 21/62 room       12.6s
+   🎞️  scene 22/62 kothri      7.9s
+   🎞️  scene 23/62 khet       12.1s
+   🎞️  scene 24/62 path        9.4s
+   🎞️  scene 25/62 angana     11.1s
+   🎞️  scene 26/62 gaon       10.5s
+   🎞️  scene 27/62 door       12.5s
+   🎞️  scene 28/62 courtyard  10.0s
+   🎞️  scene 29/62 gaon       11.4s
+   🎞️  scene 30/62 stairs     11.1s
+   🎞️  scene 31/62 roof        9.4s
+   🎞️  scene 32/62 khet        8.5s
+   🎞️  scene 33/62 mandir      9.3s
+   🎞️  scene 34/62 gaon       15.0s
+   🎞️  scene 35/62 door       10.7s
+   🎞️  scene 36/62 kuaan       9.5s
+   🎞️  scene 37/62 bazaar      9.1s
+   🎞️  scene 38/62 room       11.2s
+   🎞️  scene 39/62 kothri      8.1s
+   🎞️  scene 40/62 pul         9.4s
+   🎞️  scene 41/62 angana     10.1s
+   🎞️  scene 42/62 jungle      9.0s
+   🎞️  scene 43/62 courtyard   9.4s
+   🎞️  scene 44/62 door       12.9s
+   🎞️  scene 45/62 stairs     11.9s
+   🎞️  scene 46/62 roof        8.1s
+   🎞️  scene 47/62 mandir     12.4s
+   🎞️  scene 48/62 kabristan  11.3s
+   🎞️  scene 49/62 kuaan      11.7s
+   🎞️  scene 50/62 bazaar      9.4s
+   🎞️  scene 51/62 room       10.3s
+   🎞️  scene 52/62 courtyard  11.0s
+   🎞️  scene 53/62 kothri      9.2s
+   🎞️  scene 54/62 khet       12.1s
+   🎞️  scene 55/62 pul        10.0s
+   🎞️  scene 56/62 mandir     11.5s
+   🎞️  scene 57/62 angana      9.8s
+   🎞️  scene 58/62 gaon       13.5s
+   🎞️  scene 59/62 jungle     13.8s
+   🎞️  scene 60/62 gate        9.3s
+   🎞️  scene 61/62 bazaar     10.4s
+   🎞️  scene 62/62 stairs      6.0s
+   ✅ video /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (10.9 min, 171.2 MB)
+   🎧 preview: /home/runner/work/youtube_automation/youtube_automation/out/preview.mp4
+   ⏭️  upload skip (SKIP_UPLOAD=1)
+{
+  "date": "2026-12-31",
+  "kind": "long",
+  "title": "सूनी हवेली का राज़",
+  "video_id": "",
+  "duration": 654.98,
+  "seed": 100,
+  "images": {
+    "engine": "3d",
+    "clips": 62
+  },
+  "voices": {
+    "narrator": "hi-IN-MadhurNeural"
+  },
+  "tts_engine": "edge-tts",
+  "publish_now": false
+}
