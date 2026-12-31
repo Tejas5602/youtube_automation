@@ -116,9 +116,12 @@ export default async function (stage, q) {
     c.updateProjectionMatrix();
     stage.scene.add(m);
     stage.scene.add(m.target);
-    const fill = new THREE.DirectionalLight('#2b3550', 0.30);
+    const fill = new THREE.DirectionalLight('#2b3550', 0.34);
     fill.position.set(1, 3, 12);
     stage.scene.add(fill);
+    // aasman-zameen ki halki roshni — bina iske ped aur log kaale dhabbe lagte hain
+    const hemi = new THREE.HemisphereLight('#3a4a70', '#241c14', 0.62);
+    stage.scene.add(hemi);
     _moon = m;
     return m;
   };
@@ -1020,18 +1023,27 @@ export default async function (stage, q) {
 
   // ped: tana + teen guchhe patte
   const tree = (x, z, s = 1, leafCol = '#4f8030') => {
+    // asli ped: lamba tana, chaar daaliyan, teen-teghe patton ke guchhe
     const g = new THREE.Group();
     g.position.set(x, 0, z);
     g.scale.setScalar(s);
-    const barkM = new THREE.MeshStandardMaterial({ color: '#4a3524', roughness: 1 });
-    const leaf = new THREE.MeshStandardMaterial({ color: leafCol, roughness: 0.92 });
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.46, 4.4, 10), barkM);
-    trunk.position.y = 2.2;
+    const barkM = new THREE.MeshStandardMaterial({ color: '#5b4530', roughness: 1 });
+    const leaf = new THREE.MeshStandardMaterial({ color: leafCol, roughness: 0.9 });
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.44, 6.2, 10), barkM);
+    trunk.position.y = 3.1;
     g.add(trunk);
-    for (const [px, py, pz, r] of [[0.6, 4.5, 0.3, 1.9], [-0.9, 4.9, -0.5, 1.7], [0.1, 5.6, -0.9, 1.6], [-0.2, 4.2, 1.0, 1.5]]) {
+    for (let i = 0; i < 4; i++) {
+      const a = i * 1.57 + 0.6;
+      const br = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.15, 2.4, 7), barkM);
+      br.position.set(Math.cos(a) * 0.85, 4.7 + 0.30 * i, Math.sin(a) * 0.85);
+      br.rotation.set(Math.sin(a) * 0.62, 0, -Math.cos(a) * 0.62);
+      g.add(br);
+    }
+    for (const [px, py, pz, r] of [[0, 6.5, 0, 1.85], [1.35, 5.95, 0.5, 1.45],
+                                   [-1.15, 6.05, -0.6, 1.40], [0.30, 7.25, -0.40, 1.25]]) {
       const c = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 9), leaf);
       c.position.set(px, py, pz);
-      c.scale.set(1, 0.82, 1);
+      c.scale.set(1, 0.76, 1);
       g.add(c);
     }
     stage.scene.add(g);
@@ -1798,7 +1810,7 @@ export default async function (stage, q) {
     // ghana jungle: raasta, dono taraf ped, jhadiyan, jugnu
     const soil = stage.weather(new THREE.MeshStandardMaterial({ color: '#201a14', roughness: 0.98 }), { mix: 0.42 });
     const pathM = stage.weather(new THREE.MeshStandardMaterial({ color: '#3a2f22', roughness: 0.96 }), { mix: 0.32 });
-    const bushM = new THREE.MeshStandardMaterial({ color: '#1b2a16', roughness: 0.95 });
+    const bushM = new THREE.MeshStandardMaterial({ color: '#26381b', roughness: 0.95 });
     const grassM = new THREE.MeshStandardMaterial({ color: '#33291c', roughness: 1 });
 
     plane(320, 320, soil, 0, 0, 0);
@@ -1810,8 +1822,8 @@ export default async function (stage, q) {
       const jitter = Math.sin(i * 2.7) * 1.2;
       const xL = -3.9 - 2.6 * Math.abs(Math.sin(i * 1.33)) + jitter * 0.3;
       const xR = 3.9 + 2.6 * Math.abs(Math.cos(i * 1.71)) - jitter * 0.3;
-      tree(xL, z, 0.95 + 0.55 * Math.abs(Math.sin(i * 0.83)), i % 3 ? '#24361b' : '#1d2c16');
-      tree(xR, z - 1.9, 1.05 + 0.55 * Math.abs(Math.cos(i * 1.07)), i % 3 ? '#22331a' : '#1b2a15');
+      tree(xL, z, 0.95 + 0.55 * Math.abs(Math.sin(i * 0.83)), i % 3 ? '#33501f' : '#2b4419');
+      tree(xR, z - 1.9, 1.05 + 0.55 * Math.abs(Math.cos(i * 1.07)), i % 3 ? '#2f4a1e' : '#274018');
     }
     // jhadiyan raaste ke kinare
     for (let i = 0; i < 34; i++) {
