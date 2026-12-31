@@ -114,7 +114,7 @@ export default async function (stage, q) {
   // ---------------------------------------------------------------- materials
   const stone = stage.weather(new THREE.MeshStandardMaterial({ color: '#3b352c', roughness: 0.98, metalness: 0 }), { mix: 0.45 });
   const stoneDark = stage.weather(new THREE.MeshStandardMaterial({ color: '#241f19', roughness: 1, metalness: 0 }), { mix: 0.45 });
-  const ground = stage.weather(new THREE.MeshStandardMaterial({ color: '#211d17', roughness: 0.62, metalness: 0.06 }), { mix: 0.35 });
+  const ground = stage.weather(new THREE.MeshStandardMaterial({ color: '#211d17', roughness: 0.95, metalness: 0.0 }), { mix: 0.35 });
   const mud = stage.weather(new THREE.MeshStandardMaterial({ color: '#2a2118', roughness: 0.9, metalness: 0.02 }), { mix: 0.5 });
   const bark = new THREE.MeshStandardMaterial({ color: '#16130f', roughness: 1 });
   const black = new THREE.MeshBasicMaterial({ color: '#04050a' });
