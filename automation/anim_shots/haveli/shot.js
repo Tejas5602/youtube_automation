@@ -796,6 +796,13 @@ export default async function (stage, q) {
   // sirf bhoot kaafi nahi hota.
   const karaal = ({ from, to = from, ry = 0, scale = 1, walk = true,
                     win = [0.8, 6.6], steps = 1, lean = 0.34 }) => {
+    // Jasoosi kahani mein raakshas nahi — ek lamba aadmi jo kaali poshak pehne
+    // door khada hai. Isse pata nahi chalta ki wo kya hai, aur wahi darr hai.
+    if (noGhost) {
+      return person({ from: [from[0], from[1] || 0, from[2]], to: [to[0], to[1] || 0, to[2]],
+                      ry, walk, steps, fade: false, win,
+                      scale: scale * 1.02, body: '#1e2026', lower: '#22242a' });
+    }
     const root = new THREE.Group();
     root.position.set(from[0], from[1], from[2]);
     root.rotation.y = ry;
