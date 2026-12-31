@@ -356,20 +356,20 @@ export default async function (stage, q) {
     // jabda
     blob(skin, 0, -0.072, 0.014, 0.098, 0, 0, 0.95, 0.86, 0.90);
     // thuddi
-    blob(skin, 0, -0.112, 0.058, 0.040, 0, 0, 1.10, 0.85, 0.80);
+    blob(skin, 0, -0.108, 0.052, 0.040, 0, 0, 1.10, 0.85, 0.80);
     // gaal
-    blob(skin, -0.054, -0.016, 0.070, 0.048, 0, 0, 1.00, 0.82, 0.58);
-    blob(skin, 0.054, -0.016, 0.070, 0.048, 0, 0, 1.00, 0.82, 0.58);
+    blob(skin, -0.054, -0.016, 0.086, 0.048, 0, 0, 1.00, 0.82, 0.55);
+    blob(skin, 0.054, -0.016, 0.086, 0.048, 0, 0, 1.00, 0.82, 0.55);
     // bhaunh ki haddi (chapti, aage nikli hui)
-    blob(skin, 0, 0.046, 0.066, 0.072, 0, 0, 1.20, 0.34, 0.62);
+    blob(skin, 0, 0.048, 0.094, 0.068, 0, 0, 1.18, 0.30, 0.40);
 
     // aankh: socket, safed, putli, palak
     const eyes = [];
     for (const sx of [-1, 1]) {
-      blob(socketM, 0.048 * sx, 0.014, 0.070, 0.040, 0, 0, 1.05, 0.80, 0.42);
+      blob(socketM, 0.048 * sx, 0.014, 0.100, 0.040, 0, 0, 1.05, 0.80, 0.38);
       const eg = new THREE.Group();
-      eg.position.set(0.048 * sx, 0.016, 0.090);
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.019, 12, 10), eyeWhiteM);
+      eg.position.set(0.048 * sx, 0.016, 0.109);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.021, 12, 10), eyeWhiteM);
       ball.scale.set(1.12, 0.94, 0.60);
       eg.add(ball);
       const iris = new THREE.Mesh(new THREE.SphereGeometry(0.0088, 10, 8), irisM);
@@ -392,33 +392,33 @@ export default async function (stage, q) {
     // bhaunh ke baal
     for (const sx of [-1, 1]) {
       const eb = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), hairM);
-      eb.position.set(0.048 * sx, 0.046, 0.090);
+      eb.position.set(0.048 * sx, 0.048, 0.112);
       eb.scale.set(1.30, 0.28, 0.42);
       eb.rotation.z = -0.14 * sx;
       headG.add(eb);
     }
 
     // naak: teen gol tukde — pul, tip, dono nathune
-    blob(skin, 0, 0.010, 0.096, 0.016, 0, 0, 1.00, 1.90, 0.95);
-    blob(skin, 0, -0.020, 0.108, 0.020, 0, 0, 1.15, 0.90, 0.95);
-    blob(skin, -0.018, -0.026, 0.100, 0.013, 0, 0, 1.00, 0.85, 0.90);
-    blob(skin, 0.018, -0.026, 0.100, 0.013, 0, 0, 1.00, 0.85, 0.90);
+    blob(skin, 0, 0.008, 0.118, 0.016, 0, 0, 1.00, 1.85, 0.95);
+    blob(skin, 0, -0.020, 0.126, 0.020, 0, 0, 1.15, 0.90, 1.00);
+    blob(skin, -0.018, -0.026, 0.118, 0.013, 0, 0, 1.00, 0.85, 0.90);
+    blob(skin, 0.018, -0.026, 0.118, 0.013, 0, 0, 1.00, 0.85, 0.90);
 
     // hoth
     const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 8), mouthM);
-    mouth.position.set(0, -0.062, 0.096);
+    mouth.position.set(0, -0.062, 0.114);
     mouth.scale.set(1.00, 0.22, 0.40);
     headG.add(mouth);
     const lipU = new THREE.Mesh(new THREE.SphereGeometry(0.027, 12, 8), lipM);
-    lipU.position.set(0, -0.054, 0.097);
+    lipU.position.set(0, -0.054, 0.115);
     lipU.scale.set(1.00, 0.34, 0.42);
     headG.add(lipU);
     const lipL = new THREE.Mesh(new THREE.SphereGeometry(0.025, 12, 8), lipM);
-    lipL.position.set(0, -0.072, 0.094);
+    lipL.position.set(0, -0.072, 0.112);
     lipL.scale.set(1.02, 0.40, 0.42);
     headG.add(lipL);
     const teeth = new THREE.Mesh(new THREE.SphereGeometry(0.021, 10, 8), teethM);
-    teeth.position.set(0, -0.060, 0.099);
+    teeth.position.set(0, -0.060, 0.117);
     teeth.scale.set(1.00, 0.20, 0.30);
     headG.add(teeth);
 
@@ -426,7 +426,7 @@ export default async function (stage, q) {
     if (mous && !sari) {
       for (const sx of [-1, 1]) {
         const mo = new THREE.Mesh(new THREE.SphereGeometry(0.019, 10, 8), hairM);
-        mo.position.set(0.015 * sx, -0.043, 0.099);
+        mo.position.set(0.015 * sx, -0.043, 0.117);
         mo.scale.set(1.15, 0.36, 0.40);
         mo.rotation.z = 0.34 * sx;
         headG.add(mo);
