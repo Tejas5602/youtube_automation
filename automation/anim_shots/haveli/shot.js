@@ -140,12 +140,24 @@ export default async function (stage, q) {
   stage.setAir({ haze: day ? [0.011, 6.0, 0.52] : indoor ? [0.014, 4.5, 0.55] : [0.026, 5.5, 0.86] });
 
   // ---------------------------------------------------------------- materials
-  const stone = stage.weather(new THREE.MeshStandardMaterial({ color: '#3b352c', roughness: 0.98, metalness: 0 }), { mix: 0.45 });
-  const stoneDark = stage.weather(new THREE.MeshStandardMaterial({ color: '#241f19', roughness: 1, metalness: 0 }), { mix: 0.45 });
+  // Deewar aur zameen par bareek daane (plaster/patthar). Bina iske sab surfaces
+  // computer ki flat mustard dikhti hain.
+  const grain = (amount = 0.30, scale = 7.0) => `
+    void more(vec3 p, vec3 n, inout vec3 c, inout float rough) {
+      float g = 0.55 * noise(p * ${scale.toFixed(1)}).r + 0.30 * noise(p * ${(scale * 3.3).toFixed(1)}).g
+              + 0.15 * noise(p * ${(scale * 8.7).toFixed(1)}).b;
+      c *= ${(1 - amount).toFixed(2)} + ${(2 * amount).toFixed(2)} * g;
+      rough = clamp(rough * (0.88 + 0.24 * g), 0.05, 1.0);
+    }`;
+
+  const stone = stage.weather(new THREE.MeshStandardMaterial({ color: '#3b352c', roughness: 0.98, metalness: 0 }),
+    { mix: 0.45, glsl: grain(0.26, 6.0) });
+  const stoneDark = stage.weather(new THREE.MeshStandardMaterial({ color: '#241f19', roughness: 1, metalness: 0 }),
+    { mix: 0.45, glsl: grain(0.22, 6.0) });
   // Sukhi mitti: weather ka mix kam, warna roughness gir ke zameen paani jaisi
   // chamakti hai aur har scene mein baadh jaisa lagta hai.
   const ground = stage.weather(new THREE.MeshStandardMaterial({ color: '#211d17', roughness: 0.97, metalness: 0.0 }),
-    { mix: 0.10, bump: 0.22, size: 3.0 });
+    { mix: 0.10, bump: 0.22, size: 3.0, glsl: grain(0.24, 2.4) });
   const mud = stage.weather(new THREE.MeshStandardMaterial({ color: '#2a2118', roughness: 0.95, metalness: 0.0 }), { mix: 0.18, bump: 0.25, size: 2.0 });
   const bark = new THREE.MeshStandardMaterial({ color: '#16130f', roughness: 1 });
   const black = new THREE.MeshBasicMaterial({ color: '#04050a' });
@@ -1640,8 +1652,10 @@ export default async function (stage, q) {
     // din ka gaon: gali, mitti ke ghar, chappar, charpai, ped — aur do aadmi baat karte hue
     const dirt = new THREE.MeshStandardMaterial({ color: '#a58356', roughness: 0.97 });
     const laneM = new THREE.MeshStandardMaterial({ color: '#c0a173', roughness: 0.96 });
-    const wallM = new THREE.MeshStandardMaterial({ color: '#c39a67', roughness: 0.93 });
-    const wallD = new THREE.MeshStandardMaterial({ color: '#9c7647', roughness: 0.95 });
+    const wallM = stage.weather(new THREE.MeshStandardMaterial({ color: '#c39a67', roughness: 0.93 }),
+      { mix: 0.22, bump: 0.25, size: 1.6, glsl: grain(0.30, 5.0) });
+    const wallD = stage.weather(new THREE.MeshStandardMaterial({ color: '#9c7647', roughness: 0.95 }),
+      { mix: 0.22, bump: 0.25, size: 1.6, glsl: grain(0.28, 5.0) });
     const thatchM = new THREE.MeshStandardMaterial({ color: '#8d6b34', roughness: 1 });
     const woodM = new THREE.MeshStandardMaterial({ color: '#4a3320', roughness: 0.9 });
     const clothM = new THREE.MeshStandardMaterial({ color: '#b8442f', roughness: 0.95 });
@@ -1797,7 +1811,8 @@ export default async function (stage, q) {
   } else if (look === 'angana') {
     // haveli ka aangan, din: baramda, khambhe, chhappar, charpai, chakki
     const floorM = new THREE.MeshStandardMaterial({ color: '#b08a5c', roughness: 0.95 });
-    const wallM = new THREE.MeshStandardMaterial({ color: '#cbae86', roughness: 0.92 });
+    const wallM = stage.weather(new THREE.MeshStandardMaterial({ color: '#cbae86', roughness: 0.92 }),
+      { mix: 0.22, bump: 0.25, size: 1.6, glsl: grain(0.28, 5.0) });
     const woodM = new THREE.MeshStandardMaterial({ color: '#5b3f24', roughness: 0.88 });
     const thatchM = new THREE.MeshStandardMaterial({ color: '#8a6a3a', roughness: 1 });
     const stoneM = new THREE.MeshStandardMaterial({ color: '#8e8778', roughness: 0.96 });
