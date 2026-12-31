@@ -1,3 +1,93 @@
-usage: anim_video.py [-h] [--build] [--clips CLIPS] [--out OUT] [--seed SEED]
-                     [--publish-now] [--dry-run]
-anim_video.py: error: argument --seed: expected one argument
+📖 kahani...
+   🎭 genre: mystery
+   ✅ unique kahani (seed 222, try 1)
+  🎭 1 voice segments
+  🎙️  TTS: 6919 chars, voice=hi-IN-MadhurNeural, rate=+0%, pitch=+0Hz
+  ✅ Audio: 665s (11.1 min), 1544 words, engine=edge-tts
+   🔊 loudness normalized (-16 LUFS)
+  ✅ Drama audio: 11.1 min | voices: narrator=hi-IN-MadhurNeural
+  ⏱️  Attempt 1: 11.1 min (target 10.3-40.0 min)
+   ✅ audio 11.1 min
+   🎬 60 scenes, looks: gate(13s), khet(12s), path(12s), bazaar(9s), room(14s), courtyard(12s), bazaar(13s), door(12s), path(13s), stairs(9s), room(9s), roof(9s), path(11s), kuaan(10s), mandir(11s), gate(9s), room(9s), gaon(9s), kabristan(8s), kothri(10s), pul(10s), angana(11s), jungle(9s), courtyard(9s), gaon(11s), khet(11s), door(9s), room(14s), gaon(8s), mandir(13s), stairs(10s), roof(8s), khet(13s), kabristan(10s), gaon(13s), door(14s), kuaan(9s), courtyard(14s), pul(13s), kothri(11s), angana(9s), jungle(10s), gate(14s), stairs(12s), room(14s), door(9s), roof(10s), gate(8s), mandir(9s), path(11s), room(13s), gaon(15s), kabristan(12s), kuaan(10s), gate(18s), bazaar(10s), kothri(14s), pul(15s), angana(9s), mandir(11s)
+   🎵 bed: 70 cues, 11.1 min
+   🎵 music + sound effects mix ho gaye
+   🎞️  scene 1/60 gate       13.1s
+   🎞️  scene 2/60 khet       12.0s
+   🎞️  scene 3/60 path       11.6s
+   🎞️  scene 4/60 bazaar      9.0s
+   🎞️  scene 5/60 room       13.8s
+   🎞️  scene 6/60 courtyard  11.8s
+   🎞️  scene 7/60 bazaar     13.1s
+   🎞️  scene 8/60 door       11.8s
+   🎞️  scene 9/60 path       12.7s
+   🎞️  scene 10/60 stairs      9.2s
+   🎞️  scene 11/60 room        8.7s
+   🎞️  scene 12/60 roof        8.5s
+   🎞️  scene 13/60 path       10.7s
+   🎞️  scene 14/60 kuaan      10.0s
+   🎞️  scene 15/60 mandir     11.3s
+   🎞️  scene 16/60 gate        8.6s
+   🎞️  scene 17/60 room        9.2s
+   🎞️  scene 18/60 gaon        9.2s
+   🎞️  scene 19/60 kabristan   8.2s
+   🎞️  scene 20/60 kothri     10.4s
+   🎞️  scene 21/60 pul         9.7s
+   🎞️  scene 22/60 angana     11.2s
+   🎞️  scene 23/60 jungle      8.9s
+   🎞️  scene 24/60 courtyard   9.5s
+   🎞️  scene 25/60 gaon       11.4s
+   🎞️  scene 26/60 khet       11.2s
+   🎞️  scene 27/60 door        8.7s
+   🎞️  scene 28/60 room       14.0s
+   🎞️  scene 29/60 gaon        8.1s
+   🎞️  scene 30/60 mandir     12.8s
+   🎞️  scene 31/60 stairs     10.1s
+   🎞️  scene 32/60 roof        8.1s
+   🎞️  scene 33/60 khet       12.8s
+   🎞️  scene 34/60 kabristan   9.6s
+   🎞️  scene 35/60 gaon       13.0s
+   🎞️  scene 36/60 door       13.7s
+   🎞️  scene 37/60 kuaan       9.2s
+   🎞️  scene 38/60 courtyard  13.7s
+   🎞️  scene 39/60 pul        12.9s
+   🎞️  scene 40/60 kothri     10.8s
+   🎞️  scene 41/60 angana      9.2s
+   🎞️  scene 42/60 jungle      9.6s
+   🎞️  scene 43/60 gate       14.1s
+   🎞️  scene 44/60 stairs     12.3s
+   🎞️  scene 45/60 room       14.4s
+   🎞️  scene 46/60 door        8.7s
+   🎞️  scene 47/60 roof        9.9s
+   🎞️  scene 48/60 gate        8.2s
+   🎞️  scene 49/60 mandir      8.5s
+   🎞️  scene 50/60 path       11.5s
+   🎞️  scene 51/60 room       12.6s
+   🎞️  scene 52/60 gaon       15.1s
+   🎞️  scene 53/60 kabristan  12.3s
+   🎞️  scene 54/60 kuaan      10.3s
+   🎞️  scene 55/60 gate       18.2s
+   🎞️  scene 56/60 bazaar      9.6s
+   🎞️  scene 57/60 kothri     13.6s
+   🎞️  scene 58/60 pul        14.9s
+   🎞️  scene 59/60 angana      9.1s
+   🎞️  scene 60/60 mandir     10.8s
+   ✅ video /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (11.1 min, 172.1 MB)
+   🎧 preview: /home/runner/work/youtube_automation/youtube_automation/out/preview.mp4
+   ⏭️  upload skip (SKIP_UPLOAD=1)
+{
+  "date": "2026-12-31",
+  "kind": "long",
+  "title": "सूनी हवेली में कौन था?",
+  "video_id": "",
+  "duration": 664.99,
+  "seed": 222,
+  "images": {
+    "engine": "3d",
+    "clips": 60
+  },
+  "voices": {
+    "narrator": "hi-IN-MadhurNeural"
+  },
+  "tts_engine": "edge-tts",
+  "publish_now": false
+}

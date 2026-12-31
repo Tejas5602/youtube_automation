@@ -23,14 +23,86 @@ export default async function (stage, q) {
     return x - Math.floor(x);
   };
   const pick = (arr, i) => arr[Math.min(arr.length - 1, Math.floor(rnd(i) * arr.length))];
-  const KURTA = ['#3f5f92', '#7a2f28', '#2f6b4a', '#8a6a3c', '#5b4a6e', '#b0763a',
-                 '#3a5a52', '#6b2f3a', '#8f8a7a', '#2f4a6b', '#a25a2a', '#44536b'];
-  const SARI = ['#cfcabd', '#b8442f', '#c9a227', '#7a3b8a', '#3b6e8a', '#c46a8a', '#8a7a4a'];
-  const LOWER = ['#e8e1cf', '#ddd5bd', '#c9c2b0', '#b9b2a0', '#d8d0b8', '#c7bda6'];
+  const KURTA = ['#4a5a72', '#6b4a3a', '#3f4f3e', '#7a6752', '#5a5560', '#8a7458',
+                 '#46564f', '#6b4a44', '#8f8a7c', '#3f4d63', '#7d6247', '#4d5566'];
+  const SARI = ['#cfcabd', '#9c4a3a', '#b09048', '#6a4a70', '#456a7c', '#a86a78', '#7c7050'];
+  const LOWER = ['#ddd6c4', '#cfc8b6', '#c2bba8', '#b6ae9c', '#cbc3b0', '#bfb7a4'];
   const SKIN = ['#8a6446', '#7d5a40', '#96704c', '#6f4f38', '#a07a55', '#8f6b4a'];
   const LEGACY = new Set(['#31323c', '#34353f', '#3a3b46', '#3b3c47', '#3c3d48',
                           '#15161c', '#14151b', '#e4ddcb']);
   let personN = 0;
+
+  // ------------------------------------------------ asli photo wale log
+  // Engine shot folder ko /shot/ par serve karta hai, isliye PNG wahin se aata
+  // hai. Yeh asli insaan ki photo hai (background kaata hua), gol tukdon se bana
+  // mannequin nahi — chehra asli lagta hai.
+  const PEOPLE = {
+    man: 0.3322, young: 0.2944, woman: 0.3100,
+    old: 0.3511, girl: 0.2822, ghost: 0.2878,
+  };
+  const texCache = (stage.__peopleTex = stage.__peopleTex || {});
+  const peopleTex = (name) => {
+    if (!texCache[name]) {
+      const t = new THREE.TextureLoader().load('/shot/people/' + name + '.png');
+      if ('SRGBColorSpace' in THREE) t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 4;
+      t.minFilter = THREE.LinearMipmapLinearFilter;
+      texCache[name] = t;
+    }
+    return texCache[name];
+  };
+  const PHOTO_H = 1.74;
+  // pairon ke neeche halki parchhai — warna photo hawa mein chipki lagti hai
+  let shadowTex = null;
+  const blobShadow = () => {
+    if (shadowTex) return shadowTex;
+    if (typeof document === 'undefined') return null;
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g2 = c.getContext('2d');
+    const grd = g2.createRadialGradient(64, 64, 3, 64, 64, 62);
+    grd.addColorStop(0, 'rgba(0,0,0,0.90)');
+    grd.addColorStop(0.50, 'rgba(0,0,0,0.40)');
+    grd.addColorStop(1, 'rgba(0,0,0,0)');
+    g2.fillStyle = grd;
+    g2.fillRect(0, 0, 128, 128);
+    shadowTex = new THREE.CanvasTexture(c);
+    return shadowTex;
+  };
+  const photoPerson = (root, name, { black = false, tint = null, opacity = 1,
+                                      strength = 0.11, shadow = true } = {}) => {
+    const tex = peopleTex(name);
+    const m = new THREE.MeshStandardMaterial({
+      map: tex,
+      color: black ? new THREE.Color('#0a0b12') : new THREE.Color(tint || '#ffffff'),
+      roughness: 0.95, metalness: 0,
+      transparent: true, opacity,
+      alphaTest: 0.32,
+      side: THREE.DoubleSide,
+      depthWrite: true,
+      emissive: black ? new THREE.Color('#000000') : new THREE.Color('#ffffff'),
+      emissiveMap: black ? null : tex,
+      emissiveIntensity: black ? 0 : strength,
+    });
+    const h = PHOTO_H, w = h * (PEOPLE[name] || 0.30);
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+    // kabhi mirror — dono aadmi bilkul ek jaise khade na lagein
+    plane.scale.x = (rnd(personN * 31 + 5) > 0.5) ? -1 : 1;
+    plane.position.y = h / 2 - 0.02;
+    const g = new THREE.Group();
+    g.add(plane);
+    let shM = null;
+    if (shadow && blobShadow()) {
+      shM = new THREE.MeshBasicMaterial({ map: blobShadow(), transparent: true,
+                                          opacity: 0.58, depthWrite: false });
+      const sh = new THREE.Mesh(new THREE.PlaneGeometry(0.90, 0.62), shM);
+      sh.rotation.x = -Math.PI / 2;
+      sh.position.y = 0.014;
+      g.add(sh);
+    }
+    root.add(g);
+    return { g, m, shM };
+  };
 
   const indoor = look === 'room' || look === 'stairs' || look === 'door' || look === 'kothri';
   const day = look === 'gaon' || look === 'khet' || look === 'angana';
@@ -70,8 +142,11 @@ export default async function (stage, q) {
   // ---------------------------------------------------------------- materials
   const stone = stage.weather(new THREE.MeshStandardMaterial({ color: '#3b352c', roughness: 0.98, metalness: 0 }), { mix: 0.45 });
   const stoneDark = stage.weather(new THREE.MeshStandardMaterial({ color: '#241f19', roughness: 1, metalness: 0 }), { mix: 0.45 });
-  const ground = stage.weather(new THREE.MeshStandardMaterial({ color: '#211d17', roughness: 0.62, metalness: 0.06 }), { mix: 0.35 });
-  const mud = stage.weather(new THREE.MeshStandardMaterial({ color: '#2a2118', roughness: 0.9, metalness: 0.02 }), { mix: 0.5 });
+  // Sukhi mitti: weather ka mix kam, warna roughness gir ke zameen paani jaisi
+  // chamakti hai aur har scene mein baadh jaisa lagta hai.
+  const ground = stage.weather(new THREE.MeshStandardMaterial({ color: '#211d17', roughness: 0.97, metalness: 0.0 }),
+    { mix: 0.10, bump: 0.22, size: 3.0 });
+  const mud = stage.weather(new THREE.MeshStandardMaterial({ color: '#2a2118', roughness: 0.95, metalness: 0.0 }), { mix: 0.18, bump: 0.25, size: 2.0 });
   const bark = new THREE.MeshStandardMaterial({ color: '#16130f', roughness: 1 });
   const black = new THREE.MeshBasicMaterial({ color: '#04050a' });
   const glow = (r, g, b) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b) });
@@ -237,9 +312,11 @@ export default async function (stage, q) {
                     walk = true, steps = 2, sari = false, fade = true,
                     body = null, skinTone = null, black = false,
                     win = null, phase = 0, talk = false, moustache = null,
-                    turban = null, blink = true, beard = null, lower = null }) => {
+                    turban = null, blink = true, beard = null, lower = null,
+                    photo = null, photoTint = null }) => {
     const root = new THREE.Group();
     stage.scene.add(root);
+    people.push(root);
 
     // is kahani ke is aadmi ka apna rang-roop
     const pi = personN++;
@@ -260,11 +337,18 @@ export default async function (stage, q) {
         });
     const skin = black
       ? new THREE.MeshBasicMaterial({ color: '#030407', transparent: true, opacity: 1 })
-      : new THREE.MeshStandardMaterial({ color: skinC, roughness: 0.95, transparent: true, opacity: 1 });
+      : new THREE.MeshStandardMaterial({ color: skinC, roughness: 0.66, metalness: 0.02, transparent: true, opacity: 1 });
     const hairM = black
       ? new THREE.MeshBasicMaterial({ color: '#030407', transparent: true, opacity: 1 })
       : new THREE.MeshStandardMaterial({ color: '#0a0908', roughness: 1, transparent: true, opacity: 1 });
     const parts = [cloth, skin, hairM];
+
+    // kaun sa asli chehra — sari wali aurat, chhoti ladki, ya aadmi
+    const photoName = photo || (sari ? 'woman'
+      : (scale < 0.82 ? 'girl' : ['man', 'young', 'man', 'old'][pi % 4]));
+    const shot = photoPerson(root, photoName, { black, tint: photoTint });
+    parts.push(shot.m);
+    if (shot.shM) parts.push(shot.shM);
 
     const limb = (len, r, mat, px, py) => {
       const g = new THREE.Group();
@@ -287,8 +371,8 @@ export default async function (stage, q) {
     const legR = limb(0.92, 0.105, lowerM, 0.11, 0.92);
 
     // haath: kandhe se kohni tak basta, uske aage nangi baah
-    const armL = limb(0.34, 0.078, cloth, -0.285, 1.40);
-    const armR = limb(0.34, 0.078, cloth, 0.285, 1.40);
+    const armL = limb(0.34, 0.072, cloth, -0.252, 1.395);
+    const armR = limb(0.34, 0.072, cloth, 0.252, 1.395);
     for (const [a, sx] of [[armL, -1], [armR, 1]]) {
       const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.056, 0.32, 8), skin);
       fore.position.y = -0.45;
@@ -299,14 +383,20 @@ export default async function (stage, q) {
       a.add(hand);
     }
 
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.37, 0.58, 0.21), cloth);
-    torso.position.y = 1.18;
-    root.add(torso);
-    // kandhe
+    // seene aur kamar alag — ek seedha dabba mannequin lagta hai
+    const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.208, 0.188, 0.365, 16), cloth);
+    chest.position.y = 1.28;
+    chest.scale.set(1, 1, 0.86);
+    root.add(chest);
+    const belly = new THREE.Mesh(new THREE.CylinderGeometry(0.186, 0.174, 0.305, 16), cloth);
+    belly.position.y = 1.00;
+    belly.scale.set(1, 1, 0.84);
+    root.add(belly);
+    // kandhe gol
     for (const sx of [-1, 1]) {
-      const sh = new THREE.Mesh(new THREE.SphereGeometry(0.074, 8, 7), cloth);
-      sh.position.set(0.172 * sx, 1.408, 0);
-      sh.scale.set(1, 0.9, 0.95);
+      const sh = new THREE.Mesh(new THREE.SphereGeometry(0.084, 10, 8), cloth);
+      sh.position.set(0.190 * sx, 1.400, 0);
+      sh.scale.set(1.05, 0.92, 0.95);
       root.add(sh);
     }
     // dhoti ka ghumaav
@@ -316,7 +406,10 @@ export default async function (stage, q) {
       root.add(dhoti);
     }
 
-    // ------------------------------------------------ sar aur chehra
+    // ------------------------------------------------ sar aur chehra (v4)
+    // Sab kuch gol tukdon se — dabbe (box) roshni mein slab jaise dikhte hain,
+    // isliye chehra mannequin lagta tha. Ab khopdi, gaal, bhaunh, naak, hoth sab
+    // ellipsoid hain.
     const headG = new THREE.Group();
     headG.position.y = 1.60;
     root.add(headG);
@@ -324,113 +417,157 @@ export default async function (stage, q) {
     const mk = (c, r = 0.6, m = 0.05) => black
       ? new THREE.MeshBasicMaterial({ color: '#030407', transparent: true, opacity: 1 })
       : new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, transparent: true, opacity: 1 });
-    const eyeWhiteM = mk('#e6dfd2', 0.42, 0.02);
-    const irisM = mk('#2a1a14', 0.26, 0.12);
-    const lipM = mk('#8a5442', 0.72, 0.02);
-    const mouthM = mk('#2a1110', 0.92, 0.0);
-    const teethM = mk('#e8e2d2', 0.45, 0.02);
-    parts.push(eyeWhiteM, irisM, lipM, mouthM, teethM);
+    const eyeWhiteM = mk('#cbc2b1', 0.52, 0.02);
+    const irisM = mk('#20130f', 0.22, 0.10);
+    const lipM = mk('#7d5a4c', 0.66, 0.02);
+    const mouthM = mk('#180b09', 0.90, 0.0);
+    const teethM = mk('#ded8c6', 0.40, 0.02);
+    const socketM = black ? mk('#030407', 1, 0)
+      : new THREE.MeshStandardMaterial({
+          color: new THREE.Color(skinC).multiplyScalar(0.58), roughness: 0.88,
+          transparent: true, opacity: 1 });
+    parts.push(eyeWhiteM, irisM, lipM, mouthM, teethM, socketM);
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.134, 16, 13), skin);
-    head.scale.set(1, 1.10, 0.96);
-    headG.add(head);
+    const blob = (mat, x, y, z, rx, ry, rz, sx = 1, sy = 1, sz = 1, seg = 14) => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(rx, seg, Math.max(8, seg - 3)), mat);
+      m.position.set(x, y, z);
+      m.scale.set(sx, sy, sz);
+      headG.add(m);
+      return m;
+    };
 
-    // jaw thodi badi, taaki chehra gol ball na lage
-    const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.150, 0.075, 0.150), skin);
-    jaw.position.set(0, -0.075, 0.012);
-    headG.add(jaw);
+    // khopdi
+    blob(skin, 0, 0.004, 0, 0.125, 0, 0, 0.94, 1.12, 1.00, 18);
+    // jabda
+    blob(skin, 0, -0.072, 0.014, 0.098, 0, 0, 0.95, 0.86, 0.90);
+    // thuddi
+    blob(skin, 0, -0.108, 0.052, 0.040, 0, 0, 1.10, 0.85, 0.80);
+    // gaal
+    blob(skin, -0.054, -0.016, 0.086, 0.048, 0, 0, 1.00, 0.82, 0.55);
+    blob(skin, 0.054, -0.016, 0.086, 0.048, 0, 0, 1.00, 0.82, 0.55);
+    // bhaunh ki haddi (chapti, aage nikli hui)
+    blob(skin, 0, 0.048, 0.094, 0.068, 0, 0, 1.18, 0.30, 0.40);
 
-    const hair = new THREE.Mesh(
-      new THREE.SphereGeometry(0.140, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.44), hairM);
-    hair.position.set(0, 0.004, -0.010);
-    hair.scale.set(1.03, 1.14, 1.03);   // sar thoda lamba hai, baal uske bahar baithein
-    headG.add(hair);
-    // maathe par baalon ki chhoti lahar — warna baal helmet jaise lagte hain
-    for (let i = -2; i <= 2; i++) {
-      const fr = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.030, 0.020), hairM);
-      fr.position.set(0.030 * i, 0.088 - 0.004 * Math.abs(i), 0.112 - 0.004 * Math.abs(i));
-      fr.rotation.z = 0.16 * i;
-      headG.add(fr);
-    }
-
-    // kaan
-    for (const sx of [-1, 1]) {
-      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.030, 8, 7), skin);
-      ear.position.set(0.122 * sx, 0.002, 0.004);
-      ear.scale.set(0.45, 1, 0.78);
-      headG.add(ear);
-    }
-
-    // aankh: safed, kaali putli, aur palak jo jhapakti hai
+    // aankh: socket, safed, putli, palak
     const eyes = [];
     for (const sx of [-1, 1]) {
+      blob(socketM, 0.048 * sx, 0.016, 0.096, 0.040, 0, 0, 1.02, 0.86, 0.34);
       const eg = new THREE.Group();
-      eg.position.set(0.050 * sx, 0.020, 0.100);
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.023, 12, 10), eyeWhiteM);
-      ball.scale.set(1.05, 0.86, 0.55);
+      eg.position.set(0.048 * sx, 0.016, 0.107);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.020, 12, 10), eyeWhiteM);
+      ball.scale.set(1.05, 0.88, 0.42);
       eg.add(ball);
-      const iris = new THREE.Mesh(new THREE.SphereGeometry(0.0105, 10, 8), irisM);
-      iris.position.set(0.0015 * sx, -0.0005, 0.013);
-      iris.scale.set(1, 1, 0.5);
+      const iris = new THREE.Mesh(new THREE.SphereGeometry(0.0088, 10, 8), irisM);
+      iris.position.set(0.0012 * sx, -0.0008, 0.0072);
+      iris.scale.set(1, 1, 0.34);
       eg.add(iris);
+      const spark = new THREE.Mesh(new THREE.SphereGeometry(0.0022, 6, 5), eyeWhiteM);
+      spark.position.set(0.0032 * sx, 0.0040, 0.0112);
+      eg.add(spark);
+      const lid = new THREE.Mesh(
+        new THREE.SphereGeometry(0.020, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.52), skin);
+      lid.position.set(0, 0.004, 0.002);
+      lid.rotation.x = -0.75;
+      lid.scale.set(1.10, 0.92, 0.50);
+      eg.add(lid);
       headG.add(eg);
-      eyes.push(eg);
+      eyes.push({ g: eg, lid });
     }
 
-    // bhaunh
+    // bhaunh ke baal
     for (const sx of [-1, 1]) {
-      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.050, 0.011, 0.014), hairM);
-      brow.position.set(0.050 * sx, 0.052, 0.106);
-      brow.rotation.z = -0.12 * sx;
-      headG.add(brow);
+      const eb = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), hairM);
+      eb.position.set(0.048 * sx, 0.048, 0.112);
+      eb.scale.set(1.30, 0.28, 0.42);
+      eb.rotation.z = -0.14 * sx;
+      headG.add(eb);
     }
 
-    // naak — gol, dabba nahi
-    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 9), skin);
-    nose.position.set(0, -0.012, 0.116);
-    nose.scale.set(0.85, 1.35, 0.95);
-    headG.add(nose);
+    // naak: teen gol tukde — pul, tip, dono nathune
+    blob(skin, 0, 0.008, 0.118, 0.016, 0, 0, 1.00, 1.85, 0.95);
+    blob(skin, 0, -0.020, 0.126, 0.020, 0, 0, 1.15, 0.90, 1.00);
+    blob(skin, -0.018, -0.026, 0.118, 0.013, 0, 0, 1.00, 0.85, 0.90);
+    blob(skin, 0.018, -0.026, 0.118, 0.013, 0, 0, 1.00, 0.85, 0.90);
 
-    // muh
-    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.012, 0.016), mouthM);
-    mouth.position.set(0, -0.058, 0.114);
+    // hoth
+    const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 8), mouthM);
+    mouth.position.set(0, -0.062, 0.114);
+    mouth.scale.set(1.00, 0.22, 0.40);
     headG.add(mouth);
-    const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.008, 0.010), teethM);
-    teeth.position.set(0, -0.052, 0.116);
-    headG.add(teeth);
-    const lipU = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.009, 0.012), lipM);
-    lipU.position.set(0, -0.046, 0.116);
+    const lipU = new THREE.Mesh(new THREE.SphereGeometry(0.027, 12, 8), lipM);
+    lipU.position.set(0, -0.054, 0.115);
+    lipU.scale.set(0.94, 0.28, 0.36);
     headG.add(lipU);
-    const lipL = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.010, 0.012), lipM);
-    lipL.position.set(0, -0.068, 0.114);
+    const lipL = new THREE.Mesh(new THREE.SphereGeometry(0.025, 12, 8), lipM);
+    lipL.position.set(0, -0.072, 0.112);
+    lipL.scale.set(0.96, 0.34, 0.36);
     headG.add(lipL);
+    const teeth = new THREE.Mesh(new THREE.SphereGeometry(0.021, 10, 8), teethM);
+    teeth.position.set(0, -0.060, 0.117);
+    teeth.scale.set(1.00, 0.20, 0.30);
+    headG.add(teeth);
 
-    // moochh — hont ke theek upar, patli
+    // moochh
     if (mous && !sari) {
       for (const sx of [-1, 1]) {
-        const mo = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.009, 0.012), hairM);
-        mo.position.set(0.017 * sx, -0.036, 0.120);
-        mo.rotation.z = 0.30 * sx;
-        mo.rotation.y = -0.14 * sx;
+        const mo = new THREE.Mesh(new THREE.SphereGeometry(0.019, 10, 8), hairM);
+        mo.position.set(0.015 * sx, -0.043, 0.117);
+        mo.scale.set(1.15, 0.36, 0.40);
+        mo.rotation.z = 0.34 * sx;
         headG.add(mo);
       }
     }
 
+    // kaan
+    for (const sx of [-1, 1]) {
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.030, 10, 8), skin);
+      ear.position.set(0.117 * sx, -0.004, 0.002);
+      ear.scale.set(0.40, 1.05, 0.70);
+      headG.add(ear);
+    }
+
+    // baal: khopdi ke ooper aur peeche, maatha khula
+    const hair = new THREE.Mesh(
+      new THREE.SphereGeometry(0.130, 20, 14, Math.PI * 0.5 + 0.86, Math.PI * 2 - 1.72, 0, Math.PI * 0.56),
+      hairM);
+    hair.position.set(0, 0.004, -0.002);
+    hair.scale.set(1.00, 1.10, 1.02);
+    headG.add(hair);
+    const back = new THREE.Mesh(new THREE.SphereGeometry(0.110, 14, 10), hairM);
+    back.position.set(0, 0.006, -0.058);
+    back.scale.set(0.98, 1.02, 0.72);
+    headG.add(back);
+    for (const sx of [-1, 1]) {
+      const sb = new THREE.Mesh(new THREE.SphereGeometry(0.030, 10, 8), hairM);
+      sb.position.set(0.106 * sx, -0.006, 0.006);
+      sb.scale.set(0.55, 1.55, 0.55);
+      headG.add(sb);
+    }
+    const grey = rnd(pi * 23 + 8) > 0.74;
+    if (grey && !black) hairM.color.setRGB(0.60, 0.58, 0.53);
+    if (sari) {
+      const bun = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 10), hairM);
+      bun.position.set(0, -0.040, -0.112);
+      bun.scale.set(1, 0.9, 0.8);
+      headG.add(bun);
+    }
+
     // dadhi
     if (berd && !sari) {
-      const bd = new THREE.Mesh(new THREE.SphereGeometry(0.118, 12, 10, 0, Math.PI * 2, Math.PI * 0.44, Math.PI * 0.36), hairM);
-      bd.position.set(0, -0.026, 0.030);
-      bd.scale.set(0.94, 1.02, 0.92);
+      const bd = new THREE.Mesh(new THREE.SphereGeometry(0.112, 14, 10, 0, Math.PI * 2, Math.PI * 0.46, Math.PI * 0.36), hairM);
+      bd.position.set(0, -0.030, 0.020);
+      bd.scale.set(0.92, 1.00, 0.94);
       headG.add(bd);
     }
 
     // pagdi
     if (turb) {
-      const padgi = new THREE.Mesh(new THREE.CylinderGeometry(0.152, 0.142, 0.088, 16), cloth);
-      padgi.position.set(0, 0.108, 0);
+      const padgi = new THREE.Mesh(new THREE.CylinderGeometry(0.138, 0.130, 0.080, 18), cloth);
+      padgi.position.set(0, 0.086, 0);
       headG.add(padgi);
-      const knot = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.11, 0.035), cloth);
-      knot.position.set(0.105, 0.086, 0.095);
+      const knot = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), cloth);
+      knot.position.set(0.092, 0.070, 0.080);
+      knot.scale.set(0.7, 1.5, 0.6);
       knot.rotation.z = 0.42;
       headG.add(knot);
     }
@@ -441,8 +578,9 @@ export default async function (stage, q) {
     root.add(neck);
 
     // kurta ka gala aur buttons
-    const collar = new THREE.Mesh(new THREE.BoxGeometry(0.170, 0.052, 0.215), cloth);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.108, 0.128, 0.070, 14), cloth);
     collar.position.set(0, 1.452, 0.004);
+    collar.scale.set(1.25, 1, 1.02);
     root.add(collar);
     const btnM = mk('#d9cfb6', 0.5, 0.05);
     parts.push(btnM);
@@ -451,6 +589,12 @@ export default async function (stage, q) {
       btn.position.set(0.022, 1.392 - i * 0.105, 0.118);
       root.add(btn);
     }
+
+    // chehre ke saamne chhoti roshni — warna raat ke scene mein muh andhere mein
+    // doob jaata hai aur chehra dikhta hi nahi
+    const faceLight = new THREE.PointLight('#ffd9b6', 0, 4.2, 2);
+    faceLight.position.set(0, 1.68, 0.92);
+    root.add(faceLight);
 
     // paon
     for (const sx of [-1, 1]) {
@@ -474,6 +618,9 @@ export default async function (stage, q) {
       root.add(plait);
     }
 
+    // photo hi asli character hai — gol tukdon ka mannequin hata do
+    for (const c of root.children.slice()) if (c !== shot.g && c !== faceLight) root.remove(c);
+
     root.scale.setScalar(scale * tall);
     const tick = (t) => {
       const k = Math.min(1, Math.max(0, (t - t0) / Math.max(0.001, t1 - t0)));
@@ -483,6 +630,11 @@ export default async function (stage, q) {
       const sw = Math.sin((t / SECONDS) * TURN * steps + phase);
       root.position.set(x, y + (walk ? 0.028 * Math.abs(sw) : 0.008 * wave(t, 2)), z);
       root.rotation.y = ry + (walk ? 0 : 0.045 * wave(t, 1, 0.6));
+      // photo hamesha camera ki taraf — warna side se patli laki dikhti hai
+      if (stage.camera) {
+        const cp = stage.camera.position;
+        shot.g.rotation.y = Math.atan2(cp.x - x, cp.z - z) - root.rotation.y;
+      }
       const sw2 = walk ? 1 : 0.10;
       legL.rotation.x = 0.42 * sw * sw2;
       legR.rotation.x = -0.42 * sw * sw2;
@@ -493,17 +645,20 @@ export default async function (stage, q) {
         const sp = Math.max(0.0, Math.sin(t * 12.5 + phase * 2.1));
         const op = 0.9 + 5.2 * sp * sp;
         mouth.scale.y = op;
-        mouth.position.y = -0.062 - 0.0035 * (op - 1);
-        teeth.position.y = -0.055 - 0.0016 * (op - 1);
-        lipL.position.y = -0.073 - 0.0050 * (op - 1);
+        mouth.position.y = -0.062 - 0.0030 * (op - 1);
+        teeth.position.y = -0.058 - 0.0014 * (op - 1);
+        lipL.position.y = -0.072 - 0.0042 * (op - 1);
         headG.rotation.x = -0.035 * sp;
         headG.rotation.y = 0.055 * Math.sin(t * 1.35 + phase);
         armR.rotation.x -= 0.16 * sp;
       }
       if (blink) {
         const b = Math.sin(t * 1.55 + phase * 3.7);
-        const shut = smooth(0.955, 0.998, Math.abs(b));
-        for (const e of eyes) e.scale.y = 1 - 0.86 * shut;
+        const shut = smooth(0.950, 0.998, Math.abs(b));
+        for (const e of eyes) {
+          e.g.scale.y = 1 - 0.80 * shut;
+          e.lid.rotation.x = -0.55 - 1.05 * shut;
+        }
       }
       let op = 1;
       if (win) {
@@ -515,6 +670,7 @@ export default async function (stage, q) {
         for (const m of parts) m.opacity = op;
         root.visible = op > 0.02;
       }
+      faceLight.intensity = 1.35 * op;
     };
     chars.push(tick);
     return root;
@@ -801,7 +957,8 @@ export default async function (stage, q) {
     if (noGhost) {
       return person({ from: [from[0], from[1] || 0, from[2]], to: [to[0], to[1] || 0, to[2]],
                       ry, walk, steps, fade: false, win,
-                      scale: scale * 1.02, body: '#1e2026', lower: '#22242a' });
+                      scale: scale * 1.02, body: '#1e2026', lower: '#22242a',
+                      photo: 'man', photoTint: '#6d7385' });
     }
     const root = new THREE.Group();
     root.position.set(from[0], from[1], from[2]);
@@ -809,156 +966,45 @@ export default async function (stage, q) {
     root.scale.setScalar(scale);
     stage.scene.add(root);
 
-    const skin = new THREE.MeshStandardMaterial({ color: '#666b5e', roughness: 0.9, transparent: true, opacity: 1 });
-    const dark = new THREE.MeshStandardMaterial({ color: '#33362d', roughness: 0.95, transparent: true, opacity: 1 });
-    const boneM = new THREE.MeshStandardMaterial({ color: '#cdc5ac', roughness: 0.85, transparent: true, opacity: 1 });
-    const mats = [skin, dark, boneM];
+    // Bhoot ka chehra bhi asli photo — pehle pasliyaan aur red googly aankhon wala
+    // cartoon tha jo darr ke bajaay hansi laata tha.
+    const ghostFace = ghostKind === 1 ? 'girl' : (ghostKind === 2 ? 'old' : 'ghost');
+    const photo = photoPerson(root, ghostFace, {
+      black: ghostKind === 3,
+      tint: ghostKind === 3 ? '#0b0d13' : '#c9d7dd',
+      opacity: 0.88,
+      strength: ghostKind === 3 ? 0 : 0.34,
+      shadow: false,   // bhoot ki parchhai nahi hoti
+    });
+    const mats = [photo.m];
 
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.20, 1.25, 10), skin);
-    torso.position.set(0, 1.62, 0);
-    torso.rotation.x = lean;
-    root.add(torso);
-
-    const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), dark);
-    pelvis.position.y = 1.02;
-    root.add(pelvis);
-
-    for (let i = 0; i < 4; i++) {
-      const rib = new THREE.Mesh(new THREE.TorusGeometry(0.235 - i * 0.02, 0.028, 6, 12), boneM);
-      rib.rotation.x = Math.PI / 2;
-      rib.position.set(0, 1.36 + i * 0.20, 0.03);
-      root.add(rib);
-    }
-
-    const shoulders = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.16, 0.26), skin);
-    shoulders.position.y = 2.18;
-    root.add(shoulders);
-
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.10, 0.30, 8), skin);
-    neck.position.set(0, 2.34, 0.04);
-    root.add(neck);
-
-    const headPivot = new THREE.Group();
-    headPivot.position.set(0, 2.40, 0.10);
-    headPivot.rotation.x = 0.16;
-    root.add(headPivot);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.20, 14, 12), skin);
-    head.scale.set(1, 0.92, 1.25);
-    head.position.set(0, 0.08, 0.06);
-    headPivot.add(head);
-
-    const mouthMat = new THREE.MeshBasicMaterial({ color: '#05060a', transparent: true, opacity: 1 });
-    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.075, 0.12), mouthMat);
-    mouth.position.set(0, 0.01, 0.24);
-    headPivot.add(mouth);
-    for (let i = 0; i < 6; i++) {
-      const th = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.06, 4), boneM);
-      th.position.set(-0.09 + i * 0.036, 0.035, 0.275);
-      th.rotation.x = Math.PI;
-      headPivot.add(th);
-    }
-
-    const eyeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(4.2, 0.5, 0.22) });
-    const haloMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 0.16, 0.07), transparent: true, opacity: 0.30, depthWrite: false });
-    for (const ex of [-0.072, 0.072]) {
-      const halo = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), haloMat);
-      halo.position.set(ex, 0.115, 0.215);
-      headPivot.add(halo);
-      const e = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), eyeMat);
-      e.position.set(ex, 0.12, 0.243);
-      headPivot.add(e);
-    }
-    // jabda, taaki muh chehra lagे
-    const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.055, 0.14), dark);
-    jaw.position.set(0, -0.06, 0.20);
-    headPivot.add(jaw);
-
-    for (let i = 0; i < 5; i++) {
-      const sp = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.16 + 0.03 * i, 5), boneM);
-      sp.position.set(0, 1.50 + i * 0.18, -0.15);
-      sp.rotation.x = -0.5;
-      root.add(sp);
-    }
-
-    const arm = (side) => {
-      const g = new THREE.Group();
-      g.position.set(side * 0.33, 2.16, 0);
-      const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.06, 0.72, 8), skin);
-      upper.position.y = -0.36;
-      g.add(upper);
-      const elbow = new THREE.Group();
-      elbow.position.y = -0.72;
-      const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.045, 0.68, 8), skin);
-      fore.position.y = -0.34;
-      elbow.add(fore);
-      for (let f = 0; f < 3; f++) {
-        const finger = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.010, 0.26, 5), dark);
-        finger.position.set((f - 1) * 0.045, -0.80, 0);
-        finger.rotation.z = (f - 1) * 0.12;
-        elbow.add(finger);
-      }
-      g.add(elbow);
-      root.add(g);
-      return { g, elbow };
-    };
-    const armL = arm(-1), armR = arm(1);
-
-    const leg = (side) => {
-      const g = new THREE.Group();
-      g.position.set(side * 0.16, 1.02, 0);
-      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.085, 0.55, 8), dark);
-      thigh.position.y = -0.275;
-      g.add(thigh);
-      const knee = new THREE.Group();
-      knee.position.y = -0.55;
-      const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.06, 0.50, 8), dark);
-      shin.position.y = -0.25;
-      knee.add(shin);
-      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.07, 0.30), dark);
-      foot.position.set(0, -0.52, 0.09);
-      knee.add(foot);
-      g.add(knee);
-      root.add(g);
-      return { g, knee };
-    };
-    const legL = leg(-1), legR = leg(1);
-
-    const rim = new THREE.PointLight('#93a6c8', 3.2, 5.5, 1.9);
-    rim.position.set(0, 2.0, -0.75);
+    const rim = new THREE.PointLight('#93a6c8', 2.4, 6.5, 1.9);
+    rim.position.set(0, 2.0, -0.85);
     root.add(rim);
 
     chars.push((t) => {
       const k = Math.min(1, Math.max(0, (t - win[0]) / Math.max(0.001, win[1] - win[0])));
       const op = smooth(win[0], win[0] + 0.45, t) * (1 - smooth(win[1], win[1] + 0.45, t));
       root.visible = op > 0.02;
-      rim.intensity = 3.2 * op;
-      for (const m of mats) m.opacity = op;
-      mouthMat.opacity = op;
+      rim.intensity = 2.4 * op;
       root.position.set(
         from[0] + (to[0] - from[0]) * k,
         from[1] + (to[1] - from[1]) * k,
         from[2] + (to[2] - from[2]) * k);
       const sw = Math.sin((t / SECONDS) * TURN * steps);
-      if (walk) {
-        root.position.y += 0.05 * Math.abs(sw);
-        legL.g.rotation.x = 0.50 * sw;
-        legR.g.rotation.x = -0.50 * sw;
-        legL.knee.rotation.x = Math.max(0, 0.75 * sw);
-        legR.knee.rotation.x = Math.max(0, -0.75 * sw);
-        armL.g.rotation.x = -0.30 * sw;
-        armR.g.rotation.x = 0.30 * sw;
-      } else {
-        root.position.y += 0.03 * wave(t, 2);
+      root.position.y += walk ? 0.05 * Math.abs(sw) : 0.03 * wave(t, 2);
+      // chehra camera ki taraf
+      if (stage.camera) {
+        const cp2 = stage.camera.position;
+        photo.g.rotation.y = Math.atan2(cp2.x - root.position.x, cp2.z - root.position.z) - root.rotation.y;
       }
-      armL.elbow.rotation.x = 0.30 + 0.16 * wave(t, 2, 0.4);
-      armR.elbow.rotation.x = 0.30 + 0.16 * wave(t, 2, 2.2);
-      headPivot.rotation.z = 0.13 * wave(t, 3, 0.6);
-      headPivot.rotation.y = 0.12 * wave(t, 1, 1.3);
-      torso.rotation.x = lean + 0.03 * wave(t, 2, 0.2);
-      const pulse = 0.55 + 0.45 * Math.abs(wave(t, 5, 0.3));
-      eyeMat.color.setRGB(4.2 * pulse, 0.5 * pulse, 0.22 * pulse);
-      haloMat.opacity = 0.30 * op * (0.6 + 0.4 * pulse);
-      mouth.scale.y = 1 + 0.9 * Math.max(0, wave(t, 4, 1.1));
+      photo.g.rotation.z = 0.022 * wave(t, 1, 0.4);
+      // bhoot kabhi poori, kabhi aadhi — yahi darr paida karta hai
+      const flick = 0.62 + 0.38 * Math.abs(wave(t, 6, 0.9));
+      for (const m of mats) m.opacity = 0.88 * op * flick;
+      // halka aage jhukna, jaise hawa mein tair raha ho
+      photo.g.rotation.x = 0.05 * wave(t, 2, 1.1);
+      photo.g.position.y = 0.05 * wave(t, 2, 0.2);
     });
     return root;
   };
@@ -1062,6 +1108,7 @@ export default async function (stage, q) {
 
   // ---------------------------------------------------------------- looks
   const chars = [];
+  const people = [];   // har aadmi ka root — camera chehre par le jaane ke liye
   let _shadows = false;
   let camera, at = () => {}, look_set = { exposure: 1.30, contrast: 1.24, grain: 0.015, corner: 0.28 };
 
@@ -1883,7 +1930,7 @@ export default async function (stage, q) {
     water.rotation.x = -Math.PI / 2;
     water.position.set(0, -2.5, -8);
     stage.scene.add(water);
-    box(30, 1.1, 7.5, stone, 0, 0.55, 0);
+    box(30, 1.1, 7.5, stone, 0, -0.55, 0);   // pul ka upar = y 0, log theek khade hon
     for (const px of [-11, -3.7, 3.7, 11]) box(2.2, 3.6, 7.9, stoneDark, px, -1.8, 0);
     for (let i = 0; i < 12; i++) box(0.5, 0.9, 0.5, stone, -13 + i * 2.36, 1.5, 3.4);
     box(28, 0.22, 0.7, stone, 0, 2.0, 3.4);
@@ -1985,6 +2032,52 @@ export default async function (stage, q) {
     person({ from: [2.6, 1.10, 2.4], ry: 0.15, sari: true, walk: false, fade: false });
     ghost({ from: [1.0, -2.8, 6.2], to: [0.8, 1.15, 4.8], appear: 2.0, vanish: 6.8, scale: 1.6 });
   }
+
+  // ---------------------------------------------------------------- camera chehre par
+  // Har clip drishya se shuru hoti hai aur chehre par khatam — isliye har scene
+  // mein insaan ka muh saaf dikhta hai. Pehle camera ko pata hi nahi tha ki
+  // aadmi kahan khada hai.
+  const camRaw = camera;
+  camera = (t) => {
+    const b = camRaw(t);
+    if (!people.length) return b;
+    const eye0 = V(b.eye.x, b.eye.y, b.eye.z);
+    const look0 = V(b.look.x, b.look.y, b.look.z);
+    let best = null, bd = Infinity;
+    for (const r of people) {
+      if (r.visible === false) continue;
+      const d = r.position.distanceTo(look0);
+      if (d < bd) { bd = d; best = r; }
+    }
+    if (!best) return b;
+    const sy = best.scale.y || 1;
+    const head = V(best.position.x, best.position.y + 1.60 * sy, best.position.z);
+    const dir = eye0.clone().sub(head);
+    if (dir.length() < 0.08) return b;
+    dir.normalize();
+    // Camera ki doori se seema: bahut door khada aadmi close-up nahi maangta.
+    // Warna camera 20 meter udd kar paani ke upar pahunch jaata tha (kabristan).
+    const camDist = eye0.distanceTo(head);
+    const kFar = 1 - smooth(6.5, 11.5, camDist);
+    const kBase = frameSel === 2 ? 1
+            : frameSel === 1 ? 0.66
+            : 0.25 + 0.66 * smooth(0.10, 0.90, t / SECONDS);
+    const k = kBase * kFar;
+    if (k < 0.02) return b;
+    const near = head.clone().add(dir.multiplyScalar(1.62 + 1.15 * (1 - k)));
+    let eye = eye0.clone().lerp(near, k);
+    // original jagah se 3 meter se zyada nahi — drishya wahi rehna chahiye
+    const off = eye.clone().sub(eye0);
+    const L = off.length();
+    if (L > 3.0) eye = eye0.clone().add(off.multiplyScalar(3.0 / L));
+    return {
+      ...b,
+      eye,
+      look: look0.clone().lerp(head, Math.min(1, k * 1.10)),
+      fov: b.fov + (33 - b.fov) * k,
+      blur: (b.blur || 0.010) * (1 - 0.35 * k),
+    };
+  };
 
   return {
     seconds: SECONDS,

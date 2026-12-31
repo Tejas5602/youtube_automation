@@ -7,9 +7,9 @@ name: 🤖 Autopilot (daily shorts + long videos)
 # Cron 2:30 UTC = 8:00 AM IST — video aaj raat 8 baje ke liye schedule hoti hai.
 
 on:
-  schedule:
-    # band: roz ka kaam ab anim_shot_probe.yml karta hai (3D animated)
-    # - cron: "30 2 * * *"
+  # roz ka kaam anim_shot_probe.yml karta hai (3D animated). Yahan schedule
+  # jaan-boojh kar nahi hai: khaali `schedule:` GitHub ke liye invalid workflow
+  # thi aur har push par failed run bana rahi thi.
   workflow_dispatch:
     inputs:
       dry_run:

@@ -161,7 +161,8 @@ def assemble(clips_dir, scenes, durations, audio_path, out_path, fps=24, size=(1
         if zoom <= 1.001:
             vf = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1"
         else:
-            vf = (f"crop=iw/{zoom}:ih/{zoom}:(iw-iw/{zoom})/2:(ih-ih/{zoom})*0.30,"
+            # chehra ab frame ke beech hota hai, isliye crop bhi beech se
+            vf = (f"crop=iw/{zoom}:ih/{zoom}:(iw-iw/{zoom})/2:(ih-ih/{zoom})*0.44,"
                   f"scale={W}:{H}:flags=lanczos,setsar=1")
         vf += (f",fade=t=in:st=0:d=0.28"
                f",fade=t=out:st={max(0, dur - 0.28):.3f}:d=0.28")
