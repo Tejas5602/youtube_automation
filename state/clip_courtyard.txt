@@ -1,16 +1,16 @@
 look=courtyard
-q=[cast=27379308&gkind=1&gmode=0]
-  🎬 rendering 240 pictures (8.0s @ 30fps, 2560x1440, n=1)
-  ✅ /home/runner/work/youtube_automation/youtube_automation/out/clips/courtyard.mp4  240 frames, 7.0 MB, 1024s render (4.27 s/frame)
+q=[cast=27379345&gkind=2&gmode=1]
+  🎬 rendering 240 pictures (8.0s @ 30fps, 1920x1080, n=2)
+  ✅ /home/runner/work/youtube_automation/youtube_automation/out/clips/courtyard.mp4  240 frames, 3.1 MB, 525s render (2.19 s/frame)
 {
   "shot": "courtyard.js",
   "frames": 240,
-  "render_seconds": 1023.9,
-  "seconds_per_frame": 4.266,
-  "size": "2560x1440",
+  "render_seconds": 525.3,
+  "seconds_per_frame": 2.189,
+  "size": "1920x1080",
   "fps": 30,
-  "n": 1,
-  "mb": 7.01,
+  "n": 2,
+  "mb": 3.1,
   "out": "/home/runner/work/youtube_automation/youtube_automation/out/clips/courtyard.mp4",
   "errors": []
 }
