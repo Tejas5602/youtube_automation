@@ -154,7 +154,8 @@ export default async function (stage, q) {
             const c = o.material.clone();
             c.transparent = true;
             c.opacity = 1;
-            if (/Headwear|Hair/i.test(nm)) c.color = new THREE.Color('#0d0b0a');
+            if (/Headwear/i.test(nm)) { o.visible = false; }
+      if (/Hair/i.test(nm)) c.color = new THREE.Color('#0d0b0a');
             else if (/Eye|Teeth/i.test(nm)) { /* jaisa hai waisa */ }
             else if (/Outfit_Top/i.test(nm)) c.color = new THREE.Color(bodyC);
             else if (/Outfit_Bottom/i.test(nm)) c.color = new THREE.Color(lowerC);
@@ -196,16 +197,16 @@ export default async function (stage, q) {
         if (B.RightUpLeg) B.RightUpLeg.rotateX(-0.60 * sw);
         if (B.LeftLeg) B.LeftLeg.rotateX(-Math.max(0, 0.90 * sw));
         if (B.RightLeg) B.RightLeg.rotateX(-Math.max(0, -0.90 * sw));
-        if (B.LeftArm) { B.LeftArm.rotateZ(-1.02); B.LeftArm.rotateX(-0.45 * sw); }
-        if (B.RightArm) { B.RightArm.rotateZ(1.02); B.RightArm.rotateX(0.45 * sw); }
+        if (B.LeftArm) { B.LeftArm.rotateZ(1.02); B.LeftArm.rotateX(-0.45 * sw); }
+        if (B.RightArm) { B.RightArm.rotateZ(-1.02); B.RightArm.rotateX(0.45 * sw); }
         if (B.LeftForeArm) B.LeftForeArm.rotateX(-0.30 - 0.12 * sw);
         if (B.RightForeArm) B.RightForeArm.rotateX(-0.30 + 0.12 * sw);
       } else {
         // khada: saans, halka jhoolna
         const br = Math.sin(t * 1.5 + phase);
         if (B.Spine1) B.Spine1.rotateX(0.018 * br);
-        if (B.LeftArm) { B.LeftArm.rotateZ(-1.00); B.LeftArm.rotateX(0.05 * br); }
-        if (B.RightArm) { B.RightArm.rotateZ(1.00); B.RightArm.rotateX(0.05 * Math.sin(t * 1.3 + phase)); }
+        if (B.LeftArm) { B.LeftArm.rotateZ(1.00); B.LeftArm.rotateX(0.05 * br); }
+        if (B.RightArm) { B.RightArm.rotateZ(-1.00); B.RightArm.rotateX(0.05 * Math.sin(t * 1.3 + phase)); }
         if (B.LeftForeArm) B.LeftForeArm.rotateX(-0.22);
         if (B.RightForeArm) B.RightForeArm.rotateX(-0.22);
         if (B.LeftUpLeg) B.LeftUpLeg.rotateX(0.02 * br);
