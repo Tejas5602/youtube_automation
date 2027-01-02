@@ -224,7 +224,9 @@ jobs:
           VOICE_MODE: single
           TTS_RATE: "+0%"
           PUB: ${{ github.event_name == 'schedule' || inputs.publish_now }}
-          SKIP_UPLOAD: ${{ inputs.upload == false && '1' || '0' }}
+          # schedule par inputs khaali (null) hote hain aur GitHub mein null == false
+          # TRUE hai — isi wajah se roz ka video ban kar bhi upload skip ho raha tha.
+          SKIP_UPLOAD: ${{ (github.event_name != 'schedule' && inputs.upload == false) && '1' || '0' }}
           SEED: ${{ inputs.seed }}
         run: |
           set -o pipefail
