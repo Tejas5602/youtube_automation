@@ -147,14 +147,16 @@ export default async function (stage, q) {
       o.frustumCulled = false;
       o.castShadow = !black;
       o.receiveShadow = false;
-      const nm = `${(o.material && o.material.name) || ''} ${o.name || ''}`;
+      const nm = `${o.name || ''} ${(o.material && o.material.name) || ''}`;
       const m = black
         ? new THREE.MeshBasicMaterial({ color: '#05060a', transparent: true, opacity: 1 })
         : (() => {
             const c = o.material.clone();
             c.transparent = true;
             c.opacity = 1;
-            if (/Headwear/i.test(nm)) { o.visible = false; }
+            // is avatar ki "headwear" ek fedora topi hai — gaon ke aadmi ke liye galat.
+      // Hata kar apne baal lagate hain (neeche).
+      if (/Headwear/i.test(nm)) o.visible = false;
       if (/Hair/i.test(nm)) c.color = new THREE.Color('#0d0b0a');
             else if (/Eye|Teeth/i.test(nm)) { /* jaisa hai waisa */ }
             else if (/Outfit_Top/i.test(nm)) c.color = new THREE.Color(bodyC);
@@ -186,6 +188,25 @@ export default async function (stage, q) {
     model.traverse((o) => {
       if (o.isBone) { B[o.name] = o; rest[o.name] = o.quaternion.clone(); }
     });
+
+    // sar par baal (topi hata di, ganja nahi chhodna)
+    if (B.Head && !black) {
+      const hairM = new THREE.MeshStandardMaterial({ color: '#151210', roughness: 0.92, transparent: true, opacity: 1 });
+      const hair = new THREE.Mesh(
+        new THREE.SphereGeometry(0.108, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), hairM);
+      hair.position.set(0, 0.030, -0.012);
+      hair.scale.set(1.02, 1.10, 1.10);
+      hair.rotation.x = 0.22;
+      B.Head.add(hair);
+      mats.push(hairM);
+      if (mous && !sari) {
+        const mm = new THREE.MeshStandardMaterial({ color: '#171310', roughness: 0.95, transparent: true, opacity: 1 });
+        const mo = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.012, 0.020), mm);
+        mo.position.set(0, -0.030, 0.092);
+        B.Head.add(mo);
+        mats.push(mm);
+      }
+    }
 
     // chalne ki chaal — haddiyon ko seedha "aim" karte hain (X/Y/Z axis ka
     // andaza lagane ki zaroorat nahi: bone ki +Y dish ko target ki taraf ghumao)
