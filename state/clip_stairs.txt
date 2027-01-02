@@ -1,16 +1,16 @@
 look=stairs
-q=[cast=27379308&gkind=1&gmode=0]
+q=[cast=27379382&gkind=3&gmode=1]
   🎬 rendering 240 pictures (8.0s @ 30fps, 1920x1080, n=2)
-  ✅ /home/runner/work/youtube_automation/youtube_automation/out/clips/stairs.mp4  240 frames, 4.2 MB, 776s render (3.23 s/frame)
+  ✅ /home/runner/work/youtube_automation/youtube_automation/out/clips/stairs.mp4  240 frames, 4.1 MB, 1200s render (5.00 s/frame)
 {
   "shot": "stairs.js",
   "frames": 240,
-  "render_seconds": 776.3,
-  "seconds_per_frame": 3.235,
+  "render_seconds": 1200.1,
+  "seconds_per_frame": 5.0,
   "size": "1920x1080",
   "fps": 30,
   "n": 2,
-  "mb": 4.2,
+  "mb": 4.14,
   "out": "/home/runner/work/youtube_automation/youtube_automation/out/clips/stairs.mp4",
   "errors": []
 }
