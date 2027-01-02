@@ -180,6 +180,19 @@ export default async function (stage, q) {
       root.add(fl);
     }
     const bb = new THREE.Box3().setFromObject(model);
+    const H = bb.max.y - bb.min.y;
+    // sar ka naap asli head mesh se — bone-local units me (scale lagne se pehle)
+    let headR = 0;
+    let headY = null;
+    const headMesh = model.getObjectByName('Wolf3D_Head');
+    const headBone = model.getObjectByName('Head');
+    if (headMesh && headBone) {
+      const hb = new THREE.Box3().setFromObject(headMesh);
+      const hc = hb.getCenter(new THREE.Vector3());
+      const bp = headBone.getWorldPosition(new THREE.Vector3());
+      headR = Math.max(hb.max.x - hb.min.x, hb.max.z - hb.min.z) * 0.5;
+      headY = hc.y - bp.y;
+    }
     const kk = (1.72 * tall) / Math.max(0.3, bb.max.y - bb.min.y);
     model.scale.multiplyScalar(kk * scale);
     model.position.y = -bb.min.y * kk * scale;
@@ -191,14 +204,15 @@ export default async function (stage, q) {
       if (o.isBone) { B[o.name] = o; rest[o.name] = o.quaternion.clone(); }
     });
 
-    // ---- kapde: is avatar par suit + bow-tie aata hai, gaon ke liye galat.
-    // Outfit ke mesh chhupa diye, ab apna kurta-pajama seedha haddi par pehna
-    // dete hain — isliye chalte waqt kapda bhi saath chalta hai.
+    // kapde: is avatar par suit + bow-tie aata hai, gaon ke liye galat.
+    // Outfit ke mesh chhupa diye. Ab kurta-pajama haddi par pehna dete hain —
+    // naap avatar ke asli mesh se lete hain (andaza nahi), warna kapda body se
+    // chhota ya bada baithta hai.
     if (!black) {
       const turb = turban === null ? rnd(pi * 13 + 5) > 0.76 : turban;
       const cloth = (col, rough = 0.93) => new THREE.MeshStandardMaterial({
         color: col, roughness: rough, transparent: true, opacity: 1 });
-      const cyl = (rt, rb, h, seg = 12) => new THREE.CylinderGeometry(rt, rb, h, seg, 1, false);
+      const cyl = (rt, rb, h, seg = 14) => new THREE.CylinderGeometry(rt, rb, h, seg, 1, false);
       const wear = (geo, mat, bone, x, y, z, sx = 1, sy = 1, sz = 1) => {
         if (!bone) return null;
         const m = new THREE.Mesh(geo, mat);
@@ -214,38 +228,39 @@ export default async function (stage, q) {
       const topM = cloth(bodyC);
       const lowM = cloth(lowerC, 0.96);
 
-      // seene se kamar tak (kurta)
-      wear(cyl(0.190, 0.205, 0.62), topM, B.Spine1 || B.Spine, 0, 0.10, 0, 1.14, 1, 0.76);
-      // kamar se ghutne tak daaman — yahi asli kurta lagta hai
-      wear(cyl(0.210, 0.275, 0.54), topM, B.Hips, 0, -0.21, 0, 1.12, 1, 0.80);
+      const chest = H * 0.098;
+      wear(cyl(chest * 0.96, chest, H * 0.34), topM,
+        B.Spine1 || B.Spine, 0, H * 0.055, 0, 1, 1, 0.66);
+      // kamar se ghutne tak daaman (kurta)
+      wear(cyl(chest * 1.00, chest * 1.26, H * 0.30), topM,
+        B.Hips, 0, -H * 0.115, 0, 1, 1, 0.72);
 
-      for (const s2 of ['Left', 'Right']) {
-        const sgn = s2 === 'Left' ? 1 : -1;
-        // baaju (aadha, kohni tak)
-        wear(cyl(0.070, 0.058, 0.26), topM, B[s2 + 'Arm'], 0, 0.10, 0, 1, 1, 1);
-        wear(cyl(0.056, 0.050, 0.20), topM, B[s2 + 'ForeArm'], 0, 0.08, 0, 1, 1, 1);
-        // pajama / churidar
-        wear(cyl(0.108, 0.088, 0.44), lowM, B[s2 + 'UpLeg'], 0, 0.12, 0, 1, 1, 1);
-        wear(cyl(0.086, 0.066, 0.36), lowM, B[s2 + 'Leg'], 0, 0.07, 0, 1, 1, 1);
-        void sgn;
+      for (const nm2 of ['Left', 'Right']) {
+        wear(cyl(H * 0.040, H * 0.034, H * 0.150), topM, B[nm2 + 'Arm'], 0, H * 0.058, 0);
+        wear(cyl(H * 0.033, H * 0.029, H * 0.120), topM, B[nm2 + 'ForeArm'], 0, H * 0.046, 0);
+        wear(cyl(H * 0.062, H * 0.050, H * 0.250), lowM, B[nm2 + 'UpLeg'], 0, H * 0.075, 0);
+        wear(cyl(H * 0.048, H * 0.038, H * 0.215), lowM, B[nm2 + 'Leg'], 0, H * 0.055, 0);
       }
 
-      // sar: baal ya pagdi
+      // sar: baal ya pagdi — dono sar ke asli naap par
       const hairM = cloth('#151210', 0.95);
-      if (turb && B.Head && !sari) {
-        const cap = wear(new THREE.SphereGeometry(0.150, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62),
-          cloth(pick(PAGDI, pi * 3 + 2), 0.95), B.Head, 0, 0.075, -0.010, 1.05, 0.85, 1.05);
-        if (cap) cap.rotation.x = 0.16;
-        // pagdi ka lattha
-        wear(cyl(0.152, 0.152, 0.045, 16), cloth(pick(PAGDI, pi * 5 + 1), 0.95),
-          B.Head, 0, 0.012, -0.005, 1.05, 1, 1.05);
-      } else {
-        const hair = wear(new THREE.SphereGeometry(0.125, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.70),
-          hairM, B.Head, 0, 0.018, -0.014, 1.02, 0.98, 1.04);
-        if (hair) hair.rotation.x = 0.20;
-      }
-      if (mous && !sari && B.Head) {
-        wear(new THREE.BoxGeometry(0.055, 0.011, 0.018), hairM, B.Head, 0, -0.030, 0.092);
+      if (headY !== null && headR > 0) {
+        if (turb && !sari) {
+          const pc = cloth(pick(PAGDI, pi * 3 + 2), 0.95);
+          const cap = wear(new THREE.SphereGeometry(headR * 1.12, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.60),
+            pc, B.Head, 0, headY + headR * 0.34, -headR * 0.04, 1.02, 0.86, 1.02);
+          if (cap) cap.rotation.x = 0.14;
+          wear(cyl(headR * 1.16, headR * 1.12, headR * 0.34, 18), pc,
+            B.Head, 0, headY + headR * 0.06, -headR * 0.04, 1.02, 1, 1.02);
+        } else {
+          const hair = wear(new THREE.SphereGeometry(headR * 1.06, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.72),
+            hairM, B.Head, 0, headY + headR * 0.10, -headR * 0.05, 1.0, 1.0, 1.04);
+          if (hair) hair.rotation.x = 0.18;
+        }
+        if (mous && !sari) {
+          wear(new THREE.BoxGeometry(headR * 0.62, headR * 0.115, headR * 0.22), hairM,
+            B.Head, 0, headY - headR * 0.62, headR * 0.88);
+        }
       }
     }
 
