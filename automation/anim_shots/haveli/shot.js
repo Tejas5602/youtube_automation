@@ -187,39 +187,64 @@ export default async function (stage, q) {
       if (o.isBone) { B[o.name] = o; rest[o.name] = o.quaternion.clone(); }
     });
 
-    // chalne ki chaal — haddiyon par seedha
+    // chalne ki chaal — haddiyon ko seedha "aim" karte hain (X/Y/Z axis ka
+    // andaza lagane ki zaroorat nahi: bone ki +Y dish ko target ki taraf ghumao)
+    const _v1 = new THREE.Vector3(), _qFix = new THREE.Quaternion(),
+          _wq = new THREE.Quaternion(), _inv = new THREE.Quaternion(),
+          _cur = new THREE.Quaternion();
+    const aim = (bone, tx, ty, tz) => {
+      if (!bone || !bone.parent) return;
+      bone.parent.updateWorldMatrix(true, false);
+      bone.parent.getWorldQuaternion(_wq);
+      _cur.multiplyQuaternions(_wq, bone.quaternion);
+      _v1.set(0, 1, 0).applyQuaternion(_cur).normalize();
+      const len = Math.hypot(tx, ty, tz) || 1;
+      const tgt = new THREE.Vector3(tx / len, ty / len, tz / len);
+      _qFix.setFromUnitVectors(_v1, tgt);
+      _inv.copy(_wq).invert();
+      bone.quaternion.copy(
+        _inv.multiply(_qFix).multiply(_wq).multiply(bone.quaternion));
+    };
+
     const pose = (t) => {
       for (const n in B) B[n].quaternion.copy(rest[n]);
       const ph = (t / SECONDS) * TURN * steps + phase;
       const sw = Math.sin(ph);
+      const br = Math.sin(t * 1.5 + phase);
+
       if (walk) {
-        if (B.LeftUpLeg) B.LeftUpLeg.rotateX(0.60 * sw);
-        if (B.RightUpLeg) B.RightUpLeg.rotateX(-0.60 * sw);
-        if (B.LeftLeg) B.LeftLeg.rotateX(-Math.max(0, 0.90 * sw));
-        if (B.RightLeg) B.RightLeg.rotateX(-Math.max(0, -0.90 * sw));
-        if (B.LeftArm) { B.LeftArm.rotateZ(1.02); B.LeftArm.rotateX(-0.45 * sw); }
-        if (B.RightArm) { B.RightArm.rotateZ(-1.02); B.RightArm.rotateX(0.45 * sw); }
-        if (B.LeftForeArm) B.LeftForeArm.rotateX(-0.30 - 0.12 * sw);
-        if (B.RightForeArm) B.RightForeArm.rotateX(-0.30 + 0.12 * sw);
+        // pair: aage-peeche, ghutna peeche mudta hai
+        const thigh = 0.55 * sw;
+        aim(B.LeftUpLeg, 0, -1, thigh);
+        aim(B.RightUpLeg, 0, -1, -thigh);
+        aim(B.LeftLeg, 0, -1, thigh - 1.15 * Math.max(0, -sw));
+        aim(B.RightLeg, 0, -1, -thigh - 1.15 * Math.max(0, sw));
+        aim(B.LeftFoot, 0, -1, 0.15);
+        aim(B.RightFoot, 0, -1, 0.15);
+        // haath ulti taraf jhoolte hain
+        aim(B.LeftArm, 0.20, -1, -0.42 * sw);
+        aim(B.RightArm, -0.20, -1, 0.42 * sw);
+        aim(B.LeftForeArm, 0.16, -1, -0.42 * sw - 0.30);
+        aim(B.RightForeArm, -0.16, -1, 0.42 * sw - 0.30);
       } else {
-        // khada: saans, halka jhoolna
-        const br = Math.sin(t * 1.5 + phase);
-        if (B.Spine1) B.Spine1.rotateX(0.018 * br);
-        if (B.LeftArm) { B.LeftArm.rotateZ(1.00); B.LeftArm.rotateX(0.05 * br); }
-        if (B.RightArm) { B.RightArm.rotateZ(-1.00); B.RightArm.rotateX(0.05 * Math.sin(t * 1.3 + phase)); }
-        if (B.LeftForeArm) B.LeftForeArm.rotateX(-0.22);
-        if (B.RightForeArm) B.RightForeArm.rotateX(-0.22);
-        if (B.LeftUpLeg) B.LeftUpLeg.rotateX(0.02 * br);
+        // khada: haath neeche, saans, halka jhoolna
+        aim(B.LeftArm, 0.19, -1, 0.04 * br);
+        aim(B.RightArm, -0.19, -1, 0.04 * Math.sin(t * 1.3 + phase));
+        aim(B.LeftForeArm, 0.15, -1, -0.22);
+        aim(B.RightForeArm, -0.15, -1, -0.22);
+        aim(B.LeftUpLeg, 0, -1, 0.02 * br);
+        aim(B.RightUpLeg, 0, -1, 0);
+        aim(B.LeftLeg, 0, -1, 0.02);
+        aim(B.RightLeg, 0, -1, 0);
+      }
+      // bolte waqt haath halka uthta hai
+      if (talk && B.RightForeArm) aim(B.RightForeArm, -0.35, -1, -0.85 + 0.25 * Math.sin(t * 2.6 + phase));
+      // sar zinda lage
+      if (B.Head) {
+        if (talk) aim(B.Head, 0.10 * Math.sin(t * 1.6 + phase), 1, 0.06 * Math.sin(t * 2.3));
+        else aim(B.Head, 0.06 * Math.sin(t * 0.9 + phase), 1, 0.03);
       }
       if (B.Spine) B.Spine.rotateY(0.05 * Math.sin(t * 0.85 + phase));
-      if (B.Head) {
-        B.Head.rotateY(0.07 * Math.sin(t * 0.9 + phase));
-        if (talk) {
-          B.Head.rotateX(0.05 * Math.sin(t * 2.3));
-          B.Head.rotateY(0.10 * Math.sin(t * 1.6 + phase));
-        }
-      }
-      if (talk && B.RightForeArm) B.RightForeArm.rotateX(-0.55 + 0.22 * Math.sin(t * 2.6 + phase));
     };
 
     const tick = (t) => {
