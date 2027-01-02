@@ -2,6 +2,8 @@
 // Own shot code for the 3d-animator-lite engine (engine cloned at build time, never
 // committed: its licence forbids redistribution. Everything rendered is ours).
 import { THREE, V, hash } from 'lite/engine.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js';
 
 const SECONDS = 8;
 const TURN = Math.PI * 2;
@@ -27,6 +29,7 @@ export default async function (stage, q) {
                  '#46564f', '#6b4a44', '#8f8a7c', '#3f4d63', '#7d6247', '#4d5566'];
   const SARI = ['#cfcabd', '#9c4a3a', '#b09048', '#6a4a70', '#456a7c', '#a86a78', '#7c7050'];
   const LOWER = ['#ddd6c4', '#cfc8b6', '#c2bba8', '#b6ae9c', '#cbc3b0', '#bfb7a4'];
+  const PAGDI = ['#e2d8bc', '#cfa96a', '#b97f3e', '#dcc9a2', '#a8672f', '#e8e0c8'];
   const SKIN = ['#8a6446', '#7d5a40', '#96704c', '#6f4f38', '#a07a55', '#8f6b4a'];
   const LEGACY = new Set(['#31323c', '#34353f', '#3a3b46', '#3b3c47', '#3c3d48',
                           '#15161c', '#14151b', '#e4ddcb']);
@@ -104,6 +107,261 @@ export default async function (stage, q) {
     return { g, m, shM };
   };
 
+  // ------------------------------------------------ asli 3D character
+  // Photo cutout ki jagah ek rigged 3D insaan (Ready Player Me avatar, Mixamo
+  // naamon wali haddiyan). Chalne/bolne ki animation hum khud haddiyon par lagate
+  // hain — koi banayi hui clip nahi, isliye har scene mein theek chalti hai.
+  const AV = { ready: false, scene: null };
+  const ensureAvatar = async () => {
+    if (AV.ready) return true;
+    try {
+      const g = await new Promise((res, rej) =>
+        new GLTFLoader().load('/shot/models/avatar.glb', res, undefined, rej));
+      AV.scene = g.scene;
+      AV.ready = true;
+    } catch (e) {
+      AV.ready = false;
+    }
+    return AV.ready;
+  };
+
+  const person3d = ({ from, to = from, t0 = 0, t1 = SECONDS, ry = 0, scale = 1,
+                      walk = true, steps = 2, sari = false, fade = true,
+                      body = null, skinTone = null, black = false,
+                      win = null, phase = 0, talk = false, moustache = null,
+                      turban = null, blink = true, beard = null, lower = null,
+                      photo = null, photoTint = null }) => {
+    const root = new THREE.Group();
+    stage.scene.add(root);
+    people.push(root);
+
+    const pi = personN++;
+    const bodyC = body && !LEGACY.has(body) ? body : (sari ? pick(SARI, pi * 3 + 1) : pick(KURTA, pi * 3 + 1));
+    const lowerC = lower && !LEGACY.has(lower) ? lower : pick(LOWER, pi * 5 + 2);
+    const skinC = skinTone && !LEGACY.has(skinTone) ? skinTone : pick(SKIN, pi * 7 + 3);
+    const tall = 0.94 + 0.12 * rnd(pi * 19 + 7);
+    const mous = moustache === null ? rnd(pi * 11 + 4) > 0.30 : moustache;
+
+    const model = skeletonClone(AV.scene);
+    const mats = [];
+    model.traverse((o) => {
+      if (!o.isMesh) return;
+      o.frustumCulled = false;
+      o.castShadow = !black;
+      o.receiveShadow = false;
+      const nm = `${o.name || ''} ${(o.material && o.material.name) || ''}`;
+      const m = black
+        ? new THREE.MeshBasicMaterial({ color: '#05060a', transparent: true, opacity: 1 })
+        : (() => {
+            const c = o.material.clone();
+            c.transparent = true;
+            c.opacity = 1;
+            // is avatar ki "headwear" ek fedora topi hai — gaon ke aadmi ke liye galat.
+            // Hata kar apne baal lagate hain (neeche).
+            if (/Headwear|Outfit_Top|Outfit_Bottom|Footwear/i.test(nm)) o.visible = false;
+            if (/Hair/i.test(nm)) c.color = new THREE.Color('#0d0b0a');
+            else if (/Eye|Teeth/i.test(nm)) { /* jaisa hai waisa */ }
+            else if (/Outfit_Top/i.test(nm)) c.color = new THREE.Color(bodyC);
+            else if (/Outfit_Bottom/i.test(nm)) c.color = new THREE.Color(lowerC);
+            else if (/Footwear/i.test(nm)) c.color = new THREE.Color('#241d16');
+            else if (/Skin|Body|Head|Beard/i.test(nm)) c.color = new THREE.Color(skinC);
+            c.roughness = Math.min(1, (c.roughness ?? 0.8) + 0.1);
+            return c;
+          })();
+      o.material = m;
+      mats.push(m);
+    });
+
+    // naap: 1.72 m ka insaan, pair zameen par
+    // raat ke scene mein chehra andhere mein na doobe
+    if (!black && !day) {
+      const fl = new THREE.PointLight('#ffd9b6', indoor ? 1.1 : 0.9, 3.4, 2);
+      fl.position.set(0, 1.62, 0.55);
+      root.add(fl);
+    }
+    const bb = new THREE.Box3().setFromObject(model);
+    const H = bb.max.y - bb.min.y;
+    // sar ka naap asli head mesh se — bone-local units me (scale lagne se pehle)
+    let headR = 0;
+    let headY = null;
+    let headTop = null;
+    const headMesh = model.getObjectByName('Wolf3D_Head');
+    const headBone = model.getObjectByName('Head');
+    if (headMesh && headBone) {
+      const hb = new THREE.Box3().setFromObject(headMesh);
+      const hc = hb.getCenter(new THREE.Vector3());
+      const bp = headBone.getWorldPosition(new THREE.Vector3());
+      headR = Math.max(hb.max.x - hb.min.x, hb.max.z - hb.min.z) * 0.5;
+      headY = hc.y - bp.y;
+      headTop = hb.max.y - bp.y;
+    }
+    const kk = (1.72 * tall) / Math.max(0.3, bb.max.y - bb.min.y);
+    model.scale.multiplyScalar(kk * scale);
+    model.position.y = -bb.min.y * kk * scale;
+    root.add(model);
+
+    const B = {};
+    const rest = {};
+    model.traverse((o) => {
+      if (o.isBone) { B[o.name] = o; rest[o.name] = o.quaternion.clone(); }
+    });
+
+    // kapde: is avatar par suit + bow-tie aata hai, gaon ke liye galat.
+    // Outfit ke mesh chhupa diye. Ab kurta-pajama haddi par pehna dete hain —
+    // naap avatar ke asli mesh se lete hain (andaza nahi), warna kapda body se
+    // chhota ya bada baithta hai.
+    if (!black) {
+      const turb = turban === null ? rnd(pi * 13 + 5) > 0.76 : turban;
+      const cloth = (col, rough = 0.93) => new THREE.MeshStandardMaterial({
+        color: col, roughness: rough, transparent: true, opacity: 1 });
+      const cyl = (rt, rb, h, seg = 14) => new THREE.CylinderGeometry(rt, rb, h, seg, 1, false);
+      const wear = (geo, mat, bone, x, y, z, sx = 1, sy = 1, sz = 1) => {
+        if (!bone) return null;
+        const m = new THREE.Mesh(geo, mat);
+        m.position.set(x, y, z);
+        m.scale.set(sx, sy, sz);
+        m.castShadow = true;
+        m.receiveShadow = false;
+        m.frustumCulled = false;
+        bone.add(m);
+        mats.push(mat);
+        return m;
+      };
+      const topM = cloth(bodyC);
+      const lowM = cloth(lowerC, 0.96);
+
+      const chest = H * 0.088;
+      wear(cyl(chest * 0.88, chest * 0.99, H * 0.30), topM,
+        B.Spine1 || B.Spine, 0, H * 0.045, 0, 1, 1, 0.70);
+      // gol kandhe — warna kurta naliki (pipe) jaisa lagta hai
+      wear(new THREE.SphereGeometry(chest * 0.90, 18, 12), topM,
+        B.Spine2 || B.Spine1 || B.Spine, 0, H * 0.034, 0, 1.26, 0.56, 0.80);
+      // gala
+      wear(cyl(chest * 0.38, chest * 0.50, H * 0.045, 16), topM,
+        B.Spine2 || B.Spine1 || B.Spine, 0, H * 0.078, -H * 0.004, 1, 1, 0.86);
+      // kamar se ghutne tak daaman (kurta)
+      wear(cyl(chest * 1.00, chest * 1.26, H * 0.30), topM,
+        B.Hips, 0, -H * 0.115, 0, 1, 1, 0.72);
+
+      for (const nm2 of ['Left', 'Right']) {
+        // baaju: kandhe se kohni tak ek hi naali, jod par gol hissa
+        wear(cyl(H * 0.040, H * 0.033, H * 0.195), topM, B[nm2 + 'Arm'], 0, H * 0.072, 0);
+        wear(new THREE.SphereGeometry(H * 0.034, 12, 10), topM,
+          B[nm2 + 'ForeArm'], 0, 0, 0, 1, 1, 1);
+        wear(cyl(H * 0.032, H * 0.027, H * 0.135), topM, B[nm2 + 'ForeArm'], 0, H * 0.052, 0);
+        wear(cyl(H * 0.062, H * 0.050, H * 0.250), lowM, B[nm2 + 'UpLeg'], 0, H * 0.075, 0);
+        wear(cyl(H * 0.048, H * 0.038, H * 0.215), lowM, B[nm2 + 'Leg'], 0, H * 0.055, 0);
+      }
+
+      // sar: baal ya pagdi — sar ke asli upri hadd (headTop) se naap
+      const hairM = cloth('#151210', 0.95);
+      if (headTop !== null && headR > 0) {
+        if (turb && !sari) {
+          const pc = cloth(pick(PAGDI, pi * 3 + 2), 0.95);
+          const pc2 = cloth(pick(PAGDI, pi * 5 + 4), 0.95);
+          const cap = wear(new THREE.SphereGeometry(headR * 1.00, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.58),
+            pc, B.Head, 0, headTop - headR * 0.44, -headR * 0.02, 1.00, 0.62, 1.00);
+          if (cap) cap.rotation.x = 0.10;
+          // kapde ki lapet (teen ring) — maathe ke upar, aankhon par nahi
+          for (let ri = 0; ri < 3; ri++) {
+            const rr = headR * (1.00 - ri * 0.05);
+            const rg = wear(new THREE.TorusGeometry(rr, headR * 0.11, 8, 22), ri % 2 ? pc2 : pc,
+              B.Head, 0, headTop - headR * (0.70 - ri * 0.21), -headR * 0.02, 1.0, 1.0, 1.02);
+            if (rg) rg.rotation.x = Math.PI / 2;
+          }
+        } else {
+          const hair = wear(new THREE.SphereGeometry(headR * 1.02, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.70),
+            hairM, B.Head, 0, headTop - headR * 0.74, -headR * 0.06, 1.0, 1.0, 1.04);
+          if (hair) hair.rotation.x = 0.16;
+        }
+        if (mous && !sari) {
+          wear(new THREE.BoxGeometry(headR * 0.62, headR * 0.115, headR * 0.22), hairM,
+            B.Head, 0, headY - headR * 0.34, headR * 0.88);
+        }
+      }
+    }
+
+    // chalne ki chaal — haddiyon ko seedha "aim" karte hain (X/Y/Z axis ka
+    // andaza lagane ki zaroorat nahi: bone ki +Y dish ko target ki taraf ghumao)
+    const _v1 = new THREE.Vector3(), _qFix = new THREE.Quaternion(),
+          _wq = new THREE.Quaternion(), _inv = new THREE.Quaternion(),
+          _cur = new THREE.Quaternion();
+    const aim = (bone, tx, ty, tz) => {
+      if (!bone || !bone.parent) return;
+      bone.parent.updateWorldMatrix(true, false);
+      bone.parent.getWorldQuaternion(_wq);
+      _cur.multiplyQuaternions(_wq, bone.quaternion);
+      _v1.set(0, 1, 0).applyQuaternion(_cur).normalize();
+      const len = Math.hypot(tx, ty, tz) || 1;
+      const tgt = new THREE.Vector3(tx / len, ty / len, tz / len);
+      _qFix.setFromUnitVectors(_v1, tgt);
+      _inv.copy(_wq).invert();
+      bone.quaternion.copy(
+        _inv.multiply(_qFix).multiply(_wq).multiply(bone.quaternion));
+    };
+
+    const pose = (t) => {
+      for (const n in B) B[n].quaternion.copy(rest[n]);
+      const ph = (t / SECONDS) * TURN * steps + phase;
+      const sw = Math.sin(ph);
+      const br = Math.sin(t * 1.5 + phase);
+
+      if (walk) {
+        // pair: aage-peeche, ghutna peeche mudta hai
+        const thigh = 0.55 * sw;
+        aim(B.LeftUpLeg, 0, -1, thigh);
+        aim(B.RightUpLeg, 0, -1, -thigh);
+        aim(B.LeftLeg, 0, -1, thigh - 1.15 * Math.max(0, -sw));
+        aim(B.RightLeg, 0, -1, -thigh - 1.15 * Math.max(0, sw));
+        aim(B.LeftFoot, 0, -1, 0.15);
+        aim(B.RightFoot, 0, -1, 0.15);
+        // haath ulti taraf jhoolte hain
+        aim(B.LeftArm, 0.20, -1, -0.42 * sw);
+        aim(B.RightArm, -0.20, -1, 0.42 * sw);
+        aim(B.LeftForeArm, 0.16, -1, -0.42 * sw - 0.30);
+        aim(B.RightForeArm, -0.16, -1, 0.42 * sw - 0.30);
+      } else {
+        // khada: haath neeche, saans, halka jhoolna
+        aim(B.LeftArm, 0.19, -1, 0.04 * br);
+        aim(B.RightArm, -0.19, -1, 0.04 * Math.sin(t * 1.3 + phase));
+        aim(B.LeftForeArm, 0.15, -1, -0.22);
+        aim(B.RightForeArm, -0.15, -1, -0.22);
+        aim(B.LeftUpLeg, 0, -1, 0.02 * br);
+        aim(B.RightUpLeg, 0, -1, 0);
+        aim(B.LeftLeg, 0, -1, 0.02);
+        aim(B.RightLeg, 0, -1, 0);
+      }
+      // bolte waqt haath halka uthta hai
+      if (talk && B.RightForeArm) aim(B.RightForeArm, -0.35, -1, -0.85 + 0.25 * Math.sin(t * 2.6 + phase));
+      // sar zinda lage
+      if (B.Head) {
+        if (talk) aim(B.Head, 0.10 * Math.sin(t * 1.6 + phase), 1, 0.06 * Math.sin(t * 2.3));
+        else aim(B.Head, 0.06 * Math.sin(t * 0.9 + phase), 1, 0.03);
+      }
+      if (B.Spine) B.Spine.rotateY(0.05 * Math.sin(t * 0.85 + phase));
+    };
+
+    const tick = (t) => {
+      const k = Math.min(1, Math.max(0, (t - t0) / Math.max(0.001, t1 - t0)));
+      const x = from[0] + (to[0] - from[0]) * k;
+      const y = from[1] + (to[1] - from[1]) * k;
+      const z = from[2] + (to[2] - from[2]) * k;
+      const sw = Math.sin((t / SECONDS) * TURN * steps + phase);
+      root.position.set(x, y + (walk ? 0.022 * Math.abs(sw) : 0.006 * wave(t, 2)), z);
+      root.rotation.y = ry + (walk ? 0 : 0.03 * wave(t, 1, 0.6));
+      pose(t);
+      let op = 1;
+      if (win) op = smooth(win[0], win[0] + 0.4, t) * (1 - smooth(win[1], win[1] + 0.4, t));
+      else if (fade) op = smooth(0, 0.55, t) * (1 - smooth(SECONDS - 0.75, SECONDS - 0.05, t));
+      if (win || fade) {
+        for (const m of mats) m.opacity = op;
+        root.visible = op > 0.02;
+      }
+    };
+    chars.push(tick);
+    return root;
+  };
+
   const indoor = look === 'room' || look === 'stairs' || look === 'door' || look === 'kothri';
   const day = look === 'gaon' || look === 'khet' || look === 'angana';
   // frame=0 poora drishya, 1 kamar se upar, 2 chehre ka close-up
@@ -138,6 +396,9 @@ export default async function (stage, q) {
   });
 
   stage.setAir({ haze: day ? [0.011, 6.0, 0.52] : indoor ? [0.014, 4.5, 0.55] : [0.026, 5.5, 0.86] });
+
+  // 3D character pehle load karo — warna scene photo cutout se ban jayega
+  await ensureAvatar();
 
   // ---------------------------------------------------------------- materials
   // Deewar aur zameen par bareek daane (plaster/patthar). Bina iske sab surfaces
@@ -320,7 +581,7 @@ export default async function (stage, q) {
   };
 
   // ek aadmi ~1.75 m. root pairon par rakha hai, to position zameen se naapo.
-  const person = ({ from, to = from, t0 = 0, t1 = SECONDS, ry = 0, scale = 1,
+  const personPhoto = ({ from, to = from, t0 = 0, t1 = SECONDS, ry = 0, scale = 1,
                     walk = true, steps = 2, sari = false, fade = true,
                     body = null, skinTone = null, black = false,
                     win = null, phase = 0, talk = false, moustache = null,
@@ -1024,6 +1285,9 @@ export default async function (stage, q) {
     });
     return root;
   };
+
+  // Asli 3D character jab load ho jaye to wahi use karo; warna photo fallback
+  const person = (opts) => (AV.ready ? person3d(opts) : personPhoto(opts));
 
   // kaali parchhai: roshni nahi pakadti, bajaay iske khud ek ched jaisi lagti hai
   const shade = (opts) => person({ ...opts, black: true, walk: !!opts.walk });
