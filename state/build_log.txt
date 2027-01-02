@@ -70,12 +70,22 @@
    🎞️  scene 57/57 door        6.0s
    ✅ video /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (10.8 min, 179.9 MB)
    🎧 preview: /home/runner/work/youtube_automation/youtube_automation/out/preview.mp4
-   ⏭️  upload skip (SKIP_UPLOAD=1)
+🔑 Credentials env var (YOUTUBE_TOKEN_JSON) se load hue
+♻️  Token refresh ho gaya
+✅ Login ho gaya! token.json save ho gaya. Ab kabhi login nahi karna padega.
+   GitHub Actions ke liye: token.json ka poora text
+   YOUTUBE_TOKEN_JSON secret mein daal do.
+📤 Uploading: अजय और जंगल के बीच शमशान
+   File: /home/runner/work/youtube_automation/youtube_automation/out/animated_long.mp4 (171.6 MB)
+
+✅ Upload ho gaya! Video ID: pRb-sZnSK_E
+   URL: https://www.youtube.com/watch?v=pRb-sZnSK_E
+   📤 video_id=pRb-sZnSK_E
 {
   "date": "2027-01-02",
   "kind": "long",
   "title": "अजय और जंगल के बीच शमशान",
-  "video_id": "",
+  "video_id": "pRb-sZnSK_E",
   "duration": 645.34,
   "seed": 20270102,
   "images": {

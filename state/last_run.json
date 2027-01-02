@@ -598,6 +598,23 @@
       },
       "tts_engine": "edge-tts",
       "publish_now": true
+    },
+    {
+      "date": "2027-01-02",
+      "kind": "long",
+      "title": "अजय और जंगल के बीच शमशान",
+      "video_id": "pRb-sZnSK_E",
+      "duration": 645.34,
+      "seed": 20270102,
+      "images": {
+        "engine": "3d",
+        "clips": 57
+      },
+      "voices": {
+        "narrator": "hi-IN-MadhurNeural"
+      },
+      "tts_engine": "edge-tts",
+      "publish_now": true
     }
   ]
 }
