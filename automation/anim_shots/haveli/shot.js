@@ -234,8 +234,8 @@ export default async function (stage, q) {
       wear(cyl(chest * 0.88, chest * 0.99, H * 0.30), topM,
         B.Spine1 || B.Spine, 0, H * 0.045, 0, 1, 1, 0.70);
       // gol kandhe — warna kurta naliki (pipe) jaisa lagta hai
-      wear(new THREE.SphereGeometry(chest * 0.86, 18, 12), topM,
-        B.Spine2 || B.Spine1 || B.Spine, 0, H * 0.030, 0, 1.20, 0.52, 0.74);
+      wear(new THREE.SphereGeometry(chest * 0.90, 18, 12), topM,
+        B.Spine2 || B.Spine1 || B.Spine, 0, H * 0.034, 0, 1.26, 0.56, 0.80);
       // gala
       wear(cyl(chest * 0.38, chest * 0.50, H * 0.045, 16), topM,
         B.Spine2 || B.Spine1 || B.Spine, 0, H * 0.078, -H * 0.004, 1, 1, 0.86);
@@ -244,11 +244,11 @@ export default async function (stage, q) {
         B.Hips, 0, -H * 0.115, 0, 1, 1, 0.72);
 
       for (const nm2 of ['Left', 'Right']) {
-        // kandhe ka gol hissa, phir baaju
-        wear(new THREE.SphereGeometry(H * 0.038, 14, 10), topM,
-          B[nm2 + 'Arm'], 0, H * 0.014, 0, 1, 1, 1);
-        wear(cyl(H * 0.043, H * 0.035, H * 0.170), topM, B[nm2 + 'Arm'], 0, H * 0.070, 0);
-        wear(cyl(H * 0.034, H * 0.029, H * 0.130), topM, B[nm2 + 'ForeArm'], 0, H * 0.050, 0);
+        // baaju: kandhe se kohni tak ek hi naali, jod par gol hissa
+        wear(cyl(H * 0.040, H * 0.033, H * 0.195), topM, B[nm2 + 'Arm'], 0, H * 0.072, 0);
+        wear(new THREE.SphereGeometry(H * 0.034, 12, 10), topM,
+          B[nm2 + 'ForeArm'], 0, 0, 0, 1, 1, 1);
+        wear(cyl(H * 0.032, H * 0.027, H * 0.135), topM, B[nm2 + 'ForeArm'], 0, H * 0.052, 0);
         wear(cyl(H * 0.062, H * 0.050, H * 0.250), lowM, B[nm2 + 'UpLeg'], 0, H * 0.075, 0);
         wear(cyl(H * 0.048, H * 0.038, H * 0.215), lowM, B[nm2 + 'Leg'], 0, H * 0.055, 0);
       }
