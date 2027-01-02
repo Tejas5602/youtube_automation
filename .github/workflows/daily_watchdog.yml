@@ -1,0 +1,60 @@
+name: 🐕 Watchdog (video aayi ya nahi)
+
+# Roz 8:00 UTC = 1:30 PM IST. Roz ka build 9:00 AM IST shuru hota hai aur ~2 ghante
+# leta hai, to 1:30 PM tak uska result pata chal jaata hai.
+#
+# Kaam: state/last_run.json dekho. Aaj (IST) ki koi video video_id ke saath nahi
+# mili to poora pipeline dobara chalao (mode=all, upload=true, publish_now=true)
+# aur ek issue kholo taaki pata rahe ki retry hua.
+#
+# Iski zaroorat kyun padi: 1-2 Jan ka video ban kar bhi upload skip ho gaya tha
+# (schedule par inputs.upload == false true ban jaata tha) aur kisi ko pata nahi
+# chala. Ab chupchaap fail nahi hoga.
+
+on:
+  schedule:
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: 🔎 Aaj ki video hai?
+        id: check
+        run: python automation/check_daily.py >> "$GITHUB_OUTPUT"
+
+      - name: 📊 Batao kya mila
+        run: cat "$GITHUB_OUTPUT"
+
+      - name: 🚑 Aaj ki video nahi hai — dobara chalao
+        if: steps.check.outputs.ok == 'no'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          echo "Aaj ki koi long video publish nahi hui — pipeline dobara chala raha hoon."
+          gh workflow run anim_shot_probe.yml --ref main -f mode=all -f upload=true -f publish_now=true
+          {
+            echo "Watchdog ne dekha: aaj (IST) ki koi long video publish nahi hui."
+            echo
+            echo "Pipeline dobara chala diya: mode=all, upload + publish on."
+            echo
+            echo "Agar ye dobara ho to state/build_log.txt ka ant dekho — usme 'upload skip' likha hota hai jab upload band reh jaata hai."
+          } > /tmp/issue.md
+          gh issue create --title "🚑 ${{ steps.check.outputs.today }} ki video nahi mili — retry chalu" --body-file /tmp/issue.md
+
+      - name: ✅ Sab theek
+        if: steps.check.outputs.ok == 'yes'
+        run: |
+          echo "Aaj ki video hai: ${{ steps.check.outputs.video }}"
