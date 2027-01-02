@@ -2,6 +2,8 @@
 // Own shot code for the 3d-animator-lite engine (engine cloned at build time, never
 // committed: its licence forbids redistribution. Everything rendered is ours).
 import { THREE, V, hash } from 'lite/engine.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js';
 
 const SECONDS = 8;
 const TURN = Math.PI * 2;
@@ -104,6 +106,142 @@ export default async function (stage, q) {
     return { g, m, shM };
   };
 
+  // ------------------------------------------------ asli 3D character
+  // Photo cutout ki jagah ek rigged 3D insaan (Ready Player Me avatar, Mixamo
+  // naamon wali haddiyan). Chalne/bolne ki animation hum khud haddiyon par lagate
+  // hain — koi banayi hui clip nahi, isliye har scene mein theek chalti hai.
+  const AV = { ready: false, scene: null };
+  const ensureAvatar = async () => {
+    if (AV.ready) return true;
+    try {
+      const g = await new Promise((res, rej) =>
+        new GLTFLoader().load('/shot/models/avatar.glb', res, undefined, rej));
+      AV.scene = g.scene;
+      AV.ready = true;
+    } catch (e) {
+      AV.ready = false;
+    }
+    return AV.ready;
+  };
+
+  const person3d = ({ from, to = from, t0 = 0, t1 = SECONDS, ry = 0, scale = 1,
+                      walk = true, steps = 2, sari = false, fade = true,
+                      body = null, skinTone = null, black = false,
+                      win = null, phase = 0, talk = false, moustache = null,
+                      turban = null, blink = true, beard = null, lower = null,
+                      photo = null, photoTint = null }) => {
+    const root = new THREE.Group();
+    stage.scene.add(root);
+    people.push(root);
+
+    const pi = personN++;
+    const bodyC = body && !LEGACY.has(body) ? body : (sari ? pick(SARI, pi * 3 + 1) : pick(KURTA, pi * 3 + 1));
+    const lowerC = lower && !LEGACY.has(lower) ? lower : pick(LOWER, pi * 5 + 2);
+    const skinC = skinTone && !LEGACY.has(skinTone) ? skinTone : pick(SKIN, pi * 7 + 3);
+    const tall = 0.94 + 0.12 * rnd(pi * 19 + 7);
+
+    const model = skeletonClone(AV.scene);
+    const mats = [];
+    model.traverse((o) => {
+      if (!o.isMesh) return;
+      o.frustumCulled = false;
+      o.castShadow = !black;
+      o.receiveShadow = false;
+      const nm = `${(o.material && o.material.name) || ''} ${o.name || ''}`;
+      const m = black
+        ? new THREE.MeshBasicMaterial({ color: '#05060a', transparent: true, opacity: 1 })
+        : (() => {
+            const c = o.material.clone();
+            c.transparent = true;
+            c.opacity = 1;
+            if (/Headwear|Hair/i.test(nm)) c.color = new THREE.Color('#0d0b0a');
+            else if (/Eye|Teeth/i.test(nm)) { /* jaisa hai waisa */ }
+            else if (/Outfit_Top/i.test(nm)) c.color = new THREE.Color(bodyC);
+            else if (/Outfit_Bottom/i.test(nm)) c.color = new THREE.Color(lowerC);
+            else if (/Footwear/i.test(nm)) c.color = new THREE.Color('#241d16');
+            else if (/Skin|Body|Head|Beard/i.test(nm)) c.color = new THREE.Color(skinC);
+            c.roughness = Math.min(1, (c.roughness ?? 0.8) + 0.1);
+            return c;
+          })();
+      o.material = m;
+      mats.push(m);
+    });
+
+    // naap: 1.72 m ka insaan, pair zameen par
+    // raat ke scene mein chehra andhere mein na doobe
+    if (!black && !day) {
+      const fl = new THREE.PointLight('#ffd9b6', indoor ? 1.1 : 0.9, 3.4, 2);
+      fl.position.set(0, 1.62, 0.55);
+      root.add(fl);
+    }
+    const bb = new THREE.Box3().setFromObject(model);
+    const kk = (1.72 * tall) / Math.max(0.3, bb.max.y - bb.min.y);
+    model.scale.multiplyScalar(kk * scale);
+    model.position.y = -bb.min.y * kk * scale;
+    root.add(model);
+
+    const B = {};
+    const rest = {};
+    model.traverse((o) => {
+      if (o.isBone) { B[o.name] = o; rest[o.name] = o.quaternion.clone(); }
+    });
+
+    // chalne ki chaal — haddiyon par seedha
+    const pose = (t) => {
+      for (const n in B) B[n].quaternion.copy(rest[n]);
+      const ph = (t / SECONDS) * TURN * steps + phase;
+      const sw = Math.sin(ph);
+      if (walk) {
+        if (B.LeftUpLeg) B.LeftUpLeg.rotateX(0.60 * sw);
+        if (B.RightUpLeg) B.RightUpLeg.rotateX(-0.60 * sw);
+        if (B.LeftLeg) B.LeftLeg.rotateX(-Math.max(0, 0.90 * sw));
+        if (B.RightLeg) B.RightLeg.rotateX(-Math.max(0, -0.90 * sw));
+        if (B.LeftArm) { B.LeftArm.rotateZ(-1.02); B.LeftArm.rotateX(-0.45 * sw); }
+        if (B.RightArm) { B.RightArm.rotateZ(1.02); B.RightArm.rotateX(0.45 * sw); }
+        if (B.LeftForeArm) B.LeftForeArm.rotateX(-0.30 - 0.12 * sw);
+        if (B.RightForeArm) B.RightForeArm.rotateX(-0.30 + 0.12 * sw);
+      } else {
+        // khada: saans, halka jhoolna
+        const br = Math.sin(t * 1.5 + phase);
+        if (B.Spine1) B.Spine1.rotateX(0.018 * br);
+        if (B.LeftArm) { B.LeftArm.rotateZ(-1.00); B.LeftArm.rotateX(0.05 * br); }
+        if (B.RightArm) { B.RightArm.rotateZ(1.00); B.RightArm.rotateX(0.05 * Math.sin(t * 1.3 + phase)); }
+        if (B.LeftForeArm) B.LeftForeArm.rotateX(-0.22);
+        if (B.RightForeArm) B.RightForeArm.rotateX(-0.22);
+        if (B.LeftUpLeg) B.LeftUpLeg.rotateX(0.02 * br);
+      }
+      if (B.Spine) B.Spine.rotateY(0.05 * Math.sin(t * 0.85 + phase));
+      if (B.Head) {
+        B.Head.rotateY(0.07 * Math.sin(t * 0.9 + phase));
+        if (talk) {
+          B.Head.rotateX(0.05 * Math.sin(t * 2.3));
+          B.Head.rotateY(0.10 * Math.sin(t * 1.6 + phase));
+        }
+      }
+      if (talk && B.RightForeArm) B.RightForeArm.rotateX(-0.55 + 0.22 * Math.sin(t * 2.6 + phase));
+    };
+
+    const tick = (t) => {
+      const k = Math.min(1, Math.max(0, (t - t0) / Math.max(0.001, t1 - t0)));
+      const x = from[0] + (to[0] - from[0]) * k;
+      const y = from[1] + (to[1] - from[1]) * k;
+      const z = from[2] + (to[2] - from[2]) * k;
+      const sw = Math.sin((t / SECONDS) * TURN * steps + phase);
+      root.position.set(x, y + (walk ? 0.022 * Math.abs(sw) : 0.006 * wave(t, 2)), z);
+      root.rotation.y = ry + (walk ? 0 : 0.03 * wave(t, 1, 0.6));
+      pose(t);
+      let op = 1;
+      if (win) op = smooth(win[0], win[0] + 0.4, t) * (1 - smooth(win[1], win[1] + 0.4, t));
+      else if (fade) op = smooth(0, 0.55, t) * (1 - smooth(SECONDS - 0.75, SECONDS - 0.05, t));
+      if (win || fade) {
+        for (const m of mats) m.opacity = op;
+        root.visible = op > 0.02;
+      }
+    };
+    chars.push(tick);
+    return root;
+  };
+
   const indoor = look === 'room' || look === 'stairs' || look === 'door' || look === 'kothri';
   const day = look === 'gaon' || look === 'khet' || look === 'angana';
   // frame=0 poora drishya, 1 kamar se upar, 2 chehre ka close-up
@@ -138,6 +276,9 @@ export default async function (stage, q) {
   });
 
   stage.setAir({ haze: day ? [0.011, 6.0, 0.52] : indoor ? [0.014, 4.5, 0.55] : [0.026, 5.5, 0.86] });
+
+  // 3D character pehle load karo — warna scene photo cutout se ban jayega
+  await ensureAvatar();
 
   // ---------------------------------------------------------------- materials
   // Deewar aur zameen par bareek daane (plaster/patthar). Bina iske sab surfaces
@@ -320,7 +461,7 @@ export default async function (stage, q) {
   };
 
   // ek aadmi ~1.75 m. root pairon par rakha hai, to position zameen se naapo.
-  const person = ({ from, to = from, t0 = 0, t1 = SECONDS, ry = 0, scale = 1,
+  const personPhoto = ({ from, to = from, t0 = 0, t1 = SECONDS, ry = 0, scale = 1,
                     walk = true, steps = 2, sari = false, fade = true,
                     body = null, skinTone = null, black = false,
                     win = null, phase = 0, talk = false, moustache = null,
@@ -1024,6 +1165,9 @@ export default async function (stage, q) {
     });
     return root;
   };
+
+  // Asli 3D character jab load ho jaye to wahi use karo; warna photo fallback
+  const person = (opts) => (AV.ready ? person3d(opts) : personPhoto(opts));
 
   // kaali parchhai: roshni nahi pakadti, bajaay iske khud ek ched jaisi lagti hai
   const shade = (opts) => person({ ...opts, black: true, walk: !!opts.walk });
