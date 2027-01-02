@@ -1,11 +1,11 @@
-look=room size=1280x720
+look=gaon size=1280x720
 --- log ---
-[page] WebGL: CONTEXT_LOST_WEBGL: loseContext: context lost
+[page] [.WebGL-0x356400393e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
 
 The shot does not run:
 ReferenceError: mous is not defined
-person3d (http://127.0.0.1:39177/shot/shot.js:202:7)
-    at person3d (http://127.0.0.1:39177/shot/shot.js:202:7)
-    at person (http://127.0.0.1:39177/shot/shot.js:1217:40)
-    at default (http://127.0.0.1:39177/shot/shot.js:2178:5)
+person3d (http://127.0.0.1:39629/shot/shot.js:202:7)
+    at person3d (http://127.0.0.1:39629/shot/shot.js:202:7)
+    at person (http://127.0.0.1:39629/shot/shot.js:1217:40)
+    at default (http://127.0.0.1:39629/shot/shot.js:2216:5)
 
