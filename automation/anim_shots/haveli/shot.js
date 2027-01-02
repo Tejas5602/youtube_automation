@@ -139,6 +139,7 @@ export default async function (stage, q) {
     const lowerC = lower && !LEGACY.has(lower) ? lower : pick(LOWER, pi * 5 + 2);
     const skinC = skinTone && !LEGACY.has(skinTone) ? skinTone : pick(SKIN, pi * 7 + 3);
     const tall = 0.94 + 0.12 * rnd(pi * 19 + 7);
+    const mous = moustache === null ? rnd(pi * 11 + 4) > 0.30 : moustache;
 
     const model = skeletonClone(AV.scene);
     const mats = [];
@@ -155,9 +156,9 @@ export default async function (stage, q) {
             c.transparent = true;
             c.opacity = 1;
             // is avatar ki "headwear" ek fedora topi hai — gaon ke aadmi ke liye galat.
-      // Hata kar apne baal lagate hain (neeche).
-      if (/Headwear/i.test(nm)) o.visible = false;
-      if (/Hair/i.test(nm)) c.color = new THREE.Color('#0d0b0a');
+            // Hata kar apne baal lagate hain (neeche).
+            if (/Headwear/i.test(nm)) o.visible = false;
+            if (/Hair/i.test(nm)) c.color = new THREE.Color('#0d0b0a');
             else if (/Eye|Teeth/i.test(nm)) { /* jaisa hai waisa */ }
             else if (/Outfit_Top/i.test(nm)) c.color = new THREE.Color(bodyC);
             else if (/Outfit_Bottom/i.test(nm)) c.color = new THREE.Color(lowerC);
