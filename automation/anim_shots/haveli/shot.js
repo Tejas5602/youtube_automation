@@ -29,6 +29,7 @@ export default async function (stage, q) {
                  '#46564f', '#6b4a44', '#8f8a7c', '#3f4d63', '#7d6247', '#4d5566'];
   const SARI = ['#cfcabd', '#9c4a3a', '#b09048', '#6a4a70', '#456a7c', '#a86a78', '#7c7050'];
   const LOWER = ['#ddd6c4', '#cfc8b6', '#c2bba8', '#b6ae9c', '#cbc3b0', '#bfb7a4'];
+  const PAGDI = ['#e2d8bc', '#cfa96a', '#b97f3e', '#dcc9a2', '#a8672f', '#e8e0c8'];
   const SKIN = ['#8a6446', '#7d5a40', '#96704c', '#6f4f38', '#a07a55', '#8f6b4a'];
   const LEGACY = new Set(['#31323c', '#34353f', '#3a3b46', '#3b3c47', '#3c3d48',
                           '#15161c', '#14151b', '#e4ddcb']);
@@ -157,7 +158,7 @@ export default async function (stage, q) {
             c.opacity = 1;
             // is avatar ki "headwear" ek fedora topi hai — gaon ke aadmi ke liye galat.
             // Hata kar apne baal lagate hain (neeche).
-            if (/Headwear/i.test(nm)) o.visible = false;
+            if (/Headwear|Outfit_Top|Outfit_Bottom|Footwear/i.test(nm)) o.visible = false;
             if (/Hair/i.test(nm)) c.color = new THREE.Color('#0d0b0a');
             else if (/Eye|Teeth/i.test(nm)) { /* jaisa hai waisa */ }
             else if (/Outfit_Top/i.test(nm)) c.color = new THREE.Color(bodyC);
@@ -190,22 +191,61 @@ export default async function (stage, q) {
       if (o.isBone) { B[o.name] = o; rest[o.name] = o.quaternion.clone(); }
     });
 
-    // sar par baal (topi hata di, ganja nahi chhodna)
-    if (B.Head && !black) {
-      const hairM = new THREE.MeshStandardMaterial({ color: '#151210', roughness: 0.92, transparent: true, opacity: 1 });
-      const hair = new THREE.Mesh(
-        new THREE.SphereGeometry(0.108, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), hairM);
-      hair.position.set(0, 0.030, -0.012);
-      hair.scale.set(1.02, 1.10, 1.10);
-      hair.rotation.x = 0.22;
-      B.Head.add(hair);
-      mats.push(hairM);
-      if (mous && !sari) {
-        const mm = new THREE.MeshStandardMaterial({ color: '#171310', roughness: 0.95, transparent: true, opacity: 1 });
-        const mo = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.012, 0.020), mm);
-        mo.position.set(0, -0.030, 0.092);
-        B.Head.add(mo);
-        mats.push(mm);
+    // ---- kapde: is avatar par suit + bow-tie aata hai, gaon ke liye galat.
+    // Outfit ke mesh chhupa diye, ab apna kurta-pajama seedha haddi par pehna
+    // dete hain — isliye chalte waqt kapda bhi saath chalta hai.
+    if (!black) {
+      const turb = turban === null ? rnd(pi * 13 + 5) > 0.76 : turban;
+      const cloth = (col, rough = 0.93) => new THREE.MeshStandardMaterial({
+        color: col, roughness: rough, transparent: true, opacity: 1 });
+      const cyl = (rt, rb, h, seg = 12) => new THREE.CylinderGeometry(rt, rb, h, seg, 1, false);
+      const wear = (geo, mat, bone, x, y, z, sx = 1, sy = 1, sz = 1) => {
+        if (!bone) return null;
+        const m = new THREE.Mesh(geo, mat);
+        m.position.set(x, y, z);
+        m.scale.set(sx, sy, sz);
+        m.castShadow = true;
+        m.receiveShadow = false;
+        m.frustumCulled = false;
+        bone.add(m);
+        mats.push(mat);
+        return m;
+      };
+      const topM = cloth(bodyC);
+      const lowM = cloth(lowerC, 0.96);
+
+      // seene se kamar tak (kurta)
+      wear(cyl(0.190, 0.205, 0.62), topM, B.Spine1 || B.Spine, 0, 0.10, 0, 1.14, 1, 0.76);
+      // kamar se ghutne tak daaman — yahi asli kurta lagta hai
+      wear(cyl(0.210, 0.275, 0.54), topM, B.Hips, 0, -0.21, 0, 1.12, 1, 0.80);
+
+      for (const s2 of ['Left', 'Right']) {
+        const sgn = s2 === 'Left' ? 1 : -1;
+        // baaju (aadha, kohni tak)
+        wear(cyl(0.070, 0.058, 0.26), topM, B[s2 + 'Arm'], 0, 0.10, 0, 1, 1, 1);
+        wear(cyl(0.056, 0.050, 0.20), topM, B[s2 + 'ForeArm'], 0, 0.08, 0, 1, 1, 1);
+        // pajama / churidar
+        wear(cyl(0.108, 0.088, 0.44), lowM, B[s2 + 'UpLeg'], 0, 0.12, 0, 1, 1, 1);
+        wear(cyl(0.086, 0.066, 0.36), lowM, B[s2 + 'Leg'], 0, 0.07, 0, 1, 1, 1);
+        void sgn;
+      }
+
+      // sar: baal ya pagdi
+      const hairM = cloth('#151210', 0.95);
+      if (turb && B.Head && !sari) {
+        const cap = wear(new THREE.SphereGeometry(0.150, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62),
+          cloth(pick(PAGDI, pi * 3 + 2), 0.95), B.Head, 0, 0.075, -0.010, 1.05, 0.85, 1.05);
+        if (cap) cap.rotation.x = 0.16;
+        // pagdi ka lattha
+        wear(cyl(0.152, 0.152, 0.045, 16), cloth(pick(PAGDI, pi * 5 + 1), 0.95),
+          B.Head, 0, 0.012, -0.005, 1.05, 1, 1.05);
+      } else {
+        const hair = wear(new THREE.SphereGeometry(0.125, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.70),
+          hairM, B.Head, 0, 0.018, -0.014, 1.02, 0.98, 1.04);
+        if (hair) hair.rotation.x = 0.20;
+      }
+      if (mous && !sari && B.Head) {
+        wear(new THREE.BoxGeometry(0.055, 0.011, 0.018), hairM, B.Head, 0, -0.030, 0.092);
       }
     }
 
