@@ -184,6 +184,7 @@ export default async function (stage, q) {
     // sar ka naap asli head mesh se — bone-local units me (scale lagne se pehle)
     let headR = 0;
     let headY = null;
+    let headTop = null;
     const headMesh = model.getObjectByName('Wolf3D_Head');
     const headBone = model.getObjectByName('Head');
     if (headMesh && headBone) {
@@ -192,6 +193,7 @@ export default async function (stage, q) {
       const bp = headBone.getWorldPosition(new THREE.Vector3());
       headR = Math.max(hb.max.x - hb.min.x, hb.max.z - hb.min.z) * 0.5;
       headY = hc.y - bp.y;
+      headTop = hb.max.y - bp.y;
     }
     const kk = (1.72 * tall) / Math.max(0.3, bb.max.y - bb.min.y);
     model.scale.multiplyScalar(kk * scale);
@@ -228,12 +230,12 @@ export default async function (stage, q) {
       const topM = cloth(bodyC);
       const lowM = cloth(lowerC, 0.96);
 
-      const chest = H * 0.098;
-      wear(cyl(chest * 0.90, chest * 0.99, H * 0.30), topM,
-        B.Spine1 || B.Spine, 0, H * 0.045, 0, 1, 1, 0.66);
+      const chest = H * 0.088;
+      wear(cyl(chest * 0.88, chest * 0.99, H * 0.30), topM,
+        B.Spine1 || B.Spine, 0, H * 0.045, 0, 1, 1, 0.70);
       // gol kandhe — warna kurta naliki (pipe) jaisa lagta hai
-      wear(new THREE.SphereGeometry(chest * 0.97, 18, 12), topM,
-        B.Spine2 || B.Spine1 || B.Spine, 0, H * 0.040, 0, 1.05, 0.60, 0.72);
+      wear(new THREE.SphereGeometry(chest * 0.86, 18, 12), topM,
+        B.Spine2 || B.Spine1 || B.Spine, 0, H * 0.030, 0, 1.20, 0.52, 0.74);
       // gala
       wear(cyl(chest * 0.38, chest * 0.50, H * 0.045, 16), topM,
         B.Spine2 || B.Spine1 || B.Spine, 0, H * 0.078, -H * 0.004, 1, 1, 0.86);
@@ -243,38 +245,38 @@ export default async function (stage, q) {
 
       for (const nm2 of ['Left', 'Right']) {
         // kandhe ka gol hissa, phir baaju
-        wear(new THREE.SphereGeometry(H * 0.046, 14, 10), topM,
-          B[nm2 + 'Arm'], 0, H * 0.010, 0, 1, 1, 1);
+        wear(new THREE.SphereGeometry(H * 0.038, 14, 10), topM,
+          B[nm2 + 'Arm'], 0, H * 0.014, 0, 1, 1, 1);
         wear(cyl(H * 0.043, H * 0.035, H * 0.170), topM, B[nm2 + 'Arm'], 0, H * 0.070, 0);
         wear(cyl(H * 0.034, H * 0.029, H * 0.130), topM, B[nm2 + 'ForeArm'], 0, H * 0.050, 0);
         wear(cyl(H * 0.062, H * 0.050, H * 0.250), lowM, B[nm2 + 'UpLeg'], 0, H * 0.075, 0);
         wear(cyl(H * 0.048, H * 0.038, H * 0.215), lowM, B[nm2 + 'Leg'], 0, H * 0.055, 0);
       }
 
-      // sar: baal ya pagdi — dono sar ke asli naap par
+      // sar: baal ya pagdi — sar ke asli upri hadd (headTop) se naap
       const hairM = cloth('#151210', 0.95);
-      if (headY !== null && headR > 0) {
+      if (headTop !== null && headR > 0) {
         if (turb && !sari) {
           const pc = cloth(pick(PAGDI, pi * 3 + 2), 0.95);
           const pc2 = cloth(pick(PAGDI, pi * 5 + 4), 0.95);
-          const cap = wear(new THREE.SphereGeometry(headR * 1.00, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.55),
-            pc, B.Head, 0, headY + headR * 0.52, -headR * 0.03, 1.00, 0.66, 1.00);
-          if (cap) cap.rotation.x = 0.12;
-          // kapde ki lapet (do ring) — warna sar par andaa lagta hai
+          const cap = wear(new THREE.SphereGeometry(headR * 1.00, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.58),
+            pc, B.Head, 0, headTop - headR * 0.44, -headR * 0.02, 1.00, 0.62, 1.00);
+          if (cap) cap.rotation.x = 0.10;
+          // kapde ki lapet (teen ring) — maathe ke upar, aankhon par nahi
           for (let ri = 0; ri < 3; ri++) {
-            const rr = headR * (1.00 - ri * 0.06);
-            wear(new THREE.TorusGeometry(rr, headR * 0.115, 8, 22), ri % 2 ? pc2 : pc,
-              B.Head, 0, headY + headR * (0.30 + ri * 0.20), -headR * 0.03, 1.0, 1.0, 1.02)
-              ?.rotateX(Math.PI / 2);
+            const rr = headR * (1.00 - ri * 0.05);
+            const rg = wear(new THREE.TorusGeometry(rr, headR * 0.11, 8, 22), ri % 2 ? pc2 : pc,
+              B.Head, 0, headTop - headR * (0.70 - ri * 0.21), -headR * 0.02, 1.0, 1.0, 1.02);
+            if (rg) rg.rotation.x = Math.PI / 2;
           }
         } else {
-          const hair = wear(new THREE.SphereGeometry(headR * 1.06, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.72),
-            hairM, B.Head, 0, headY + headR * 0.10, -headR * 0.05, 1.0, 1.0, 1.04);
-          if (hair) hair.rotation.x = 0.18;
+          const hair = wear(new THREE.SphereGeometry(headR * 1.02, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.70),
+            hairM, B.Head, 0, headTop - headR * 0.74, -headR * 0.06, 1.0, 1.0, 1.04);
+          if (hair) hair.rotation.x = 0.16;
         }
         if (mous && !sari) {
           wear(new THREE.BoxGeometry(headR * 0.62, headR * 0.115, headR * 0.22), hairM,
-            B.Head, 0, headY - headR * 0.62, headR * 0.88);
+            B.Head, 0, headY - headR * 0.34, headR * 0.88);
         }
       }
     }
